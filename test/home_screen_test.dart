@@ -15,6 +15,8 @@ import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
+import 'connectivity_events.dart';
+
 final pt = lookupAppLocalizations(const Locale('pt'));
 final en = lookupAppLocalizations(const Locale('en'));
 
@@ -45,8 +47,14 @@ Future<void> openApp(WidgetTester tester, {ThemeData? theme}) async {
   await tester.pumpAndSettle();
 }
 
+/// A walk finished offline, still on the phone.
+const waitingWalk = '[{"user_id": 7, "trail": 6, "client_uuid": "walk-1"}]';
+
 void main() {
+  late void Function(List<String>) connection;
+
   setUp(() {
+    connection = mockConnectivityEvents();
     SharedPreferences.setMockInitialValues({
       'user': '{"username": "hiker", "email": "hiker@example.com"}',
     });
@@ -197,6 +205,49 @@ void main() {
               '{"access": "token", "refresh": "refresh", "user": {}}',
               200,
             )));
+  });
+
+  final moments = <String, Future<void> Function(WidgetTester)>{
+    'the app opens': (_) async {},
+    'the connection returns': (_) async => connection(['wifi']),
+    'the app is resumed': (tester) async {
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    },
+  };
+  moments.forEach((moment, happen) {
+    testWidgets('a walk waiting on the phone is sent when $moment',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        'pending_walks': waitingWalk,
+      });
+      var online = moment == 'the app opens';
+      final sent = <String>[];
+
+      await http.runWithClient(() async {
+        await openApp(tester);
+        online = true;
+        await happen(tester);
+        await tester.pump();
+        // Parts of an HTTP reply complete outside the test's fake clock.
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
+      }, () => MockClient((request) async {
+            if (!request.url.path.endsWith('/history/')) {
+              return http.Response('[]', 200);
+            }
+            if (!online) throw http.ClientException('offline');
+            sent.add(request.body);
+            return http.Response('{"id": 31, "client_uuid": "walk-1"}', 201);
+          }));
+
+      expect(sent, hasLength(1));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('pending_walks'), '[]');
+    });
   });
 
   testWidgets('every tab fits a small screen with large text',

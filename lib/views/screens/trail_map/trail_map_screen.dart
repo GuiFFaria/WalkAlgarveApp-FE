@@ -9,7 +9,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'trail_history.dart';
+import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'trail_map_screen.functions.dart';
 
 class TrailMapScreen extends StatefulWidget {
@@ -38,7 +38,7 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
   DateTime? _trailStartedAt;
   double _distanceCoveredKm = 0;
   final Set<int> _visitedPoiIds = {};
-  late final TrailHistory _history = TrailHistory(
+  late final WalkStore _walks = WalkStore(
     refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
   );
   Timer? _elapsedTimer;
@@ -123,7 +123,6 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
       }
     });
 
-    _history.start(widget.trail['id']);
     await _enableLocationTracking();
 
     if (_userLocation != null) {
@@ -283,19 +282,17 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
     await _positionStream?.cancel();
     _elapsedTimer?.cancel();
 
-    final endedAt = DateTime.now();
-    final durationMin = _trailStartedAt != null
-        ? endedAt.difference(_trailStartedAt!).inMinutes
-        : null;
-
-    await _history.finish(
-      endedAt: endedAt,
-      durationMin: durationMin,
+    await _walks.add(Walk(
+      trailId: widget.trail['id'],
+      startedAt: _trailStartedAt!,
+      endedAt: DateTime.now(),
       distanceKm: _distanceCoveredKm,
       visitedPoiIds: _visitedPoiIds,
       rating: rating,
       notes: notes,
-    );
+    ));
+    // Not awaited, so a slow connection doesn't hold the user on the map.
+    unawaited(_walks.sync());
 
     if (mounted) Navigator.pop(context);
   }

@@ -34,3 +34,11 @@ The most complex screen in the app. Provides an interactive map for navigating a
 
 Fixed header at the top of the map showing:
 - Distance, Duration, Trail Type, Difficulty
+
+---
+
+## Finishing a Walk
+
+The Finish Trail button asks for a rating and a note, then saves the walk and closes the
+map without waiting for the server. See Pending Walks Sync in
+`07_offline_support.md`.

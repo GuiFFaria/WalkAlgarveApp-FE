@@ -70,7 +70,11 @@ void main() {
         return http.Response.bytes(tile, 200);
       }
       requests.add(request);
-      return http.Response('{"id": 31}', request.method == 'POST' ? 201 : 200);
+      final sent = jsonDecode(request.body);
+      return http.Response(
+        jsonEncode({'id': 31, 'client_uuid': sent['client_uuid']}),
+        201,
+      );
     });
     final translations = lookupAppLocalizations(const Locale('en'));
 
@@ -82,9 +86,13 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: TrailMapScreen(trail: trail),
+          home: const SizedBox(),
         ),
       ));
+      tester.state<NavigatorState>(find.byType(Navigator)).push(
+            MaterialPageRoute(builder: (_) => TrailMapScreen(trail: trail)),
+          );
+      await settle();
       await settle();
       await tester.tap(find.text(translations.start));
       await settle();
@@ -101,14 +109,20 @@ void main() {
       // Cancelling a stream completes outside the test's fake clock.
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await settle();
+      await settle();
     }, () => client);
 
     expect(requests.map((r) => '${r.method} ${r.url.path}'), [
       'POST /api/users/7/history/',
-      'PATCH /api/users/7/history/31/',
     ]);
-    expect(jsonDecode(requests.first.body), {'trail': 6});
-    final finished = jsonDecode(requests.last.body);
+    final finished = jsonDecode(requests.single.body);
+    expect(finished['trail'], 6);
+    expect(
+      DateTime.parse(finished['ended_at'])
+          .isBefore(DateTime.parse(finished['visited_at'])),
+      isFalse,
+    );
+    expect(find.byType(TrailMapScreen), findsNothing);
     expect(finished['pois_visited'], [11]);
     expect(finished['distance_actual_km'], closeTo(0.44, 0.02));
     expect(finished['completed'], isTrue);
