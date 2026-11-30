@@ -88,8 +88,18 @@
 
   "finish_trail_button": "Finish Trail",
   "finish_trail_title": "Finish Trail?",
-  "finish_trail_body": "The walk is saved to your history as not completed.",
+  "finish_trail_body": "You haven't reached the end yet. The walk is saved to your history as not completed.",
   "finish_trail_rating": "Rate this trail",
   "finish_trail_notes_hint": "Leave a note (optional)...",
-  "finish": "Finish"
+  "finish": "Finish",
+
+  "trail_completed_title": "You completed this trail!",
+  "completion_distance": "Distance",
+  "completion_duration": "Duration",
+  "completion_points": "Points visited",
+  "completion_offline": "No connection. The walk and your rating are kept and sent when you are back online.",
+  "star_count": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@star_count": {"placeholders": {"count": {"type": "int"}}},
+  "not_now": "Not now",
+  "save": "Save"
 }

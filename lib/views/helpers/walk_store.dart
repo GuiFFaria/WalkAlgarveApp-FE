@@ -15,7 +15,11 @@ class Walk {
     required this.endedAt,
     required this.distanceKm,
     required this.visitedPoiIds,
-  });
+    required this.completed,
+    this.rating,
+    this.notes = '',
+    String? clientUuid,
+  }) : clientUuid = clientUuid ?? const Uuid().v4();
 
   final Object? trailId;
   final DateTime startedAt;
@@ -23,8 +27,26 @@ class Walk {
   final double distanceKm;
   final Iterable<Object?> visitedPoiIds;
 
+  /// Whether the walk reached the end of the trail.
+  final bool completed;
+  final int? rating;
+  final String notes;
+
   /// Lets the API recognise a walk it receives twice.
-  final String clientUuid = const Uuid().v4();
+  final String clientUuid;
+
+  /// The same walk, with what the user thought of it.
+  Walk rated({required int? rating, required String notes}) => Walk(
+    trailId: trailId,
+    startedAt: startedAt,
+    endedAt: endedAt,
+    distanceKm: distanceKm,
+    visitedPoiIds: visitedPoiIds,
+    completed: completed,
+    rating: rating,
+    notes: notes,
+    clientUuid: clientUuid,
+  );
 
   Map<String, dynamic> toJson() => {
     'trail': trailId,
@@ -35,8 +57,9 @@ class Walk {
     'duration_actual_min': endedAt.difference(startedAt).inMinutes,
     'distance_actual_km': double.parse(distanceKm.toStringAsFixed(3)),
     'pois_visited': visitedPoiIds.toList(),
-    // Walks are only ended by hand, as arrival is not detected yet.
-    'completed': false,
+    'completed': completed,
+    if (rating != null) 'rating': rating,
+    if (notes.isNotEmpty) 'notes': notes,
   };
 }
 
@@ -52,6 +75,7 @@ class WalkStore {
   /// Shared by every instance, so a walk is never sent twice at once.
   static Future<void>? _sending;
 
+  /// Queues a walk, replacing any waiting version of it.
   Future<void> add(Walk walk) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = _userId(prefs);
@@ -59,10 +83,11 @@ class WalkStore {
       DebugLogger.warn('WalkStore', 'Missing user or trail id');
       return;
     }
-    await _write(
-      prefs,
-      _read(prefs)..add({...walk.toJson(), 'user_id': userId}),
-    );
+    final queue = _read(prefs);
+    final entry = {...walk.toJson(), 'user_id': userId};
+    final index = queue.indexWhere((w) => w['client_uuid'] == walk.clientUuid);
+    index < 0 ? queue.add(entry) : queue[index] = entry;
+    await _write(prefs, queue);
   }
 
   /// Sends the signed-in user's waiting walks, stopping if none can go out.
@@ -126,7 +151,7 @@ class WalkStore {
       if (refused) {
         DebugLogger.error('WalkStore', 'Walk refused: $status');
       }
-      if (saved || refused) await _remove(walk['client_uuid']);
+      if (saved || refused) await _remove(walk);
       return true;
     } catch (e) {
       DebugLogger.error('WalkStore', 'Send failed', e);
@@ -167,12 +192,14 @@ class WalkStore {
     }
   }
 
-  /// Reads again, as a walk may have been added while the request was out.
-  Future<void> _remove(Object? clientUuid) async {
+  /// Reads again, as the queue may have changed while the request was out. A
+  /// walk that has since gained a rating stays, to be sent again.
+  Future<void> _remove(Map<String, dynamic> sent) async {
     final prefs = await SharedPreferences.getInstance();
+    final version = jsonEncode(sent);
     await _write(
       prefs,
-      _read(prefs)..removeWhere((w) => w['client_uuid'] == clientUuid),
+      _read(prefs)..removeWhere((w) => jsonEncode(w) == version),
     );
   }
 

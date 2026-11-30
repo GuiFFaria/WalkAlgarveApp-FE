@@ -18,6 +18,7 @@ Walk walk({Object? trailId = 6}) => Walk(
   endedAt: endedAt,
   distanceKm: 5.12345,
   visitedPoiIds: [11, 12],
+  completed: true,
 );
 
 /// A fake API that keeps one record per client_uuid, as the real one does.
@@ -101,7 +102,7 @@ void main() {
       'duration_actual_min': 90,
       'distance_actual_km': 5.123,
       'pois_visited': [11, 12],
-      'completed': false,
+      'completed': true,
     });
     expect(await waiting(), isEmpty);
   });
@@ -328,6 +329,83 @@ void main() {
     );
 
     expect(api.records.values.map((r) => r['trail']), [1, 2]);
+    expect(await waiting(), isEmpty);
+  });
+
+  test('a walk can be recorded as not completed', () async {
+    final api = Api();
+
+    await against(
+      api.handle,
+      () => save(
+        Walk(
+          trailId: 6,
+          startedAt: startedAt,
+          endedAt: endedAt,
+          distanceKm: 1,
+          visitedPoiIds: [],
+          completed: false,
+        ),
+      ),
+    );
+
+    expect(api.records.values.single['completed'], isFalse);
+  });
+
+  test('a rating added to a waiting walk goes with it', () async {
+    final first = walk();
+    await against(offline, () => save(first));
+    final api = Api();
+
+    await against(
+      api.handle,
+      () => save(first.rated(rating: 4, notes: 'Great')),
+    );
+
+    final body = jsonDecode(api.requests.single.body) as Map<String, dynamic>;
+    expect(body['client_uuid'], first.clientUuid);
+    expect(body['rating'], 4);
+    expect(body['notes'], 'Great');
+    expect(await waiting(), isEmpty);
+  });
+
+  test('a rating added to a sent walk updates its record', () async {
+    final api = Api();
+    final first = walk();
+
+    await against(api.handle, () async {
+      await save(first);
+      await save(first.rated(rating: 5, notes: ''));
+    });
+
+    expect(api.records.values.single['rating'], 5);
+    expect(api.records.values.single.keys, isNot(contains('notes')));
+    expect(api.requests.last.method, 'PATCH');
+    expect(await waiting(), isEmpty);
+  });
+
+  test('a rating added while the walk is being sent is not lost', () async {
+    final api = Api();
+    final release = Completer<void>();
+    final first = walk();
+
+    await against(
+      (request) async {
+        await release.future;
+        return api.handle(request);
+      },
+      () async {
+        await store.add(first);
+        final sending = store.sync();
+        await pumpEventQueue();
+        await store.add(first.rated(rating: 3, notes: ''));
+        final again = store.sync();
+        release.complete();
+        await Future.wait([sending, again]);
+      },
+    );
+
+    expect(api.records.values.single['rating'], 3);
     expect(await waiting(), isEmpty);
   });
 

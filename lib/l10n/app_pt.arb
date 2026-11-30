@@ -87,8 +87,18 @@
 
   "finish_trail_button": "Terminar Trilho",
   "finish_trail_title": "Terminar Trilho?",
-  "finish_trail_body": "O percurso fica guardado no histórico como não terminado.",
+  "finish_trail_body": "Ainda não chegou ao fim. O percurso fica guardado no histórico como não terminado.",
   "finish_trail_rating": "Avaliar este trilho",
   "finish_trail_notes_hint": "Deixe uma nota (opcional)...",
-  "finish": "Terminar"
+  "finish": "Terminar",
+
+  "trail_completed_title": "Concluiu este trilho!",
+  "completion_distance": "Distância",
+  "completion_duration": "Duração",
+  "completion_points": "Pontos visitados",
+  "completion_offline": "Sem ligação. O percurso e a avaliação ficam guardados e são enviados quando voltar a ter rede.",
+  "star_count": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
+  "@star_count": {"placeholders": {"count": {"type": "int"}}},
+  "not_now": "Agora não",
+  "save": "Guardar"
 }

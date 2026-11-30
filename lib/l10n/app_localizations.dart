@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @finish_trail_body.
   ///
   /// In en, this message translates to:
-  /// **'The walk is saved to your history as not completed.'**
+  /// **'You haven\'t reached the end yet. The walk is saved to your history as not completed.'**
   String get finish_trail_body;
 
   /// No description provided for @finish_trail_rating.
@@ -595,6 +595,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish'**
   String get finish;
+
+  /// No description provided for @trail_completed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed this trail!'**
+  String get trail_completed_title;
+
+  /// No description provided for @completion_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get completion_distance;
+
+  /// No description provided for @completion_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get completion_duration;
+
+  /// No description provided for @completion_points.
+  ///
+  /// In en, this message translates to:
+  /// **'Points visited'**
+  String get completion_points;
+
+  /// No description provided for @completion_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. The walk and your rating are kept and sent when you are back online.'**
+  String get completion_offline;
+
+  /// No description provided for @star_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String star_count(int count);
+
+  /// No description provided for @not_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get not_now;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
 }
 
 class _AppLocalizationsDelegate

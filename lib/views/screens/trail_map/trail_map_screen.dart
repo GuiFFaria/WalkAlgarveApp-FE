@@ -10,6 +10,8 @@ import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
+import 'arrival_detector.dart';
 import 'stop_walk_sheet.dart';
 import 'trail_map_screen.functions.dart';
 
@@ -42,6 +44,9 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
   late final WalkStore _walks = WalkStore(
     refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
   );
+  late final ArrivalDetector _arrival =
+      ArrivalDetector(extractPath(widget.trail));
+  bool _walkEnded = false;
   Timer? _elapsedTimer;
   Duration _elapsed = Duration.zero;
 
@@ -146,7 +151,6 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
       }
 
       final pois = extractPois(widget.trail);
-      if (pois.isEmpty) return;
 
       _positionStream = Geolocator.getPositionStream().listen((Position pos) {
         final user = LatLng(pos.latitude, pos.longitude);
@@ -166,59 +170,99 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
           _lastKnownPosition = user;
         });
 
-        for (final poi in pois) {
-          if (isUserNearPoi(user, poi)) {
-            final poiId = poi['id'];
-            if (poiId != null) _visitedPoiIds.add(poiId);
+        _showNearbyPoi(user, pois);
 
-            if (_activePoi != poi) {
-              setState(() {
-                _activePoi = poi;
-                _poiPopupVisible = true;
-              });
-            }
-            return;
-          }
-        }
-
-        if (_poiPopupVisible) {
-          setState(() {
-            _poiPopupVisible = false;
-            _activePoi = null;
-          });
-        }
+        // Checked last, so a point at the end counts as visited.
+        if (_arrival.reached(user, DateTime.now())) _completeWalk();
       });
     } catch (e) {
       DebugLogger.error("TrailMap", "Erro no tracking", e);
     }
   }
 
+  void _showNearbyPoi(LatLng user, List<dynamic> pois) {
+    for (final poi in pois) {
+      if (isUserNearPoi(user, poi)) {
+        final poiId = poi['id'];
+        if (poiId != null) _visitedPoiIds.add(poiId);
+
+        if (_activePoi != poi) {
+          setState(() {
+            _activePoi = poi;
+            _poiPopupVisible = true;
+          });
+        }
+        return;
+      }
+    }
+
+    if (_poiPopupVisible) {
+      setState(() {
+        _poiPopupVisible = false;
+        _activePoi = null;
+      });
+    }
+  }
+
   Future<void> _stopWalk() async {
     if (!await confirmStopWalk(context) || !mounted) return;
 
-    await _positionStream?.cancel();
-    _elapsedTimer?.cancel();
+    final walk = await _endWalk(completed: false);
+    if (walk != null && mounted) Navigator.pop(context);
+  }
 
-    await _walks.add(Walk(
+  Future<void> _completeWalk() async {
+    final walks = _walks;
+    final walk = await _endWalk(completed: true);
+    if (walk == null || !mounted) return;
+
+    final map = ModalRoute.of(context);
+    // The user may be leaving the map at this very moment.
+    if (map == null || !map.isActive) return;
+
+    Navigator.of(context)
+      // Closes the stop question, if it is open.
+      ..popUntil((route) => route == map)
+      ..pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => TrailCompletionScreen(
+            trail: widget.trail,
+            walk: walk,
+            walks: walks,
+          ),
+        ),
+      );
+  }
+
+  /// Stops tracking and saves the walk. Null if it had already ended.
+  Future<Walk?> _endWalk({required bool completed}) async {
+    if (_walkEnded) return null;
+    _walkEnded = true;
+
+    final walks = _walks;
+    final walk = Walk(
       trailId: widget.trail['id'],
       startedAt: _trailStartedAt!,
       endedAt: DateTime.now(),
       distanceKm: _distanceCoveredKm,
-      visitedPoiIds: _visitedPoiIds,
-    ));
-    // Not awaited, so a slow connection doesn't hold the user on the map.
-    unawaited(_walks.sync());
+      visitedPoiIds: {..._visitedPoiIds},
+      completed: completed,
+    );
 
-    if (mounted) Navigator.pop(context);
+    await _positionStream?.cancel();
+    _elapsedTimer?.cancel();
+
+    await walks.add(walk);
+    // Not awaited, so a slow connection doesn't hold the user on the map.
+    unawaited(walks.sync());
+    return walk;
   }
 
   @override
   Widget build(BuildContext context) {
     final path = extractPath(widget.trail);
     final pois = extractPois(widget.trail);
-    final visiblePois = !_trailStarted
-        ? 2
-        : (_currentPoiIndex + 2).clamp(0, pois.length);
+    final visiblePois = (_currentPoiIndex + 2).clamp(0, pois.length);
 
     return Scaffold(
       body: Stack(
