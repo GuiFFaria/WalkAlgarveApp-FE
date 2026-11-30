@@ -23,6 +23,7 @@ Every screen that fetches remote data first checks for internet connectivity. If
 | `cached_user_zones` | List of zone IDs owned by the user |
 | `cached_trails_zone_{id}` | Trails for a specific zone |
 | `pending_favorites` | Favorite changes waiting to be confirmed |
+| `pending_walks` | Finished walks waiting to be confirmed |
 
 Only a successful `GET /user/zones/` replaces `cached_user_zones`. When that request
 doesn't succeed, even online, the zones list shows the saved ones.
@@ -50,3 +51,22 @@ Handled by `lib/views/helpers/favorites_store.dart`.
 6. Only the signed-in account's changes are sent and shown.
 
 Changes queued by earlier versions have no `favorite` or `user_id`; each is sent once.
+
+---
+
+## Pending Walks Sync
+
+Handled by `lib/views/helpers/walk_store.dart`.
+
+1. A finished walk is first written to `pending_walks`, with its start and end times, a
+   `client_uuid` and the `user_id`.
+2. It is sent at once, and otherwise when the app opens or is resumed, or the phone
+   reports a connection. Nothing is sent while the app is closed.
+3. Each walk is one `POST /users/{id}/history/`. If an earlier attempt already created
+   the record, the API answers 200 and the app sends the details again with `PATCH`.
+4. A walk is removed when the API confirms it. It stays after a lost connection, a
+   server error or an unexpected reply, and while the user has to sign in again.
+5. A walk the API refuses is dropped and logged.
+6. Waiting walks survive signing out, and only their own account sends them.
+
+A walk is only kept once it is finished, so one in progress is lost if the app closes.

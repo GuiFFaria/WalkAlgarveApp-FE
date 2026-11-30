@@ -15,6 +15,8 @@ import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
+import 'connectivity_events.dart';
+
 final en = lookupAppLocalizations(const Locale('en'));
 
 /// A token that has not expired, so loading it needs no renewal.
@@ -87,6 +89,7 @@ void main() {
       'pending_favorites': '[{"trail_id": 1, "favorite": true, "user_id": 7}]',
     });
     dotenv.testLoad(fileInput: 'API_BASE_URL=http://api.test/api');
+    mockConnectivityEvents();
     TestWidgetsFlutterBinding.ensureInitialized()
         .defaultBinaryMessenger
         .setMockMethodCallHandler(

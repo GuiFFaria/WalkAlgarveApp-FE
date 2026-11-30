@@ -88,7 +88,7 @@
 
   "finish_trail_button": "Finish Trail",
   "finish_trail_title": "Finish Trail?",
-  "finish_trail_body": "You are about to finish this trail. How was your experience?",
+  "finish_trail_body": "The walk is saved to your history as not completed.",
   "finish_trail_rating": "Rate this trail",
   "finish_trail_notes_hint": "Leave a note (optional)...",
   "finish": "Finish"

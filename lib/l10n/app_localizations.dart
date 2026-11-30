@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @finish_trail_body.
   ///
   /// In en, this message translates to:
-  /// **'You are about to finish this trail. How was your experience?'**
+  /// **'The walk is saved to your history as not completed.'**
   String get finish_trail_body;
 
   /// No description provided for @finish_trail_rating.
