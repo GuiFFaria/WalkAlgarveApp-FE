@@ -15,8 +15,6 @@ class Walk {
     required this.endedAt,
     required this.distanceKm,
     required this.visitedPoiIds,
-    this.rating,
-    this.notes = '',
   });
 
   final Object? trailId;
@@ -24,8 +22,6 @@ class Walk {
   final DateTime endedAt;
   final double distanceKm;
   final Iterable<Object?> visitedPoiIds;
-  final int? rating;
-  final String notes;
 
   /// Lets the API recognise a walk it receives twice.
   final String clientUuid = const Uuid().v4();
@@ -39,9 +35,8 @@ class Walk {
     'duration_actual_min': endedAt.difference(startedAt).inMinutes,
     'distance_actual_km': double.parse(distanceKm.toStringAsFixed(3)),
     'pois_visited': visitedPoiIds.toList(),
-    'completed': true,
-    if (rating != null) 'rating': rating,
-    if (notes.isNotEmpty) 'notes': notes,
+    // Walks are only ended by hand, as arrival is not detected yet.
+    'completed': false,
   };
 }
 

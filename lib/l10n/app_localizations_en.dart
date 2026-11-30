@@ -252,7 +252,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finish_trail_body =>
-      'You are about to finish this trail. How was your experience?';
+      'The walk is saved to your history as not completed.';
 
   @override
   String get finish_trail_rating => 'Rate this trail';

@@ -12,16 +12,13 @@ import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 final startedAt = DateTime(2026, 7, 1, 11);
 final endedAt = DateTime(2026, 7, 1, 12, 30);
 
-Walk walk({Object? trailId = 6, int? rating = 4, String notes = 'Great'}) =>
-    Walk(
-      trailId: trailId,
-      startedAt: startedAt,
-      endedAt: endedAt,
-      distanceKm: 5.12345,
-      visitedPoiIds: [11, 12],
-      rating: rating,
-      notes: notes,
-    );
+Walk walk({Object? trailId = 6}) => Walk(
+  trailId: trailId,
+  startedAt: startedAt,
+  endedAt: endedAt,
+  distanceKm: 5.12345,
+  visitedPoiIds: [11, 12],
+);
 
 /// A fake API that keeps one record per client_uuid, as the real one does.
 class Api {
@@ -104,21 +101,9 @@ void main() {
       'duration_actual_min': 90,
       'distance_actual_km': 5.123,
       'pois_visited': [11, 12],
-      'completed': true,
-      'rating': 4,
-      'notes': 'Great',
+      'completed': false,
     });
     expect(await waiting(), isEmpty);
-  });
-
-  test('leaves out a rating and a note that were not given', () async {
-    final api = Api();
-
-    await against(api.handle, () => save(walk(rating: null, notes: '')));
-
-    final body = jsonDecode(api.requests.single.body) as Map<String, dynamic>;
-    expect(body.keys, isNot(contains('rating')));
-    expect(body.keys, isNot(contains('notes')));
   });
 
   test('each walk gets its own ID', () async {
@@ -174,8 +159,6 @@ void main() {
         'distance_actual_km',
         'pois_visited',
         'completed',
-        'rating',
-        'notes',
       });
       expect(await waiting(), isEmpty);
     },

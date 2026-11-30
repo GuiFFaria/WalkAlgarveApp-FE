@@ -10,6 +10,7 @@ import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'stop_walk_sheet.dart';
 import 'trail_map_screen.functions.dart';
 
 class TrailMapScreen extends StatefulWidget {
@@ -192,93 +193,9 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
     }
   }
 
-  void _showFinishDialog() {
-    final translations = AppLocalizations.of(context)!;
-    int selectedRating = 0;
-    final notesController = TextEditingController();
+  Future<void> _stopWalk() async {
+    if (!await confirmStopWalk(context) || !mounted) return;
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => StatefulBuilder(
-        builder: (context, setDialogState) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  translations.finish_trail_title,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(translations.finish_trail_body),
-                const SizedBox(height: 20),
-                Text(
-                  translations.finish_trail_rating,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (i) {
-                    final star = i + 1;
-                    return IconButton(
-                      icon: Icon(
-                        star <= selectedRating ? Icons.star : Icons.star_border,
-                        color: const Color(0xFFF4A261),
-                        size: 32,
-                      ),
-                      onPressed: () => setDialogState(() => selectedRating = star),
-                    );
-                  }),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: notesController,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    hintText: translations.finish_trail_notes_hint,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    contentPadding: const EdgeInsets.all(12),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(translations.back),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: () async {
-                        Navigator.pop(context);
-                        await _finishTrail(
-                          rating: selectedRating > 0 ? selectedRating : null,
-                          notes: notesController.text.trim(),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1BA6A1),
-                        foregroundColor: Colors.white,
-                      ),
-                      child: Text(translations.finish),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _finishTrail({int? rating, String notes = ''}) async {
     await _positionStream?.cancel();
     _elapsedTimer?.cancel();
 
@@ -288,8 +205,6 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
       endedAt: DateTime.now(),
       distanceKm: _distanceCoveredKm,
       visitedPoiIds: _visitedPoiIds,
-      rating: rating,
-      notes: notes,
     ));
     // Not awaited, so a slow connection doesn't hold the user on the map.
     unawaited(_walks.sync());
@@ -417,7 +332,7 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
       left: 24,
       right: 24,
       child: ElevatedButton.icon(
-        onPressed: _showFinishDialog,
+        onPressed: _stopWalk,
         icon: const Icon(Icons.flag_rounded),
         label: Text(translations.finish_trail_button),
         style: ElevatedButton.styleFrom(

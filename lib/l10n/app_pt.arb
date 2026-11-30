@@ -87,7 +87,7 @@
 
   "finish_trail_button": "Terminar Trilho",
   "finish_trail_title": "Terminar Trilho?",
-  "finish_trail_body": "Está prestes a terminar este trilho. Como foi a sua experiência?",
+  "finish_trail_body": "O percurso fica guardado no histórico como não terminado.",
   "finish_trail_rating": "Avaliar este trilho",
   "finish_trail_notes_hint": "Deixe uma nota (opcional)...",
   "finish": "Terminar"

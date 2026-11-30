@@ -39,6 +39,9 @@ Fixed header at the top of the map showing:
 
 ## Finishing a Walk
 
-The Finish Trail button asks for a rating and a note, then saves the walk and closes the
-map without waiting for the server. See Pending Walks Sync in
-`07_offline_support.md`.
+The Finish Trail button opens a sheet to confirm. Confirming saves the walk as not
+completed, without asking for a rating, and closes the map without waiting for the
+server. Going back, or closing the sheet, keeps the walk running. See Pending Walks Sync
+in `07_offline_support.md`.
+
+Arrival at the end of a trail is not detected yet, so no walk is saved as completed.

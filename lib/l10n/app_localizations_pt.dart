@@ -254,7 +254,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get finish_trail_body =>
-      'Está prestes a terminar este trilho. Como foi a sua experiência?';
+      'O percurso fica guardado no histórico como não terminado.';
 
   @override
   String get finish_trail_rating => 'Avaliar este trilho';
