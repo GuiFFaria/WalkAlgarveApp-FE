@@ -655,6 +655,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total time'**
   String get total_time;
+
+  /// No description provided for @walk_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk kept on this phone. It will be sent later.'**
+  String get walk_waiting;
+
+  /// No description provided for @walk_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The walk couldn\'t be saved. It is kept on this phone, see Profile.'**
+  String get walk_refused;
+
+  /// No description provided for @walk_not_stored.
+  ///
+  /// In en, this message translates to:
+  /// **'The walk couldn\'t be saved on this phone.'**
+  String get walk_not_stored;
+
+  /// No description provided for @walk_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk saved.'**
+  String get walk_saved;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @unsaved_walk_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk not saved'**
+  String get unsaved_walk_title;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @discard_walk_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this walk?'**
+  String get discard_walk_title;
+
+  /// No description provided for @discard_walk_body.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be deleted from this phone and cannot be recovered.'**
+  String get discard_walk_body;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

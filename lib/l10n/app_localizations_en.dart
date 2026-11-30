@@ -301,4 +301,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get total_time => 'Total time';
+
+  @override
+  String get walk_waiting => 'Walk kept on this phone. It will be sent later.';
+
+  @override
+  String get walk_refused =>
+      'The walk couldn\'t be saved. It is kept on this phone, see Profile.';
+
+  @override
+  String get walk_not_stored => 'The walk couldn\'t be saved on this phone.';
+
+  @override
+  String get walk_saved => 'Walk saved.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get unsaved_walk_title => 'Walk not saved';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get discard_walk_title => 'Discard this walk?';
+
+  @override
+  String get discard_walk_body =>
+      'It will be deleted from this phone and cannot be recovered.';
+
+  @override
+  String get cancel => 'Cancel';
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,6 +64,22 @@ class Walk {
   };
 }
 
+/// What has become of a finished walk.
+enum WalkStatus { saved, waiting, refused, notStored }
+
+/// A walk the API turned down, kept until the user retries or discards it.
+class RefusedWalk {
+  const RefusedWalk({
+    required this.clientUuid,
+    required this.startedAt,
+    required this.distanceKm,
+  });
+
+  final String clientUuid;
+  final DateTime startedAt;
+  final double distanceKm;
+}
+
 /// What the user's completed walks add up to.
 class WalkTotals {
   const WalkTotals({required this.distanceKm, required this.duration});
@@ -71,8 +88,8 @@ class WalkTotals {
   final Duration duration;
 }
 
-/// Keeps finished walks on the phone until the API confirms them, along with
-/// the completed ones it already has.
+/// Keeps finished walks on the phone until the API confirms them or the user
+/// discards them, along with the completed ones it already has.
 class WalkStore {
   WalkStore({required this.refreshToken});
 
@@ -86,29 +103,102 @@ class WalkStore {
   /// reading of the history can't miss one being sent.
   static Future<void>? _busy;
 
-  /// Queues a walk, replacing any waiting version of it.
-  Future<void> add(Walk walk) async {
-    final prefs = await SharedPreferences.getInstance();
-    final userId = _userId(prefs);
-    if (userId == null || walk.trailId == null) {
-      DebugLogger.warn('WalkStore', 'Missing user or trail id');
-      return;
+  /// Counts the changes to the queued walks, for screens that show them.
+  static final changes = ValueNotifier<int>(0);
+
+  /// Queues a walk, replacing any version of it. False if it couldn't be kept.
+  Future<bool> add(Walk walk) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = _userId(prefs);
+      if (userId == null || walk.trailId == null) {
+        DebugLogger.warn('WalkStore', 'Missing user or trail id');
+        return false;
+      }
+      final queue = _read(prefs);
+      final entry = {...walk.toJson(), 'user_id': userId};
+      final index = queue.indexWhere(
+        (w) => w['client_uuid'] == walk.clientUuid,
+      );
+      index < 0 ? queue.add(entry) : queue[index] = entry;
+      return await _write(prefs, queue);
+    } catch (e) {
+      DebugLogger.error('WalkStore', 'Walk not stored', e);
+      return false;
     }
-    final queue = _read(prefs);
-    final entry = {...walk.toJson(), 'user_id': userId};
-    final index = queue.indexWhere((w) => w['client_uuid'] == walk.clientUuid);
-    index < 0 ? queue.add(entry) : queue[index] = entry;
-    await _write(prefs, queue);
   }
 
   /// Sends the signed-in user's waiting walks, stopping if none can go out.
   Future<void> sync() => _oneAtATime(() async {
     final prefs = await SharedPreferences.getInstance();
     final userId = _userId(prefs);
-    for (final walk in _read(prefs).where((w) => w['user_id'] == userId)) {
+    final waiting = _read(
+      prefs,
+    ).where((w) => w['user_id'] == userId && w['refused'] != true);
+    for (final walk in waiting) {
       if (!await _send(walk)) return;
     }
   });
+
+  /// Sends the waiting walks and says what became of this stored one.
+  Future<WalkStatus> outcome(String clientUuid) async {
+    try {
+      await sync();
+      final prefs = await SharedPreferences.getInstance();
+      for (final walk in _read(prefs)) {
+        if (walk['client_uuid'] != clientUuid) continue;
+        return walk['refused'] == true
+            ? WalkStatus.refused
+            : WalkStatus.waiting;
+      }
+      return WalkStatus.saved;
+    } catch (e) {
+      DebugLogger.error('WalkStore', 'Sync failed', e);
+      return WalkStatus.waiting;
+    }
+  }
+
+  /// Whether a walk is still queued, in whatever version.
+  Future<bool> has(String clientUuid) async {
+    final prefs = await SharedPreferences.getInstance();
+    return _read(prefs).any((w) => w['client_uuid'] == clientUuid);
+  }
+
+  /// The signed-in user's walks that the API turned down.
+  Future<List<RefusedWalk>> refused() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = _userId(prefs);
+    return [
+      for (final walk in _read(prefs))
+        if (walk['user_id'] == userId && walk['refused'] == true)
+          RefusedWalk(
+            clientUuid: walk['client_uuid'],
+            startedAt: DateTime.parse(walk['visited_at']),
+            distanceKm: (walk['distance_actual_km'] as num).toDouble(),
+          ),
+    ];
+  }
+
+  /// Puts a refused walk back among those waiting to be sent.
+  Future<void> allowResend(String clientUuid) async {
+    final prefs = await SharedPreferences.getInstance();
+    final queue = _read(prefs);
+    for (final walk in queue) {
+      if (walk['client_uuid'] == clientUuid) walk.remove('refused');
+    }
+    await _write(prefs, queue);
+  }
+
+  /// Deletes a refused walk from the phone.
+  Future<void> discard(String clientUuid) async {
+    final prefs = await SharedPreferences.getInstance();
+    await _write(
+      prefs,
+      _read(prefs)..removeWhere(
+        (w) => w['client_uuid'] == clientUuid && w['refused'] == true,
+      ),
+    );
+  }
 
   /// Reads the completed walks from the API and keeps them for offline use.
   Future<void> refreshHistory() => _oneAtATime(() async {
@@ -150,6 +240,7 @@ class WalkStore {
         (w) =>
             w['user_id'] == userId &&
             w['completed'] == true &&
+            w['refused'] != true &&
             !readIds.contains(w['client_uuid']),
       ),
     ];
@@ -206,8 +297,11 @@ class WalkStore {
       if (refused) {
         DebugLogger.error('WalkStore', 'Walk refused: $status');
       }
-      if (saved) await _remember(walk);
-      if (saved || refused) await _remove(walk);
+      if (saved) {
+        await _remember(walk);
+        await _remove(walk);
+      }
+      if (refused) await _markRefused(walk);
       return true;
     } catch (e) {
       DebugLogger.error('WalkStore', 'Send failed', e);
@@ -257,6 +351,16 @@ class WalkStore {
       prefs,
       _read(prefs)..removeWhere((w) => jsonEncode(w) == version),
     );
+  }
+
+  /// Leaves a walk that has changed since it was sent, to be tried again.
+  Future<void> _markRefused(Map<String, dynamic> sent) async {
+    final prefs = await SharedPreferences.getInstance();
+    final version = jsonEncode(sent);
+    await _write(prefs, [
+      for (final walk in _read(prefs))
+        jsonEncode(walk) == version ? {...walk, 'refused': true} : walk,
+    ]);
   }
 
   /// Counts a walk the API now has, without waiting for the next reading.
@@ -326,8 +430,12 @@ class WalkStore {
         : List<Map<String, dynamic>>.from(jsonDecode(saved));
   }
 
-  static Future<void> _write(
+  static Future<bool> _write(
     SharedPreferences prefs,
     List<Map<String, dynamic>> queue,
-  ) => prefs.setString(_key, jsonEncode(queue));
+  ) async {
+    final written = await prefs.setString(_key, jsonEncode(queue));
+    changes.value++;
+    return written;
+  }
 }

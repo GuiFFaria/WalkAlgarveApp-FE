@@ -7,6 +7,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.dart';
+import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
+import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
@@ -47,6 +49,7 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
   late final ArrivalDetector _arrival =
       ArrivalDetector(extractPath(widget.trail));
   bool _walkEnded = false;
+  bool _asking = false;
   Timer? _elapsedTimer;
   Duration _elapsed = Duration.zero;
 
@@ -205,7 +208,11 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
   }
 
   Future<void> _stopWalk() async {
-    if (!await confirmStopWalk(context) || !mounted) return;
+    if (_walkEnded || _asking) return;
+    _asking = true;
+    final confirmed = await confirmStopWalk(context);
+    _asking = false;
+    if (!confirmed || !mounted) return;
 
     final walk = await _endWalk(completed: false);
     if (walk != null && mounted) Navigator.pop(context);
@@ -240,6 +247,8 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
     _walkEnded = true;
 
     final walks = _walks;
+    // Taken now, as the map may be gone by the time there is something to say.
+    final notice = WalkSaveNotice.of(context);
     final walk = Walk(
       trailId: widget.trail['id'],
       startedAt: _trailStartedAt!,
@@ -252,9 +261,9 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
     await _positionStream?.cancel();
     _elapsedTimer?.cancel();
 
-    await walks.add(walk);
+    final stored = await walks.add(walk);
     // Not awaited, so a slow connection doesn't hold the user on the map.
-    unawaited(walks.sync());
+    unawaited(notice.send(walks, walk, stored: stored));
     return walk;
   }
 
@@ -264,14 +273,22 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
     final pois = extractPois(widget.trail);
     final visiblePois = (_currentPoiIndex + 2).clamp(0, pois.length);
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          _buildMap(path, pois, visiblePois),
-          _buildHeader(widget.trail),
-          if (_trailStarted) _buildFinishButton(),
-          _buildPoiPopup(),
-        ],
+    return PopScope(
+      // Leaving a walk goes through the same question as finishing it early.
+      // This also turns the iOS back swipe off while walking.
+      canPop: !_trailStarted || _walkEnded,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _stopWalk();
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            _buildMap(path, pois, visiblePois),
+            _buildHeader(widget.trail),
+            if (_trailStarted) _buildFinishButton(),
+            _buildPoiPopup(),
+          ],
+        ),
       ),
     );
   }
@@ -419,23 +436,45 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
       top: 0,
       left: 0,
       right: 0,
-      child: SafeArea(
-        bottom: false,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(24),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
-            ],
+              child: _trailStarted
+                  ? _buildProgressCard(totalKm)
+                  : _buildTrailInfo(trail),
+            ),
           ),
-          child: _trailStarted ? _buildProgressCard(totalKm) : _buildTrailInfo(trail),
-        ),
+          SafeArea(
+            top: false,
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: SquareIconButtonWidget(
+                icon: Icons.chevron_left,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.maybePop(context),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -104,5 +104,16 @@
   "save": "Save",
 
   "total_distance": "Distance walked",
-  "total_time": "Total time"
+  "total_time": "Total time",
+
+  "walk_waiting": "Walk kept on this phone. It will be sent later.",
+  "walk_refused": "The walk couldn't be saved. It is kept on this phone, see Profile.",
+  "walk_not_stored": "The walk couldn't be saved on this phone.",
+  "walk_saved": "Walk saved.",
+  "retry": "Retry",
+  "unsaved_walk_title": "Walk not saved",
+  "discard": "Discard",
+  "discard_walk_title": "Discard this walk?",
+  "discard_walk_body": "It will be deleted from this phone and cannot be recovered.",
+  "cancel": "Cancel"
 }

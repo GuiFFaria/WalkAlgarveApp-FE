@@ -98,6 +98,33 @@ void main() {
     connectivity('wifi');
   });
 
+  testWidgets('a message leaves the buttons within reach', (tester) async {
+    await open(tester, () async {
+      final screen = tester.element(find.byType(TrailCompletionScreen));
+      ScaffoldMessenger.of(
+        screen,
+      ).showSnackBar(const SnackBar(content: Text('Walk not saved')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.save).hitTestable(), findsOneWidget);
+      expect(find.text(en.not_now).hitTestable(), findsOneWidget);
+    });
+  });
+
+  testWidgets('keeps the buttons above the keyboard', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.reset);
+
+    await open(tester, () async {
+      expect(
+        tester.getBottomLeft(find.byType(TextButton)).dy,
+        lessThanOrEqualTo(500),
+      );
+    });
+  });
+
   testWidgets('sums up the walk', (tester) async {
     await open(tester, () async {
       expect(find.text(en.trail_completed_title), findsOneWidget);

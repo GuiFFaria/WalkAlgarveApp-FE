@@ -303,4 +303,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get total_time => 'Tempo total';
+
+  @override
+  String get walk_waiting =>
+      'Percurso guardado neste telemóvel. Será enviado mais tarde.';
+
+  @override
+  String get walk_refused =>
+      'Não foi possível guardar o percurso. Continua neste telemóvel, veja o Perfil.';
+
+  @override
+  String get walk_not_stored =>
+      'Não foi possível guardar o percurso neste telemóvel.';
+
+  @override
+  String get walk_saved => 'Percurso guardado.';
+
+  @override
+  String get retry => 'Tentar de novo';
+
+  @override
+  String get unsaved_walk_title => 'Percurso não guardado';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get discard_walk_title => 'Descartar este percurso?';
+
+  @override
+  String get discard_walk_body =>
+      'Será apagado deste telemóvel e não pode ser recuperado.';
+
+  @override
+  String get cancel => 'Cancelar';
 }

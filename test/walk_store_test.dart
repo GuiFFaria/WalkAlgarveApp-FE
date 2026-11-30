@@ -202,13 +202,131 @@ void main() {
     });
   });
 
-  test('a walk the server refuses is dropped', () async {
-    await against(
-      (_) async => http.Response('{"visited_at": ["future"]}', 400),
-      () => save(walk()),
-    );
+  Future<http.Response> refusing(http.Request _) async =>
+      http.Response('{"visited_at": ["future"]}', 400);
 
+  test('a walk the server refuses is kept and not sent again', () async {
+    final refused = walk();
+    await against(refusing, () => save(refused));
+    final api = Api();
+
+    await against(api.handle, store.sync);
+
+    expect(api.requests, isEmpty);
+    expect((await store.refused()).single.clientUuid, refused.clientUuid);
+  });
+
+  test('a refused walk is saved once when allowed again', () async {
+    final refused = walk();
+    await against(refusing, () => save(refused));
+    final api = Api();
+
+    await against(api.handle, () async {
+      await store.allowResend(refused.clientUuid);
+      await store.sync();
+      await store.sync();
+    });
+
+    expect(api.requests, hasLength(1));
+    expect(
+      jsonDecode(api.requests.single.body).keys,
+      isNot(contains('refused')),
+    );
     expect(await waiting(), isEmpty);
+  });
+
+  final outcomes =
+      <String, (Future<http.Response> Function(http.Request), WalkStatus)>{
+        'confirmed': (Api().handle, WalkStatus.saved),
+        'sent without a connection': (offline, WalkStatus.waiting),
+        'turned down': (refusing, WalkStatus.refused),
+      };
+  outcomes.forEach((situation, expected) {
+    final (api, status) = expected;
+    test('a walk $situation is reported as ${status.name}', () async {
+      final sent = walk();
+
+      final outcome = await against(api, () async {
+        await store.add(sent);
+        return store.outcome(sent.clientUuid);
+      });
+
+      expect(outcome, status);
+    });
+  });
+
+  test('retrying a refused walk offline leaves it waiting', () async {
+    final refused = walk();
+    await against(refusing, () => save(refused));
+
+    final outcome = await against(offline, () async {
+      await store.allowResend(refused.clientUuid);
+      return store.outcome(refused.clientUuid);
+    });
+
+    expect(outcome, WalkStatus.waiting);
+    expect(await store.refused(), isEmpty);
+  });
+
+  test('a rating added to a refused walk keeps it and tries again', () async {
+    final refused = walk();
+    await against(refusing, () => save(refused));
+    final api = Api();
+
+    await against(api.handle, () => save(refused.rated(rating: 4, notes: '')));
+
+    expect(api.records.values.single['rating'], 4);
+    expect(await waiting(), isEmpty);
+  });
+
+  test('describes a refused walk by its start and distance', () async {
+    await against(refusing, () => save(walk()));
+
+    final refused = (await store.refused()).single;
+
+    expect(refused.startedAt, startedAt.toUtc());
+    expect(refused.distanceKm, 5.123);
+  });
+
+  test('refused walks are listed only for their account', () async {
+    await against(refusing, () => save(walk()));
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('user', '{"id": 8}');
+
+    expect(await store.refused(), isEmpty);
+  });
+
+  test('discarding removes only that refused walk', () async {
+    final first = walk();
+    final second = walk();
+    await against(refusing, () async {
+      await save(first);
+      await save(second);
+    });
+
+    await store.discard(first.clientUuid);
+
+    expect((await waiting()).single['client_uuid'], second.clientUuid);
+  });
+
+  test('discarding leaves a walk that is waiting to be sent', () async {
+    final pending = walk();
+    await against(offline, () => save(pending));
+
+    await store.discard(pending.clientUuid);
+
+    expect(await waiting(), hasLength(1));
+  });
+
+  test('totals leave refused walks out', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('cached_walk_history', '{"user_id":7,"walks":[]}');
+    await against(refusing, () => save(walk()));
+
+    final totals = await store.totals();
+
+    expect(totals!.distanceKm, 0);
   });
 
   test('a walk the server fails on does not hold back the next', () async {
@@ -410,11 +528,33 @@ void main() {
   });
 
   test('a walk without a user or a trail is not kept', () async {
-    await store.add(walk(trailId: null));
+    expect(await store.add(walk(trailId: null)), isFalse);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user');
-    await store.add(walk());
+    expect(await store.add(walk()), isFalse);
 
     expect(await waiting(), isEmpty);
+  });
+
+  test('a walk that cannot be written is reported as not stored', () async {
+    // Not something JSON can hold.
+    expect(await store.add(walk(trailId: Object())), isFalse);
+  });
+
+  test('a stored walk is reported as stored', () async {
+    expect(await store.add(walk()), isTrue);
+  });
+
+  test('says whether a walk is still stored', () async {
+    final stored = walk();
+    final other = walk();
+    await against(offline, () => save(stored));
+
+    expect(await store.has(stored.clientUuid), isTrue);
+    expect(await store.has(other.clientUuid), isFalse);
+
+    await against(Api().handle, store.sync);
+
+    expect(await store.has(stored.clientUuid), isFalse);
   });
 }

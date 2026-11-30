@@ -45,6 +45,7 @@ Used in the zones list. Shows photo, name, municipality and locked/unlocked labe
 | `offline_banner_widget.dart` | List shown from saved data |
 | `info_chip_widget.dart`, `zone_tags_widget.dart` | Rounded labels |
 | `square_icon_button_widget.dart` | Back and filter buttons |
+| `walk_save_notice.dart` | Message about a walk that is not saved |
 | `empty_state_widget.dart` | Empty list |
 | `language_switch_widget.dart` | PT/EN flags in headers |
 | `screen_header_widget.dart` | Large screen title with controls |
