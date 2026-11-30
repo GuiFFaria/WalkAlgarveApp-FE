@@ -252,7 +252,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finish_trail_body =>
-      'The walk is saved to your history as not completed.';
+      'You haven\'t reached the end yet. The walk is saved to your history as not completed.';
 
   @override
   String get finish_trail_rating => 'Rate this trail';
@@ -262,4 +262,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finish => 'Finish';
+
+  @override
+  String get trail_completed_title => 'You completed this trail!';
+
+  @override
+  String get completion_distance => 'Distance';
+
+  @override
+  String get completion_duration => 'Duration';
+
+  @override
+  String get completion_points => 'Points visited';
+
+  @override
+  String get completion_offline =>
+      'No connection. The walk and your rating are kept and sent when you are back online.';
+
+  @override
+  String star_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get not_now => 'Not now';
+
+  @override
+  String get save => 'Save';
 }

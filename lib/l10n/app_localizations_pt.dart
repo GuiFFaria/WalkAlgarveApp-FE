@@ -254,7 +254,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get finish_trail_body =>
-      'O percurso fica guardado no histórico como não terminado.';
+      'Ainda não chegou ao fim. O percurso fica guardado no histórico como não terminado.';
 
   @override
   String get finish_trail_rating => 'Avaliar este trilho';
@@ -264,4 +264,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get finish => 'Terminar';
+
+  @override
+  String get trail_completed_title => 'Concluiu este trilho!';
+
+  @override
+  String get completion_distance => 'Distância';
+
+  @override
+  String get completion_duration => 'Duração';
+
+  @override
+  String get completion_points => 'Pontos visitados';
+
+  @override
+  String get completion_offline =>
+      'Sem ligação. O percurso e a avaliação ficam guardados e são enviados quando voltar a ter rede.';
+
+  @override
+  String star_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get not_now => 'Agora não';
+
+  @override
+  String get save => 'Guardar';
 }

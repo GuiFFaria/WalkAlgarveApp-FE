@@ -16,7 +16,7 @@
 | GET | `/trails/?zone={id}` | Optional | Trails in a zone |
 | POST | `/trails/` | Bearer | Toggle favorite |
 | POST | `/users/{id}/history/` | Bearer | Save a finished walk |
-| PATCH | `/users/{id}/history/{history_id}/` | Bearer | Resend a walk already saved |
+| PATCH | `/users/{id}/history/{history_id}/` | Bearer | Add a rating to a saved walk, or resend it |
 
 ---
 

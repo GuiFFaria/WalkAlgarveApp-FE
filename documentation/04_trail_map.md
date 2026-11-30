@@ -37,11 +37,27 @@ Fixed header at the top of the map showing:
 
 ---
 
-## Finishing a Walk
+## Arrival at the End
+
+Handled by `lib/views/screens/trail_map/arrival_detector.dart`.
+
+- Positions are matched to the route in the order it is walked, up to 40 m away from it.
+- The user must first be seen in the first fifth of the route (or its first 200 m).
+- Arrival needs at least 80% of the route covered and a position within 30 m of the last
+  route point, in the recorded direction only.
+- When positions stop arriving, as with the phone locked, the search widens with the time
+  that has passed (3 m/s), so a later position can catch up.
+- A circular trail with no position between its start and its end is not detected.
+
+On arrival the walk is saved as completed and the completion screen replaces the map. It
+shows distance, duration and points visited, and takes an optional rating and note,
+saved privately in the walk's history record.
+
+---
+
+## Finishing a Walk Early
 
 The Finish Trail button opens a sheet to confirm. Confirming saves the walk as not
 completed, without asking for a rating, and closes the map without waiting for the
 server. Going back, or closing the sheet, keeps the walk running. See Pending Walks Sync
 in `07_offline_support.md`.
-
-Arrival at the end of a trail is not detected yet, so no walk is saved as completed.

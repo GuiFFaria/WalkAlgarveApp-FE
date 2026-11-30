@@ -64,9 +64,12 @@ Handled by `lib/views/helpers/walk_store.dart`.
    reports a connection. Nothing is sent while the app is closed.
 3. Each walk is one `POST /users/{id}/history/`. If an earlier attempt already created
    the record, the API answers 200 and the app sends the details again with `PATCH`.
-4. A walk is removed when the API confirms it. It stays after a lost connection, a
-   server error or an unexpected reply, and while the user has to sign in again.
-5. A walk the API refuses is dropped and logged.
-6. Waiting walks survive signing out, and only their own account sends them.
+4. A rating or note given afterwards replaces the waiting walk, or queues it again, so
+   it reaches the same record.
+5. A walk is removed when the API confirms it, unless it changed while being sent. It
+   stays after a lost connection, a server error or an unexpected reply, and while the
+   user has to sign in again.
+6. A walk the API refuses is dropped and logged.
+7. Waiting walks survive signing out, and only their own account sends them.
 
 A walk is only kept once it is finished, so one in progress is lost if the app closes.

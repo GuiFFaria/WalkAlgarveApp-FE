@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/trail_map_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
@@ -38,12 +39,18 @@ final trail = jsonDecode('''
 }
 ''');
 
+/// Sends positions to the map opened by the latest call of [walkThen].
+late MockStreamHandlerEventSink location;
+
 /// Opens the map over a first screen, starts the trail, passes its first point
 /// and asks to finish. Returns the requests the API received.
 Future<List<http.Request>> walkThen(
   WidgetTester tester,
-  Future<void> Function(Future<void> Function() settle) act,
-) async {
+  Future<void> Function(Future<void> Function() settle) act, {
+  List<double> walkedTo = const [-8.415],
+  Map<String, dynamic>? of,
+  bool askToFinish = true,
+}) async {
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
     const MethodChannel('flutter.baseflow.com/geolocator'),
@@ -53,7 +60,6 @@ Future<List<http.Request>> walkThen(
       _ => null,
     },
   );
-  late MockStreamHandlerEventSink location;
   messenger.setMockStreamHandler(
     const EventChannel('flutter.baseflow.com/geolocator_updates'),
     MockStreamHandler.inline(
@@ -62,6 +68,10 @@ Future<List<http.Request>> walkThen(
       },
       onCancel: (_) {},
     ),
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('dev.fluttercommunity.plus/connectivity'),
+    (_) async => ['wifi'],
   );
   SharedPreferences.setMockInitialValues({
     'auth_token': 'access',
@@ -98,22 +108,26 @@ Future<List<http.Request>> walkThen(
     );
     tester
         .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute(builder: (_) => TrailMapScreen(trail: trail)));
+        .push(
+          MaterialPageRoute(builder: (_) => TrailMapScreen(trail: of ?? trail)),
+        );
     await settle();
     await settle();
     await tester.tap(find.text(translations.start));
     await settle();
 
-    // At the first point, then away from both.
-    location.success({'latitude': 37.09, 'longitude': -8.41});
-    await settle();
-    location.success({'latitude': 37.09, 'longitude': -8.415});
-    await settle();
+    // At the first point, then onwards along the route.
+    for (final longitude in [-8.41, ...walkedTo]) {
+      location.success({'latitude': 37.09, 'longitude': longitude});
+      await settle();
+    }
 
-    await tester.tap(find.text(translations.finish_trail_button));
-    await settle();
-    // The sheet needs a second frame to slide in.
-    await settle();
+    if (askToFinish) {
+      await tester.tap(find.text(translations.finish_trail_button));
+      await settle();
+      // The sheet needs a second frame to slide in.
+      await settle();
+    }
     await act(settle);
   }, () => client);
 
@@ -160,6 +174,80 @@ void main() {
       isFalse,
     );
     expect(find.byType(TrailMapScreen), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // Steps of 135 m or less along the rest of the route.
+  const toTheEnd = [-8.4115, -8.413, -8.4145, -8.416, -8.4175, -8.419, -8.42];
+
+  /// Lets the saving and the change of screens finish.
+  Future<void> arrive(
+    WidgetTester tester,
+    Future<void> Function() settle,
+  ) async {
+    for (var i = 0; i < 2; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await settle();
+    }
+    await settle();
+  }
+
+  testWidgets('reaching the end saves the walk and shows it once', (
+    tester,
+  ) async {
+    final requests = await walkThen(
+      tester,
+      (settle) => arrive(tester, settle),
+      walkedTo: toTheEnd,
+      askToFinish: false,
+    );
+
+    final saved = jsonDecode(requests.single.body) as Map<String, dynamic>;
+    expect(saved['completed'], isTrue);
+    expect(saved['pois_visited'], [11, 12]);
+    expect(saved['distance_actual_km'], closeTo(0.89, 0.02));
+    expect(find.byType(TrailCompletionScreen), findsOneWidget);
+    expect(find.byType(TrailMapScreen), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('arriving closes an open question and completes the walk', (
+    tester,
+  ) async {
+    final requests = await walkThen(tester, (settle) async {
+      expect(find.text(en.finish_trail_title), findsOneWidget);
+      for (final longitude in toTheEnd) {
+        location.success({'latitude': 37.09, 'longitude': longitude});
+        await settle();
+      }
+      await arrive(tester, settle);
+    });
+
+    expect(jsonDecode(requests.single.body)['completed'], isTrue);
+    expect(find.text(en.finish_trail_title), findsNothing);
+    expect(find.byType(TrailCompletionScreen), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a trail without points of interest is tracked too', (
+    tester,
+  ) async {
+    final bare = jsonDecode(jsonEncode(trail)) as Map<String, dynamic>;
+    bare['properties'].remove('pois');
+
+    final requests = await walkThen(
+      tester,
+      (settle) => arrive(tester, settle),
+      of: bare,
+      walkedTo: toTheEnd,
+      askToFinish: false,
+    );
+
+    expect(jsonDecode(requests.single.body)['completed'], isTrue);
+    expect(find.byType(TrailCompletionScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
