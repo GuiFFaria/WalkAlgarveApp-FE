@@ -100,5 +100,8 @@
   "star_count": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
   "@star_count": {"placeholders": {"count": {"type": "int"}}},
   "not_now": "Agora não",
-  "save": "Guardar"
+  "save": "Guardar",
+
+  "total_distance": "Total caminhado",
+  "total_time": "Tempo total"
 }

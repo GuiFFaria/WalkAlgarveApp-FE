@@ -7,11 +7,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/walk_format.dart';
+import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.visible = true});
+
+  /// False while another tab is shown; the totals are read again on return.
+  final bool visible;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -22,10 +27,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? email;
   File? profileImageFile;
 
+  late final WalkStore _walks = WalkStore(
+    refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
+  );
+  WalkTotals? _totals;
+
   @override
   void initState() {
     super.initState();
     loadUserData();
+    _loadTotals();
+  }
+
+  @override
+  void didUpdateWidget(ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.visible && !oldWidget.visible) _loadTotals();
+  }
+
+  /// Shows the saved totals at once, then those from the latest history.
+  Future<void> _loadTotals() async {
+    await _showTotals();
+    await _walks.refreshHistory();
+    await _showTotals();
+  }
+
+  Future<void> _showTotals() async {
+    final totals = await _walks.totals();
+    if (mounted) setState(() => _totals = totals);
   }
 
   Future<void> loadUserData() async {
@@ -68,6 +97,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    final totals = _totals;
 
     return Scaffold(
       appBar: CustomAppBarWidget(title: translations.profile),
@@ -122,29 +153,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 30),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                elevation: 2,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final (label, value) in [
-                        (translations.favorites, "12"),
-                        (translations.completed, "8"),
-                        (translations.zones, "3"),
-                      ])
-                        Expanded(
-                          child: _ProfileStat(label: label, value: value),
-                        ),
-                    ],
-                  ),
-                ),
+            _StatsCard(stats: [
+              (translations.favorites, "12"),
+              (translations.completed, "8"),
+              (translations.zones, "3"),
+            ]),
+
+            const SizedBox(height: 12),
+
+            _StatsCard(stats: [
+              (
+                translations.total_distance,
+                totals == null
+                    ? "–"
+                    : WalkFormat.distance(totals.distanceKm, locale),
               ),
-            ),
+              (
+                translations.total_time,
+                totals == null ? "–" : WalkFormat.duration(totals.duration),
+              ),
+            ]),
 
             const SizedBox(height: 30),
 
@@ -205,6 +233,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
+class _StatsCard extends StatelessWidget {
+  final List<(String, String)> stats;
+
+  const _StatsCard({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 2,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (label, value) in stats)
+                Expanded(child: _ProfileStat(label: label, value: value)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ProfileStat extends StatelessWidget {
   final String label;
   final String value;
@@ -215,7 +270,13 @@ class _ProfileStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          ),
+        ),
         const SizedBox(height: 5),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),

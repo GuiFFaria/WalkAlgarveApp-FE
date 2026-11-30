@@ -236,7 +236,8 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
         await tester.pumpAndSettle();
       }, () => MockClient((request) async {
-            if (!request.url.path.endsWith('/history/')) {
+            if (!request.url.path.endsWith('/history/') ||
+                request.method != 'POST') {
               return http.Response('[]', 200);
             }
             if (!online) throw http.ClientException('offline');
@@ -248,6 +249,35 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('pending_walks'), '[]');
     });
+  });
+
+  testWidgets('opening Profile reads the walk totals again', (tester) async {
+    SharedPreferences.setMockInitialValues({'user': '{"id": 7}'});
+    var minutes = 10;
+
+    Future<void> settle() async {
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+    }
+
+    await http.runWithClient(() async {
+      await openApp(tester);
+      await settle();
+      minutes = 45;
+      await tester.tap(tab(pt.profile));
+      await settle();
+    }, () => MockClient((request) async {
+          if (!request.url.path.endsWith('/history/')) {
+            return http.Response('[]', 200);
+          }
+          return http.Response(
+            '[{"completed": true, "duration_actual_min": $minutes}]',
+            200,
+          );
+        }));
+
+    expect(find.text('45 min'), findsOneWidget);
   });
 
   testWidgets('every tab fits a small screen with large text',

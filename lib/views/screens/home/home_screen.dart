@@ -61,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.favorite_border,
           ),
           ComingSoonScreen(title: translations.history, icon: Icons.history),
-          const ProfileScreen(),
+          ProfileScreen(visible: _selectedIndex == 3),
         ],
       ),
       bottomNavigationBar: AppTabBarWidget(

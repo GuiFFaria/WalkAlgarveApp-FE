@@ -63,17 +63,28 @@ class Walk {
   };
 }
 
-/// Keeps finished walks on the phone until the API confirms them.
+/// What the user's completed walks add up to.
+class WalkTotals {
+  const WalkTotals({required this.distanceKm, required this.duration});
+
+  final double distanceKm;
+  final Duration duration;
+}
+
+/// Keeps finished walks on the phone until the API confirms them, along with
+/// the completed ones it already has.
 class WalkStore {
   WalkStore({required this.refreshToken});
 
   final Future<bool> Function() refreshToken;
 
   static const _key = 'pending_walks';
+  static const _historyKey = 'cached_walk_history';
   static const _timeout = Duration(seconds: 15);
 
-  /// Shared by every instance, so a walk is never sent twice at once.
-  static Future<void>? _sending;
+  /// Shared by every instance, so a walk is never sent twice at once, and a
+  /// reading of the history can't miss one being sent.
+  static Future<void>? _busy;
 
   /// Queues a walk, replacing any waiting version of it.
   Future<void> add(Walk walk) async {
@@ -91,29 +102,73 @@ class WalkStore {
   }
 
   /// Sends the signed-in user's waiting walks, stopping if none can go out.
-  Future<void> sync() async {
-    while (_sending != null) {
-      await _sending;
+  Future<void> sync() => _oneAtATime(() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = _userId(prefs);
+    for (final walk in _read(prefs).where((w) => w['user_id'] == userId)) {
+      if (!await _send(walk)) return;
     }
-    final done = Completer<void>();
-    _sending = done.future;
+  });
+
+  /// Reads the completed walks from the API and keeps them for offline use.
+  Future<void> refreshHistory() => _oneAtATime(() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = _userId(prefs);
+    if (userId == null) return;
+
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final userId = _userId(prefs);
-      for (final walk in _read(prefs).where((w) => w['user_id'] == userId)) {
-        if (!await _send(walk)) return;
-      }
-    } finally {
-      _sending = null;
-      done.complete();
+      final response = await _authorized(
+        (headers) => http.get(_historyUrl(userId), headers: headers),
+      );
+      if (response.statusCode != 200) return;
+
+      // Throws on anything else, such as a Wi-Fi sign-in page.
+      final records = jsonDecode(response.body) as List;
+      // The user may have signed out meanwhile.
+      if (_userId(prefs) != userId) return;
+      await _writeHistory(prefs, userId, [
+        for (final record in records)
+          if (record['completed'] == true) _summary(record),
+      ]);
+    } catch (e) {
+      DebugLogger.error('WalkStore', 'History not read', e);
     }
+  });
+
+  /// Adds up the completed walks last read and those still waiting. Null if the
+  /// history was never read, as the sum would leave walks out.
+  Future<WalkTotals?> totals() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = _userId(prefs);
+    final read = _readHistory(prefs, userId);
+    if (read == null) return null;
+
+    final readIds = {for (final walk in read) walk['client_uuid']};
+    final walks = [
+      ...read,
+      ..._read(prefs).where(
+        (w) =>
+            w['user_id'] == userId &&
+            w['completed'] == true &&
+            !readIds.contains(w['client_uuid']),
+      ),
+    ];
+
+    var km = 0.0;
+    var minutes = 0;
+    for (final walk in walks) {
+      km += (walk['distance_actual_km'] as num?)?.toDouble() ?? 0;
+      minutes += (walk['duration_actual_min'] as num?)?.toInt() ?? 0;
+    }
+    return WalkTotals(
+      distanceKm: km,
+      duration: Duration(minutes: minutes),
+    );
   }
 
   /// False when the walks that follow couldn't be sent either.
   Future<bool> _send(Map<String, dynamic> walk) async {
-    final history = Uri.parse(
-      '${dotenv.env['API_BASE_URL']!}/users/${walk['user_id']}/history/',
-    );
+    final history = _historyUrl(walk['user_id']);
     final details = {...walk}..remove('user_id');
 
     try {
@@ -151,6 +206,7 @@ class WalkStore {
       if (refused) {
         DebugLogger.error('WalkStore', 'Walk refused: $status');
       }
+      if (saved) await _remember(walk);
       if (saved || refused) await _remove(walk);
       return true;
     } catch (e) {
@@ -202,6 +258,61 @@ class WalkStore {
       _read(prefs)..removeWhere((w) => jsonEncode(w) == version),
     );
   }
+
+  /// Counts a walk the API now has, without waiting for the next reading.
+  Future<void> _remember(Map<String, dynamic> walk) async {
+    final prefs = await SharedPreferences.getInstance();
+    final read = _readHistory(prefs, walk['user_id']);
+    if (read == null || walk['completed'] != true) return;
+
+    read.removeWhere((w) => w['client_uuid'] == walk['client_uuid']);
+    await _writeHistory(prefs, walk['user_id'], [...read, _summary(walk)]);
+  }
+
+  Future<void> _oneAtATime(Future<void> Function() action) async {
+    while (_busy != null) {
+      await _busy;
+    }
+    final done = Completer<void>();
+    _busy = done.future;
+    try {
+      await action();
+    } finally {
+      _busy = null;
+      done.complete();
+    }
+  }
+
+  static Uri _historyUrl(Object? userId) =>
+      Uri.parse('${dotenv.env['API_BASE_URL']!}/users/$userId/history/');
+
+  /// The parts of a walk that the totals need.
+  static Map<String, dynamic> _summary(dynamic walk) => {
+    'client_uuid': walk['client_uuid'],
+    'distance_actual_km': walk['distance_actual_km'],
+    'duration_actual_min': walk['duration_actual_min'],
+  };
+
+  static List<Map<String, dynamic>>? _readHistory(
+    SharedPreferences prefs,
+    Object? userId,
+  ) {
+    final saved = prefs.getString(_historyKey);
+    if (saved == null) return null;
+    final history = jsonDecode(saved);
+    return history['user_id'] == userId
+        ? List<Map<String, dynamic>>.from(history['walks'])
+        : null;
+  }
+
+  static Future<void> _writeHistory(
+    SharedPreferences prefs,
+    Object? userId,
+    List<Map<String, dynamic>> walks,
+  ) => prefs.setString(
+    _historyKey,
+    jsonEncode({'user_id': userId, 'walks': walks}),
+  );
 
   static Object? _userId(SharedPreferences prefs) {
     final user = prefs.getString('user');

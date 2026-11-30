@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 
 /// Sums up a completed walk and asks what the user thought of it.
@@ -160,17 +160,14 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
     final translations = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final walk = widget.walk;
-    final duration = walk.endedAt.difference(walk.startedAt);
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60);
 
     final stats = [
       (
-        '${NumberFormat('0.0', locale).format(walk.distanceKm)} km',
+        WalkFormat.distance(walk.distanceKm, locale),
         translations.completion_distance,
       ),
       (
-        hours > 0 ? '$hours h $minutes min' : '$minutes min',
+        WalkFormat.duration(walk.endedAt.difference(walk.startedAt)),
         translations.completion_duration,
       ),
       ('${walk.visitedPoiIds.length}', translations.completion_points),
