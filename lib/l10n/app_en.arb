@@ -101,5 +101,8 @@
   "star_count": "{count, plural, =1{1 star} other{{count} stars}}",
   "@star_count": {"placeholders": {"count": {"type": "int"}}},
   "not_now": "Not now",
-  "save": "Save"
+  "save": "Save",
+
+  "total_distance": "Distance walked",
+  "total_time": "Total time"
 }

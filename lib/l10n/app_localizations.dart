@@ -643,6 +643,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @total_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance walked'**
+  String get total_distance;
+
+  /// No description provided for @total_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Total time'**
+  String get total_time;
 }
 
 class _AppLocalizationsDelegate

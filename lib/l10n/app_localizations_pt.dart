@@ -297,4 +297,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get save => 'Guardar';
+
+  @override
+  String get total_distance => 'Total caminhado';
+
+  @override
+  String get total_time => 'Tempo total';
 }
