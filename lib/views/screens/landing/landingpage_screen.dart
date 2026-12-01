@@ -1,36 +1,80 @@
 import 'package:flutter/material.dart';
-import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
-class LandingpageScreen extends StatefulWidget {
+/// The welcome screen shown to a signed-out user.
+class LandingpageScreen extends StatelessWidget {
   const LandingpageScreen({super.key});
 
   @override
-  State<LandingpageScreen> createState() => _LandingpageScreenState();
-}
-
-class _LandingpageScreenState extends State<LandingpageScreen> {
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [ Image.asset(
-            'assets/images/walk_algarve_logo.jpg', 
-            width: 300
-          ),
-          OutlinedButton(
-            onPressed: () {
-              Navigator.pushReplacement(context, MaterialPageRoute(
-                builder: (context) => const LoginScreen(),
-              ));
-            },
-            child: Text(AppLocalizations.of(context)!.login,),
-          ),
-          ]
-        ),
+    final translations = AppLocalizations.of(context)!;
 
+    return Scaffold(
+      backgroundColor: AppTheme.brandDark,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/paisagem.jpg', fit: BoxFit.cover),
+          // Darkens the lower half so the logo and title stay readable.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.4, 0.8],
+                colors: [
+                  AppTheme.brandDark.withValues(alpha: 0),
+                  AppTheme.brandDark.withValues(alpha: 0.9),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(28, 0, 28, 44),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Image.asset(
+              'assets/images/logo_dark.png',
+              width: 220,
+              semanticLabel: 'Walk Algarve',
+            ),
+                  const SizedBox(height: 24),
+                  Text(
+                    translations.welcome,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineMedium?.copyWith(color: Colors.white),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppTheme.brandDark,
+                      ),
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(translations.login),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 class AppTheme {
   static const fontFamily = 'PlusJakartaSans';
 
+  /// The dark brand color behind the splash and welcome screens.
+  static const brandDark = Color(0xFF13262B);
+
   static final light = _build(
     background: const Color(0xFFF6F6F3),
     colors: const ColorScheme.light(

@@ -32,8 +32,8 @@ void main() {
     await tester.enterText(fields.at(1), 'hiker@example.com');
     await tester.enterText(fields.at(2), 'testpass123');
     await tester.enterText(fields.at(3), 'testpass123');
-    await tester.ensureVisible(find.byType(ElevatedButton));
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 
     final translations = lookupAppLocalizations(const Locale('en'));
