@@ -715,6 +715,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @tracking_notification_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk Algarve is tracking your walk'**
+  String get tracking_notification_title;
+
+  /// No description provided for @tracking_notification_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to return to the map'**
+  String get tracking_notification_text;
+
+  /// No description provided for @tracking_notification_channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk tracking'**
+  String get tracking_notification_channel;
 }
 
 class _AppLocalizationsDelegate

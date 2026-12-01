@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -333,4 +334,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get tracking_notification_title =>
+      'Walk Algarve is tracking your walk';
+
+  @override
+  String get tracking_notification_text => 'Tap to return to the map';
+
+  @override
+  String get tracking_notification_channel => 'Walk tracking';
 }

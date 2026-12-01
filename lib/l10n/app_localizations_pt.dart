@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -337,4 +338,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cancel => 'Cancelar';
+
+  @override
+  String get tracking_notification_title =>
+      'O Walk Algarve está a registar o seu percurso';
+
+  @override
+  String get tracking_notification_text => 'Toque para voltar ao mapa';
+
+  @override
+  String get tracking_notification_channel => 'Registo do percurso';
 }

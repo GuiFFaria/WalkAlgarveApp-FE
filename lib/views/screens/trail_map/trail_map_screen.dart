@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -15,6 +16,7 @@ import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
 import 'arrival_detector.dart';
 import 'stop_walk_sheet.dart';
+import 'tracking_settings.dart';
 import 'trail_map_screen.functions.dart';
 
 class TrailMapScreen extends StatefulWidget {
@@ -26,7 +28,8 @@ class TrailMapScreen extends StatefulWidget {
   State<TrailMapScreen> createState() => _TrailMapScreenState();
 }
 
-class _TrailMapScreenState extends State<TrailMapScreen> {
+class _TrailMapScreenState extends State<TrailMapScreen>
+    with WidgetsBindingObserver {
   final MapController _mapController = MapController();
 
   final int _currentPoiIndex = 0;
@@ -50,6 +53,8 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
       ArrivalDetector(extractPath(widget.trail));
   bool _walkEnded = false;
   bool _asking = false;
+  // A walk completed while the app was away, shown once the user is back.
+  Walk? _completedInBackground;
   Timer? _elapsedTimer;
   Duration _elapsed = Duration.zero;
 
@@ -57,6 +62,7 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
   void initState() {
     super.initState();
     DebugLogger.info("TrailMap", "Inicialização da página");
+    WidgetsBinding.instance.addObserver(this);
 
     try {
       sortPoisByDistanceFromStart(widget.trail);
@@ -70,10 +76,27 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _positionStream?.cancel();
     _elapsedTimer?.cancel();
     DebugLogger.info("TrailMap", "Location stream cancelado");
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final walk = _completedInBackground;
+    if (state == AppLifecycleState.resumed && walk != null) {
+      _completedInBackground = null;
+      _showCompletion(walk);
+    }
+  }
+
+  bool get _inBackground {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached;
   }
 
   void _showStartPopup() {
@@ -153,9 +176,37 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
         return;
       }
 
-      final pois = extractPois(widget.trail);
+      if (!mounted || _walkEnded) return;
+      _listenToPositions(background: true);
+    } catch (e) {
+      DebugLogger.error("TrailMap", "Erro no tracking", e);
+    }
+  }
 
-      _positionStream = Geolocator.getPositionStream().listen((Position pos) {
+  /// Background tracking may be refused or revoked; keep tracking while the
+  /// app is open, without bothering the user.
+  Future<void> _fallBackToForeground() async {
+    final refused = _positionStream;
+    if (refused == null) return;
+    _positionStream = null;
+    // The plugin reuses its stream until it is cancelled, so wait for that.
+    await refused?.cancel();
+    _listenToPositions(background: false);
+  }
+
+  void _listenToPositions({required bool background}) {
+    if (!mounted || _walkEnded) return;
+    final pois = extractPois(widget.trail);
+    final settings = trackingSettings(
+      platform: defaultTargetPlatform,
+      translations: AppLocalizations.of(context)!,
+      background: background,
+    );
+
+    _positionStream = Geolocator.getPositionStream(
+      locationSettings: settings,
+    ).listen(
+      (Position pos) {
         final user = LatLng(pos.latitude, pos.longitude);
 
         if (_lastKnownPosition != null) {
@@ -176,11 +227,20 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
         _showNearbyPoi(user, pois);
 
         // Checked last, so a point at the end counts as visited.
-        if (_arrival.reached(user, DateTime.now())) _completeWalk();
-      });
-    } catch (e) {
-      DebugLogger.error("TrailMap", "Erro no tracking", e);
-    }
+        // A clock that is behind must not end a walk before it started.
+        final fixedAt = pos.timestamp.isBefore(_trailStartedAt!)
+            ? _trailStartedAt!
+            : pos.timestamp;
+        if (_arrival.reached(user, fixedAt)) _completeWalk(endedAt: fixedAt);
+      },
+      onError: (Object error) {
+        DebugLogger.error("TrailMap", "Location stream", error);
+        // Other errors are transient: the stream keeps delivering after them.
+        if (background && error is PermissionDeniedException) {
+          _fallBackToForeground();
+        }
+      },
+    );
   }
 
   void _showNearbyPoi(LatLng user, List<dynamic> pois) {
@@ -218,11 +278,19 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
     if (walk != null && mounted) Navigator.pop(context);
   }
 
-  Future<void> _completeWalk() async {
-    final walks = _walks;
-    final walk = await _endWalk(completed: true);
+  Future<void> _completeWalk({required DateTime endedAt}) async {
+    final walk = await _endWalk(completed: true, endedAt: endedAt);
     if (walk == null || !mounted) return;
 
+    if (_inBackground) {
+      _completedInBackground = walk;
+      return;
+    }
+    _showCompletion(walk);
+  }
+
+  void _showCompletion(Walk walk) {
+    final walks = _walks;
     final map = ModalRoute.of(context);
     // The user may be leaving the map at this very moment.
     if (map == null || !map.isActive) return;
@@ -242,7 +310,7 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
   }
 
   /// Stops tracking and saves the walk. Null if it had already ended.
-  Future<Walk?> _endWalk({required bool completed}) async {
+  Future<Walk?> _endWalk({required bool completed, DateTime? endedAt}) async {
     if (_walkEnded) return null;
     _walkEnded = true;
 
@@ -252,7 +320,7 @@ class _TrailMapScreenState extends State<TrailMapScreen> {
     final walk = Walk(
       trailId: widget.trail['id'],
       startedAt: _trailStartedAt!,
-      endedAt: DateTime.now(),
+      endedAt: endedAt ?? DateTime.now(),
       distanceKm: _distanceCoveredKm,
       visitedPoiIds: {..._visitedPoiIds},
       completed: completed,

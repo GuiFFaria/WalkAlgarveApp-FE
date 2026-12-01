@@ -40,6 +40,9 @@ final trail = jsonDecode('''
 }
 ''');
 
+/// Times the map has started listening for positions.
+int listens = 0;
+
 /// Sends positions to the map opened by the latest call of [walkThen].
 late MockStreamHandlerEventSink location;
 
@@ -52,14 +55,17 @@ Future<List<http.Request>> walkThen(
   Map<String, dynamic>? of,
   bool askToFinish = true,
   bool start = true,
+  bool sendFixes = true,
+  Future<void>? permissionGate,
   Future<http.Response> Function(http.Request)? api,
 }) async {
+  listens = 0;
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
     const MethodChannel('flutter.baseflow.com/geolocator'),
     (call) async => switch (call.method) {
       'isLocationServiceEnabled' => true,
-      'checkPermission' => 2, // while in use
+      'checkPermission' => await (permissionGate?.then((_) => 2) ?? Future.value(2)), // while in use
       _ => null,
     },
   );
@@ -67,6 +73,7 @@ Future<List<http.Request>> walkThen(
     const EventChannel('flutter.baseflow.com/geolocator_updates'),
     MockStreamHandler.inline(
       onListen: (_, sink) {
+        listens++;
         location = sink;
       },
       onCancel: (_) {},
@@ -119,7 +126,7 @@ Future<List<http.Request>> walkThen(
 
     // At the first point, then onwards along the route.
     for (final longitude in [
-      if (start) ...[-8.41, ...walkedTo],
+      if (start && sendFixes) ...[-8.41, ...walkedTo],
     ]) {
       location.success({'latitude': 37.09, 'longitude': longitude});
       await settle();
