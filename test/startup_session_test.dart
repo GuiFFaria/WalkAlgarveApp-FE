@@ -19,7 +19,7 @@ final saved = <String, Object>{
   'auth_token': expired,
   'refresh_token': 'refresh',
   'user': '{"id": 7}',
-  'cached_user_zones': '[1]',
+  'cached_user_zones': '{"user_id": 7, "zones": [1]}',
   'cached_trails_zone_1': '[]',
   'cached_zones': '[]',
   'pending_favorites': '[{"trail_id": 1, "favorite": true, "user_id": 7}]',
