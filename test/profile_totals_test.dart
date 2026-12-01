@@ -12,6 +12,8 @@ import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
+import 'stat_finders.dart';
+
 Future<void> open(
   WidgetTester tester, {
   required ValueNotifier<bool> visible,
@@ -101,8 +103,15 @@ void main() {
       act: () async {},
     );
 
-    // The favorites, completed and zones counts are unknown too.
-    expect(find.text('–'), findsNWidgets(5));
+    for (final label in [
+      en.favorites,
+      en.completed,
+      en.zones,
+      en.total_distance,
+      en.total_time,
+    ]) {
+      expect(shownFor(tester, label), '–', reason: label);
+    }
   });
 
   testWidgets('reads the totals again when the tab is opened', (tester) async {

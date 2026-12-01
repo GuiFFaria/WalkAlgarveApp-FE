@@ -73,17 +73,17 @@ void main() {
     expect(await store.completedCount(), 1);
   });
 
-  test('leaves out queued walks that are not completed or were refused', () async {
-    signIn(
-      history: [read('a')],
-      waiting: [
-        queued('b', completed: false),
-        queued('c', refused: true),
-      ],
-    );
+  test(
+    'leaves out queued walks that are not completed or were refused',
+    () async {
+      signIn(
+        history: [read('a')],
+        waiting: [queued('b', completed: false), queued('c', refused: true)],
+      );
 
-    expect(await store.completedCount(), 1);
-  });
+      expect(await store.completedCount(), 1);
+    },
+  );
 
   test('leaves out another account\'s walks', () async {
     signIn(history: [read('a')], waiting: [queued('b', userId: 8)]);

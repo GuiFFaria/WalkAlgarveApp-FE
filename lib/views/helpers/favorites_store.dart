@@ -4,9 +4,10 @@ import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
+import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
 
 enum FavoriteOutcome { saved, queued, signInNeeded, rejected }
 
@@ -30,25 +31,35 @@ class FavoritesStore {
       ..add({'trail_id': trailId, 'favorite': favorite, 'user_id': userId});
     await _write(prefs, queue);
 
-    if (!await ConnectivityHelper.hasConnection()) {
-      return FavoriteOutcome.queued;
-    }
-    return _oneAtATime(() => _send(trailId));
+    final outcome = await (!await ConnectivityHelper.hasConnection()
+        ? Future.value(FavoriteOutcome.queued)
+        : _oneAtATime(() => _send(trailId)));
+    profileChanges.value++;
+    return outcome;
   }
 
   /// Sends the signed-in user's waiting changes, stopping if they can't go out.
   Future<void> sync() async {
-    for (final trailId in (await _mine()).map((c) => c['trail_id']).toSet()) {
-      final outcome = await _oneAtATime(() => _send(trailId as Object));
-      if (outcome == FavoriteOutcome.queued ||
-          outcome == FavoriteOutcome.signInNeeded) {
-        return;
+    final waiting = (await _mine()).map((c) => c['trail_id']).toSet();
+    if (waiting.isEmpty) return;
+    try {
+      for (final trailId in waiting) {
+        final outcome = await _oneAtATime(() => _send(trailId as Object));
+        if (outcome == FavoriteOutcome.queued ||
+            outcome == FavoriteOutcome.signInNeeded) {
+          return;
+        }
       }
+    } finally {
+      profileChanges.value++;
     }
   }
 
   /// The state wanted for each trail whose change is still waiting.
-  Future<Map<Object?, bool>> pending() async => {
+  Future<Map<Object?, bool>> pending() => pendingChanges();
+
+  /// [pending], for callers without a store of their own.
+  static Future<Map<Object?, bool>> pendingChanges() async => {
         for (final change in await _mine())
           if (change['favorite'] is bool)
             change['trail_id']: change['favorite'] as bool,
@@ -103,30 +114,15 @@ class FavoritesStore {
     return FavoriteOutcome.queued;
   }
 
-  /// Retries once with a renewed token, since the old one lasts an hour.
-  Future<http.Response> _post(Object trailId) async {
-    Future<http.Response> attempt() async {
-      final prefs = await SharedPreferences.getInstance();
-      final token =
-          prefs.getString('auth_token')?.replaceAll('"', '').trim() ?? '';
-      return http
-          .post(
-            Uri.parse('${dotenv.env['API_BASE_URL']!}/trails/'),
-            headers: {
-              'Content-Type': 'application/json',
-              if (token.isNotEmpty) 'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode({'trail_id': trailId}),
-          )
-          .timeout(_timeout);
-    }
-
-    final response = await attempt();
-    if (response.statusCode == 401 && await refreshToken()) {
-      return attempt();
-    }
-    return response;
-  }
+  Future<http.Response> _post(Object trailId) => sendAuthorized(
+        (headers) => http.post(
+          Uri.parse('${dotenv.env['API_BASE_URL']!}/trails/'),
+          headers: headers,
+          body: jsonEncode({'trail_id': trailId}),
+        ),
+        refreshToken,
+        timeout: _timeout,
+      );
 
   Future<T> _oneAtATime<T>(Future<T> Function() action) async {
     while (_sending != null) {
@@ -142,7 +138,7 @@ class FavoritesStore {
     }
   }
 
-  Future<List<Map<String, dynamic>>> _mine() async {
+  static Future<List<Map<String, dynamic>>> _mine() async {
     final prefs = await SharedPreferences.getInstance();
     final userId = _userId(prefs);
     return _read(prefs).where((c) => _isFrom(c, userId)).toList();
@@ -152,10 +148,7 @@ class FavoritesStore {
   static bool _isFrom(Map<String, dynamic> change, Object? userId) =>
       change['user_id'] == null || change['user_id'] == userId;
 
-  static Object? _userId(SharedPreferences prefs) {
-    final user = prefs.getString('user');
-    return user == null ? null : jsonDecode(user)['id'];
-  }
+  static Object? _userId(SharedPreferences prefs) => signedInUserId(prefs);
 
   static bool? _favoriteIn(http.Response response) {
     try {
@@ -176,8 +169,6 @@ class FavoritesStore {
   static Future<void> _write(
     SharedPreferences prefs,
     List<Map<String, dynamic>> queue,
-  ) async {
-    await prefs.setString(_key, jsonEncode(queue));
-    ProfileStats.changes.value++;
-  }
+  ) =>
+      prefs.setString(_key, jsonEncode(queue));
 }

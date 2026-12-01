@@ -8,6 +8,8 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
+import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
 import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
@@ -33,10 +35,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final WalkStore _walks = WalkStore(
     refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
   );
+  late final AuthProvider _auth = context.read<AuthProvider>();
   late final ProfileStats _stats = ProfileStats(
-    ensureFreshToken: context.read<AuthProvider>().ensureFreshToken,
-    refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
+    ensureFreshToken: _auth.ensureFreshToken,
+    refreshToken: _auth.tryRefreshAccessToken,
   );
+  Object? _statsUser;
   WalkTotals? _totals;
   int? _completed;
   int? _favorites;
@@ -48,7 +52,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     loadUserData();
     WalkStore.changes.addListener(_showWalks);
-    ProfileStats.changes.addListener(_loadStats);
+    profileChanges.addListener(_statsChanged);
+    _auth.addListener(_accountChanged);
     _loadWalks();
     _loadStats();
   }
@@ -56,7 +61,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void dispose() {
     WalkStore.changes.removeListener(_showWalks);
-    ProfileStats.changes.removeListener(_loadStats);
+    profileChanges.removeListener(_statsChanged);
+    _auth.removeListener(_accountChanged);
     super.dispose();
   }
 
@@ -71,16 +77,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   int _statsRead = 0;
 
+  /// A hidden tab reads again when it is shown.
+  void _statsChanged() {
+    if (widget.visible) _loadStats();
+  }
+
+  /// Drops what was shown for the previous account at once.
+  Future<void> _accountChanged() async {
+    final userId = signedInUserId(await SharedPreferences.getInstance());
+    if (!mounted || userId == _statsUser) return;
+    _statsRead++;
+    setState(() {
+      _statsUser = userId;
+      _favorites = _zones = null;
+    });
+    if (widget.visible) _loadStats();
+    await _loadWalks();
+  }
+
   Future<void> _loadStats() async {
     // Only the latest reading counts, whatever order the replies come in.
     final reading = ++_statsRead;
-    final favorites = await _stats.favorites();
-    final zones = await _stats.zones();
-    if (!mounted || reading != _statsRead) return;
-    setState(() {
-      _favorites = favorites;
-      _zones = zones;
-    });
+    bool current() => mounted && reading == _statsRead;
+    final userId = signedInUserId(await SharedPreferences.getInstance());
+    if (!current()) return;
+    if (userId != _statsUser) {
+      setState(() {
+        _statsUser = userId;
+        _favorites = _zones = null;
+      });
+    }
+
+    // Each count is shown as it arrives; one failing leaves the other alone.
+    Future<void> load(
+      Future<int?> Function() read,
+      void Function(int?) show,
+    ) async {
+      int? count;
+      try {
+        count = await read();
+      } catch (_) {}
+      final stillSignedIn =
+          signedInUserId(await SharedPreferences.getInstance()) == userId;
+      if (!current() || !stillSignedIn) return;
+      setState(() => show(count));
+    }
+
+    await Future.wait([
+      load(() => _stats.favorites(isCurrent: current), (c) => _favorites = c),
+      load(() => _stats.zones(isCurrent: current), (c) => _zones = c),
+    ]);
   }
 
   /// Shows the saved totals at once, then those from the latest history.
@@ -170,7 +216,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   backgroundImage: profileImageFile != null
                       ? FileImage(profileImageFile!)
                       : AssetImage("assets/images/profile_placeholder.jpg")
-                          as ImageProvider,
+                            as ImageProvider,
                 ),
 
                 Positioned(
@@ -184,7 +230,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         shape: BoxShape.circle,
                         color: Colors.teal,
                       ),
-                      child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ),
@@ -211,32 +261,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
               UnsavedWalkCard(
                 key: ValueKey(walk.clientUuid),
                 walk: walk,
-                onRetry: () => WalkSaveNotice.of(
-                  context,
-                ).retry(_walks, walk.clientUuid),
+                onRetry: () =>
+                    WalkSaveNotice.of(context).retry(_walks, walk.clientUuid),
                 onDiscard: () => _discardWalk(walk.clientUuid),
               ),
 
-            _StatsCard(stats: [
-              (translations.favorites, _count(_favorites)),
-              (translations.completed, _count(_completed)),
-              (translations.zones, _count(_zones)),
-            ]),
+            _StatsCard(
+              stats: [
+                (translations.favorites, _count(_favorites)),
+                (translations.completed, _count(_completed)),
+                (translations.zones, _count(_zones)),
+              ],
+            ),
 
             const SizedBox(height: 12),
 
-            _StatsCard(stats: [
-              (
-                translations.total_distance,
-                totals == null
-                    ? "–"
-                    : WalkFormat.distance(totals.distanceKm, locale),
-              ),
-              (
-                translations.total_time,
-                totals == null ? "–" : WalkFormat.duration(totals.duration),
-              ),
-            ]),
+            _StatsCard(
+              stats: [
+                (
+                  translations.total_distance,
+                  totals == null
+                      ? "–"
+                      : WalkFormat.distance(totals.distanceKm, locale),
+                ),
+                (
+                  translations.total_time,
+                  totals == null ? "–" : WalkFormat.duration(totals.duration),
+                ),
+              ],
+            ),
 
             const SizedBox(height: 30),
 
@@ -315,7 +368,9 @@ class _StatsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final (label, value) in stats)
-                Expanded(child: _ProfileStat(label: label, value: value)),
+                Expanded(
+                  child: _ProfileStat(label: label, value: value),
+                ),
             ],
           ),
         ),
@@ -338,7 +393,10 @@ class _ProfileStat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
         const SizedBox(height: 5),
@@ -362,7 +420,11 @@ class _ProfileOption extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _ProfileOption({required this.icon, required this.label, required this.onTap});
+  const _ProfileOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {

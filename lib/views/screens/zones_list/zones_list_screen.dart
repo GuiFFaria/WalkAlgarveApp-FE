@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
+import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
+import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
 import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
 import 'package:walk_algarve_app/views/helpers/zone_helper.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
@@ -74,6 +76,7 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
       final userZonesUrl = Uri.parse("$baseUrl/user/zones/");
 
       final prefs = await SharedPreferences.getInstance();
+      final userId = signedInUserId(prefs);
 
       /// Request ZONES
       final zonesResponse = await http.get(zonesUrl);
@@ -110,9 +113,8 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
             ? List<int>.from(decodedUserZones["zones_owned"])
             : [];
 
-        await prefs.setString(
-            'cached_user_zones', jsonEncode(userZones));
-        ProfileStats.changes.value++;
+        await ProfileStats.saveZones(userZones, userId);
+        profileChanges.value++;
       } else {
         restoreUserZones(prefs);
       }
@@ -144,8 +146,8 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
   }
 
   void restoreUserZones(SharedPreferences prefs) {
-    final saved = prefs.getString('cached_user_zones');
-    if (saved != null) userZones = List<int>.from(jsonDecode(saved));
+    final saved = ProfileStats.cachedZones(prefs);
+    if (saved != null) userZones = List<int>.from(saved);
   }
 
   /// 🔄 Marca zonas que o user possui

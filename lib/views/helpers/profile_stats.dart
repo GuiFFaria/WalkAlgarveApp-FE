@@ -1,15 +1,20 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/favorites_store.dart';
 import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
 
+bool _always() => true;
+
 /// The account's favorite and owned-zone counts. A count is null when it can't
 /// be known, which is not the same as none.
+///
+/// Both counts take an [isCurrent] check, so a reply that a newer reading has
+/// overtaken is left out of the saved counts.
 class ProfileStats {
   ProfileStats({required this.ensureFreshToken, required this.refreshToken});
 
@@ -19,24 +24,22 @@ class ProfileStats {
 
   static const favoritesKey = 'cached_favorite_trails';
   static const zonesKey = 'cached_user_zones';
-  static const _timeout = Duration(seconds: 15);
-
-  /// Counts the changes that move a count, for screens that show them.
-  static final changes = ValueNotifier<int>(0);
 
   /// Favorites come from the trail list until the API has a list of its own.
-  Future<int?> favorites() async {
+  Future<int?> favorites({bool Function() isCurrent = _always}) async {
     final prefs = await SharedPreferences.getInstance();
-    final userId = _userId(prefs);
+    final userId = signedInUserId(prefs);
     var ids = _cachedFavorites(prefs, userId);
+    // Before the request: a change confirmed while it is out is then in the
+    // reply, and one that was not yet is still here, never neither.
+    final pending = await FavoritesStore.pendingChanges();
 
     try {
       if (await ensureFreshToken()) {
         final response = await _get('/trails/');
         if (response.statusCode == 200) {
           final fetched = _favoriteIds(jsonDecode(response.body));
-          // The user may have signed out meanwhile.
-          if (_userId(prefs) == userId) {
+          if (isCurrent() && signedInUserId(prefs) == userId) {
             await prefs.setString(
               favoritesKey,
               jsonEncode({'user_id': userId, 'ids': fetched.toList()}),
@@ -50,9 +53,6 @@ class ProfileStats {
     }
     if (ids == null) return null;
 
-    final pending = await FavoritesStore(
-      refreshToken: refreshToken,
-    ).pending();
     final favorites = {...ids};
     pending.forEach((id, wanted) {
       wanted ? favorites.add(id) : favorites.remove(id);
@@ -61,9 +61,10 @@ class ProfileStats {
   }
 
   /// The zones the user owns, as last read when the API can't be reached.
-  Future<int?> zones() async {
+  Future<int?> zones({bool Function() isCurrent = _always}) async {
     final prefs = await SharedPreferences.getInstance();
-    var owned = _cachedZones(prefs);
+    final userId = signedInUserId(prefs);
+    var owned = cachedZones(prefs);
 
     try {
       if (await ensureFreshToken()) {
@@ -71,7 +72,7 @@ class ProfileStats {
         if (response.statusCode == 200) {
           final body = jsonDecode(response.body) as Map;
           owned = List<Object?>.from(body['zones_owned'] ?? const []);
-          await prefs.setString(zonesKey, jsonEncode(owned));
+          if (isCurrent()) await saveZones(owned, userId);
         }
       }
     } catch (e) {
@@ -80,26 +81,35 @@ class ProfileStats {
     return owned?.toSet().length;
   }
 
-  /// Retries once with a renewed token, since the old one lasts an hour.
-  Future<http.Response> _get(String path) async {
-    Future<http.Response> attempt() async {
-      final prefs = await SharedPreferences.getInstance();
-      final token =
-          prefs.getString('auth_token')?.replaceAll('"', '').trim() ?? '';
-      return http
-          .get(
-            Uri.parse('${dotenv.env['API_BASE_URL']!}$path'),
-            headers: {if (token.isNotEmpty) 'Authorization': 'Bearer $token'},
-          )
-          .timeout(_timeout);
+  /// The signed-in user's zones as last saved, or null if none were.
+  static List<Object?>? cachedZones(SharedPreferences prefs) {
+    final saved = prefs.getString(zonesKey);
+    if (saved == null) return null;
+    final cached = jsonDecode(saved);
+    // Zones saved by earlier versions were a bare list, for no account.
+    if (cached is! Map || cached['user_id'] != signedInUserId(prefs)) {
+      return null;
     }
-
-    final response = await attempt();
-    if (response.statusCode == 401 && await refreshToken()) {
-      return attempt();
-    }
-    return response;
+    return List<Object?>.from(cached['zones']);
   }
+
+  /// Saves [zones] for [userId], unless that user has signed out meanwhile.
+  static Future<void> saveZones(List<Object?> zones, Object? userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (userId == null || signedInUserId(prefs) != userId) return;
+    await prefs.setString(
+      zonesKey,
+      jsonEncode({'user_id': userId, 'zones': zones}),
+    );
+  }
+
+  Future<http.Response> _get(String path) => sendAuthorized(
+    (headers) => http.get(
+      Uri.parse('${dotenv.env['API_BASE_URL']!}$path'),
+      headers: headers,
+    ),
+    refreshToken,
+  );
 
   static Set<Object?> _favoriteIds(dynamic decoded) {
     final trails = decoded is Map ? decoded['features'] : decoded;
@@ -119,15 +129,5 @@ class ProfileStats {
     return cached['user_id'] == userId
         ? Set<Object?>.from(cached['ids'])
         : null;
-  }
-
-  static List<Object?>? _cachedZones(SharedPreferences prefs) {
-    final saved = prefs.getString(zonesKey);
-    return saved == null ? null : List<Object?>.from(jsonDecode(saved));
-  }
-
-  static Object? _userId(SharedPreferences prefs) {
-    final user = prefs.getString('user');
-    return user == null ? null : jsonDecode(user)['id'];
   }
 }

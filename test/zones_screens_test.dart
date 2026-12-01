@@ -14,6 +14,7 @@ import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_
 import 'package:walk_algarve_app/views/components/zone_card/zone_card_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
+import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
 import 'package:walk_algarve_app/views/screens/zone_details/zone_details_screen.dart';
 import 'package:walk_algarve_app/views/screens/zones_list/zones_list_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
@@ -39,6 +40,9 @@ String token(Duration expiresIn) {
   final payload = base64Url.encode(utf8.encode('{"exp": $expiry}'));
   return 'header.$payload.signature';
 }
+
+String cachedZones(List<int> zones) =>
+    jsonEncode({'user_id': 7, 'zones': zones});
 
 final valid = token(const Duration(hours: 1));
 final expired = token(const Duration(hours: -1));
@@ -155,7 +159,10 @@ Future<void> filterBy(WidgetTester tester, String option) async {
 
 void main() {
   setUp(() {
-    SharedPreferences.setMockInitialValues({'auth_token': valid});
+    SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
+      'auth_token': valid,
+    });
     dotenv.testLoad(fileInput: 'API_BASE_URL=http://api.test/api');
     connectivity('wifi');
   });
@@ -232,8 +239,9 @@ void main() {
   testWidgets('saved zones are shown offline, with a banner', (tester) async {
     connectivity('none');
     SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
       'cached_zones': jsonEncode([ludo]),
-      'cached_user_zones': '[1]',
+      'cached_user_zones': cachedZones([1]),
     });
 
     await openZones(tester, [], then: () async {
@@ -291,6 +299,7 @@ void main() {
   testWidgets('an expired token is renewed before owned zones are requested',
       (tester) async {
     SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
       'auth_token': expired,
       'refresh_token': 'refresh',
     });
@@ -305,7 +314,7 @@ void main() {
 
     expectOwned(tester, 'Benagil');
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('cached_user_zones'), '[2]');
+    expect(prefs.getString('cached_user_zones'), cachedZones([2]));
   });
 
   for (final (name, renewal) in <(String, Future<http.Response> Function())>[
@@ -316,9 +325,10 @@ void main() {
     testWidgets('saved zones stay owned when the renewal $name',
         (tester) async {
       SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
         'auth_token': expired,
         'refresh_token': 'refresh',
-        'cached_user_zones': '[1]',
+        'cached_user_zones': cachedZones([1]),
       });
 
       await openSignedIn(tester, accepted: valid, renewal: renewal);
@@ -326,16 +336,35 @@ void main() {
       expectOwned(tester, 'Ludo');
       expect(find.byType(OfflineBannerWidget), findsNothing);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('cached_user_zones'), '[1]');
+      expect(prefs.getString('cached_user_zones'), cachedZones([1]));
       expect(prefs.getString('refresh_token'), 'refresh');
     });
   }
 
+  testWidgets('reading the owned zones tells the profile they may have moved',
+      (tester) async {
+    final before = profileChanges.value;
+
+    await openSignedIn(tester, accepted: valid, owned: [2]);
+
+    expect(profileChanges.value, before + 1);
+  });
+
+  testWidgets('owned zones that could not be read leave the profile alone',
+      (tester) async {
+    final before = profileChanges.value;
+
+    await openSignedIn(tester, accepted: valid, userZonesStatus: 500);
+
+    expect(profileChanges.value, before);
+  });
+
   testWidgets('a valid token is used as it is', (tester) async {
     SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
       'auth_token': valid,
       'refresh_token': 'refresh',
-      'cached_user_zones': '[1]',
+      'cached_user_zones': cachedZones([1]),
     });
 
     final requests =
@@ -344,25 +373,27 @@ void main() {
     expectOwned(tester, 'Benagil');
     expect(paths(requests), isNot(contains('/api/auth/token/refresh/')));
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('cached_user_zones'), '[2]');
+    expect(prefs.getString('cached_user_zones'), cachedZones([2]));
   });
 
   testWidgets('saved zones stay owned when their request fails',
       (tester) async {
     SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
       'auth_token': valid,
-      'cached_user_zones': '[1]',
+      'cached_user_zones': cachedZones([1]),
     });
 
     await openSignedIn(tester, accepted: valid, userZonesStatus: 500);
 
     expectOwned(tester, 'Ludo');
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('cached_user_zones'), '[1]');
+    expect(prefs.getString('cached_user_zones'), cachedZones([1]));
   });
 
   testWidgets('closing the list during a renewal is harmless', (tester) async {
     SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
       'auth_token': expired,
       'refresh_token': 'refresh',
     });
