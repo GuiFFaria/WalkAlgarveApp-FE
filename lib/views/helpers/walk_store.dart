@@ -225,16 +225,17 @@ class WalkStore {
     }
   });
 
-  /// Adds up the completed walks last read and those still waiting. Null if the
-  /// history was never read, as the sum would leave walks out.
-  Future<WalkTotals?> totals() async {
-    final prefs = await SharedPreferences.getInstance();
-    final userId = _userId(prefs);
+  /// The completed walks last read and those still waiting, each once. Null if
+  /// the history was never read, as the list would leave walks out.
+  List<Map<String, dynamic>>? _completedWalks(
+    SharedPreferences prefs,
+    Object? userId,
+  ) {
     final read = _readHistory(prefs, userId);
     if (read == null) return null;
 
     final readIds = {for (final walk in read) walk['client_uuid']};
-    final walks = [
+    return [
       ...read,
       ..._read(prefs).where(
         (w) =>
@@ -244,6 +245,19 @@ class WalkStore {
             !readIds.contains(w['client_uuid']),
       ),
     ];
+  }
+
+  /// How many walks were completed, counting a trail walked twice twice.
+  Future<int?> completedCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    return _completedWalks(prefs, _userId(prefs))?.length;
+  }
+
+  /// Adds up the completed walks. Null if the history was never read.
+  Future<WalkTotals?> totals() async {
+    final prefs = await SharedPreferences.getInstance();
+    final walks = _completedWalks(prefs, _userId(prefs));
+    if (walks == null) return null;
 
     var km = 0.0;
     var minutes = 0;

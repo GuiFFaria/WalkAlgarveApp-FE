@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
+import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
 
 enum FavoriteOutcome { saved, queued, signInNeeded, rejected }
 
@@ -175,6 +176,8 @@ class FavoritesStore {
   static Future<void> _write(
     SharedPreferences prefs,
     List<Map<String, dynamic>> queue,
-  ) =>
-      prefs.setString(_key, jsonEncode(queue));
+  ) async {
+    await prefs.setString(_key, jsonEncode(queue));
+    ProfileStats.changes.value++;
+  }
 }

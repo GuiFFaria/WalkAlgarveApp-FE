@@ -101,7 +101,8 @@ void main() {
       act: () async {},
     );
 
-    expect(find.text('–'), findsNWidgets(2));
+    // The favorites, completed and zones counts are unknown too.
+    expect(find.text('–'), findsNWidgets(5));
   });
 
   testWidgets('reads the totals again when the tab is opened', (tester) async {

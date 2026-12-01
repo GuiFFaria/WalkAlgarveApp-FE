@@ -62,6 +62,7 @@ class AuthProvider extends ChangeNotifier {
     await prefs.remove('auth_token');
     await prefs.remove('user');
     await prefs.remove('cached_user_zones');
+    await prefs.remove('cached_favorite_trails');
     await prefs.remove('cached_walk_history');
     await TrailCache.clear();
     print("🚪 Logged out, tokens cleared.");

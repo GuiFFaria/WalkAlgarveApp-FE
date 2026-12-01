@@ -8,6 +8,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
@@ -32,7 +33,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final WalkStore _walks = WalkStore(
     refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
   );
+  late final ProfileStats _stats = ProfileStats(
+    ensureFreshToken: context.read<AuthProvider>().ensureFreshToken,
+    refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
+  );
   WalkTotals? _totals;
+  int? _completed;
+  int? _favorites;
+  int? _zones;
   List<RefusedWalk> _refused = const [];
 
   @override
@@ -40,19 +48,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     loadUserData();
     WalkStore.changes.addListener(_showWalks);
+    ProfileStats.changes.addListener(_loadStats);
     _loadWalks();
+    _loadStats();
   }
 
   @override
   void dispose() {
     WalkStore.changes.removeListener(_showWalks);
+    ProfileStats.changes.removeListener(_loadStats);
     super.dispose();
   }
 
   @override
   void didUpdateWidget(ProfileScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.visible && !oldWidget.visible) _loadWalks();
+    if (widget.visible && !oldWidget.visible) {
+      _loadWalks();
+      _loadStats();
+    }
+  }
+
+  int _statsRead = 0;
+
+  Future<void> _loadStats() async {
+    // Only the latest reading counts, whatever order the replies come in.
+    final reading = ++_statsRead;
+    final favorites = await _stats.favorites();
+    final zones = await _stats.zones();
+    if (!mounted || reading != _statsRead) return;
+    setState(() {
+      _favorites = favorites;
+      _zones = zones;
+    });
   }
 
   /// Shows the saved totals at once, then those from the latest history.
@@ -64,10 +92,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _showWalks() async {
     final totals = await _walks.totals();
+    final completed = await _walks.completedCount();
     final refused = await _walks.refused();
     if (!mounted) return;
     setState(() {
       _totals = totals;
+      _completed = completed;
       _refused = refused;
     });
   }
@@ -115,6 +145,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
   }
+
+  static String _count(int? count) => count == null ? "–" : "$count";
 
   @override
   Widget build(BuildContext context) {
@@ -186,9 +218,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
             _StatsCard(stats: [
-              (translations.favorites, "12"),
-              (translations.completed, "8"),
-              (translations.zones, "3"),
+              (translations.favorites, _count(_favorites)),
+              (translations.completed, _count(_completed)),
+              (translations.zones, _count(_zones)),
             ]),
 
             const SizedBox(height: 12),
