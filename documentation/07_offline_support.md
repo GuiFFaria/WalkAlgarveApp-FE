@@ -70,7 +70,20 @@ Handled by `lib/views/helpers/walk_store.dart`.
 5. A walk is removed when the API confirms it, unless it changed while being sent. It
    stays after a lost connection, a server error or an unexpected reply, and while the
    user has to sign in again.
-6. A walk the API refuses is dropped and logged.
-7. Waiting walks survive signing out, and only their own account sends them.
+6. A walk the API refuses is kept, marked as refused, and not sent again on its own.
+7. Waiting and refused walks survive signing out, and only their own account sends them.
 
 A walk is only kept once it is finished, so one in progress is lost if the app closes.
+
+### Telling the user
+
+After a walk ends, or gains a rating or note, `walk_save_notice.dart` shows a message if
+it is not saved.
+
+| Outcome | Message | Offers |
+|---|---|---|
+| Waiting to be sent | Disappears on its own | Retry |
+| Refused by the API | Stays until closed | Retry, and a notice on Profile |
+| Not stored on the phone | Stays until closed | Retry, while the walk is held in memory |
+
+The Profile notice lists each refused walk, to retry or to discard after confirming.

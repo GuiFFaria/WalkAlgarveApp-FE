@@ -35,6 +35,8 @@ The most complex screen in the app. Provides an interactive map for navigating a
 Fixed header at the top of the map showing:
 - Distance, Duration, Trail Type, Difficulty
 
+A back button sits below the header.
+
 ---
 
 ## Arrival at the End
@@ -61,3 +63,11 @@ The Finish Trail button opens a sheet to confirm. Confirming saves the walk as n
 completed, without asking for a rating, and closes the map without waiting for the
 server. Going back, or closing the sheet, keeps the walk running. See Pending Walks Sync
 in `07_offline_support.md`.
+
+---
+
+## Leaving the Map
+
+During a walk, the back button on the map and the phone's back button open the same
+sheet as Finish Trail. The iOS back swipe is turned off until the walk ends. Before the
+start, leaving asks nothing.

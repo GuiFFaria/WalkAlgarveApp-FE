@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -50,6 +51,8 @@ Future<List<http.Request>> walkThen(
   List<double> walkedTo = const [-8.415],
   Map<String, dynamic>? of,
   bool askToFinish = true,
+  bool start = true,
+  Future<http.Response> Function(http.Request)? api,
 }) async {
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
@@ -84,11 +87,7 @@ Future<List<http.Request>> walkThen(
       return http.Response.bytes(tile, 200);
     }
     requests.add(request);
-    final sent = jsonDecode(request.body);
-    return http.Response(
-      jsonEncode({'id': 31, 'client_uuid': sent['client_uuid']}),
-      201,
-    );
+    return (api ?? confirm)(request);
   });
   final translations = lookupAppLocalizations(const Locale('en'));
 
@@ -98,11 +97,13 @@ Future<List<http.Request>> walkThen(
       ChangeNotifierProvider(
         create: (_) => AuthProvider(),
         child: MaterialApp(
-          theme: AppTheme.light,
+          // The app's theme is built once, so it keeps the first platform.
+          theme: AppTheme.light.copyWith(platform: defaultTargetPlatform),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const SizedBox(),
+          // Stands for the screen the map is opened from.
+          home: const Scaffold(),
         ),
       ),
     );
@@ -113,11 +114,13 @@ Future<List<http.Request>> walkThen(
         );
     await settle();
     await settle();
-    await tester.tap(find.text(translations.start));
+    await tester.tap(find.text(start ? translations.start : translations.back));
     await settle();
 
     // At the first point, then onwards along the route.
-    for (final longitude in [-8.41, ...walkedTo]) {
+    for (final longitude in [
+      if (start) ...[-8.41, ...walkedTo],
+    ]) {
       location.success({'latitude': 37.09, 'longitude': longitude});
       await settle();
     }
@@ -132,6 +135,58 @@ Future<List<http.Request>> walkThen(
   }, () => client);
 
   return requests;
+}
+
+Future<http.Response> confirm(http.Request request) async {
+  final sent = jsonDecode(request.body);
+  return http.Response(
+    jsonEncode({'id': 31, 'client_uuid': sent['client_uuid']}),
+    201,
+  );
+}
+
+Future<http.Response> offline(http.Request _) async =>
+    throw http.ClientException('offline');
+
+Future<http.Response> refuse(http.Request _) async =>
+    http.Response('{"trail": ["Invalid pk"]}', 400);
+
+/// Answers the first request with [first] and the others with a confirmation.
+Future<http.Response> Function(http.Request) onceThenConfirm(
+  Future<http.Response> Function(http.Request) first,
+) {
+  var calls = 0;
+  return (request) => calls++ == 0 ? first(request) : confirm(request);
+}
+
+/// Presses the phone's back button.
+Future<void> systemBack(
+  WidgetTester tester,
+  Future<void> Function() settle,
+) async {
+  await tester.binding.handlePopRoute();
+  await settle();
+  await settle();
+}
+
+/// Taps the back button over the map.
+Future<void> mapBack(
+  WidgetTester tester,
+  Future<void> Function() settle,
+) async {
+  await tester.tap(find.byTooltip('Back'));
+  await settle();
+  await settle();
+}
+
+/// Swipes in from the left edge, as on an iPhone.
+Future<void> swipeBack(
+  WidgetTester tester,
+  Future<void> Function() settle,
+) async {
+  await tester.dragFrom(const Offset(5, 300), const Offset(600, 0));
+  await settle();
+  await settle();
 }
 
 /// Taps a button of the sheet and waits for the screens to follow.
@@ -263,6 +318,273 @@ void main() {
     expect(requests, isEmpty);
     expect(find.text(en.finish_trail_title), findsNothing);
     expect(find.text(en.finish_trail_button), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (way, leave) in [
+    ('the phone back button', systemBack),
+    ('the back button on the map', mapBack),
+  ]) {
+    testWidgets('leaving with $way asks before ending the walk', (
+      tester,
+    ) async {
+      final requests = await walkThen(
+        tester,
+        (settle) => leave(tester, settle),
+        askToFinish: false,
+      );
+
+      expect(find.text(en.finish_trail_title), findsOneWidget);
+      expect(find.byType(TrailMapScreen), findsOneWidget);
+      expect(requests, isEmpty);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('confirming after $way saves the walk and leaves', (
+      tester,
+    ) async {
+      final requests = await walkThen(tester, (settle) async {
+        await leave(tester, settle);
+        await choose(tester, settle, en.finish);
+      }, askToFinish: false);
+
+      final saved = jsonDecode(requests.single.body) as Map<String, dynamic>;
+      expect(saved['completed'], isFalse);
+      expect(saved['pois_visited'], [11]);
+      expect(saved['distance_actual_km'], closeTo(0.44, 0.02));
+      expect(saved.keys, containsAll(['ended_at', 'duration_actual_min']));
+      expect(find.byType(TrailMapScreen), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('cancelling the leave question keeps the walk running', (
+    tester,
+  ) async {
+    final requests = await walkThen(tester, (settle) async {
+      await systemBack(tester, settle);
+      await choose(tester, settle, en.back);
+      for (final longitude in toTheEnd) {
+        location.success({'latitude': 37.09, 'longitude': longitude});
+        await settle();
+      }
+      await arrive(tester, settle);
+    }, askToFinish: false);
+
+    expect(jsonDecode(requests.single.body)['completed'], isTrue);
+    expect(find.byType(TrailCompletionScreen), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('pressing back on the question keeps walking', (tester) async {
+    final requests = await walkThen(tester, (settle) async {
+      await systemBack(tester, settle);
+      await systemBack(tester, settle);
+    }, askToFinish: false);
+
+    expect(requests, isEmpty);
+    expect(find.text(en.finish_trail_title), findsNothing);
+    expect(find.byType(TrailMapScreen), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a back swipe does not leave a walk', (tester) async {
+    final requests = await walkThen(
+      tester,
+      (settle) => swipeBack(tester, settle),
+      askToFinish: false,
+    );
+
+    expect(requests, isEmpty);
+    expect(find.byType(TrailMapScreen), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a back swipe leaves the map before the start', (tester) async {
+    await walkThen(
+      tester,
+      (settle) => swipeBack(tester, settle),
+      start: false,
+      askToFinish: false,
+    );
+
+    expect(find.byType(TrailMapScreen), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('leaving before the start asks nothing', (tester) async {
+    final requests = await walkThen(
+      tester,
+      (settle) => mapBack(tester, settle),
+      start: false,
+      askToFinish: false,
+    );
+
+    expect(requests, isEmpty);
+    expect(find.text(en.finish_trail_title), findsNothing);
+    expect(find.byType(TrailMapScreen), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  /// Finishes the walk against [api], then does [then].
+  Future<List<http.Request>> finishThen(
+    WidgetTester tester,
+    Future<http.Response> Function(http.Request) api, [
+    Future<void> Function(Future<void> Function() settle)? then,
+  ]) => walkThen(tester, api: api, (settle) async {
+    await choose(tester, settle, en.finish);
+    // Sending the walk takes a few more turns than leaving the map.
+    await arrive(tester, settle);
+    await then?.call(settle);
+  });
+
+  /// Taps Retry on the message and waits for the walk to be sent.
+  Future<void> retry(
+    WidgetTester tester,
+    Future<void> Function() settle,
+  ) async {
+    await choose(tester, settle, en.retry);
+    await arrive(tester, settle);
+  }
+
+  testWidgets('a saved walk shows no message', (tester) async {
+    await finishThen(tester, confirm);
+
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('an unsent walk is reported with a retry, then fades', (
+    tester,
+  ) async {
+    await finishThen(tester, offline, (settle) async {
+      expect(find.text(en.walk_waiting), findsOneWidget);
+      expect(find.text(en.retry), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (problem, first, message) in [
+    ('unsent', offline, en.walk_waiting),
+    ('refused', refuse, en.walk_refused),
+  ]) {
+    testWidgets('retrying an $problem walk saves it once', (tester) async {
+      final requests = await finishThen(tester, onceThenConfirm(first), (
+        settle,
+      ) async {
+        expect(find.text(message), findsOneWidget);
+        await retry(tester, settle);
+      });
+
+      expect(requests.map((r) => r.method), ['POST', 'POST']);
+      expect(requests.map((r) => jsonDecode(r.body)['client_uuid']).toSet(), {
+        jsonDecode(requests.first.body)['client_uuid'],
+      });
+      expect(find.text(en.walk_saved), findsOneWidget);
+      expect(find.text(message), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('retrying while still offline reports it again', (tester) async {
+    final requests = await finishThen(tester, offline, (settle) async {
+      await retry(tester, settle);
+    });
+
+    expect(requests, hasLength(2));
+    expect(find.text(en.walk_waiting), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the message about a refused walk stays until closed', (
+    tester,
+  ) async {
+    await finishThen(tester, refuse, (settle) async {
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(find.text(en.walk_refused), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+    });
+
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a walk that could not be stored can be retried', (tester) async {
+    final requests = await walkThen(tester, (settle) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('user');
+      await choose(tester, settle, en.finish);
+      await arrive(tester, settle);
+      expect(find.text(en.walk_not_stored), findsOneWidget);
+      expect(find.byType(TrailMapScreen), findsNothing);
+
+      await prefs.setString('user', '{"id": 7}');
+      await retry(tester, settle);
+    });
+
+    expect(requests.single.method, 'POST');
+    expect(find.text(en.walk_saved), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('an unsent walk is reported on the completion screen', (
+    tester,
+  ) async {
+    await walkThen(
+      tester,
+      (settle) => arrive(tester, settle),
+      api: offline,
+      walkedTo: toTheEnd,
+      askToFinish: false,
+    );
+
+    expect(find.byType(TrailCompletionScreen), findsOneWidget);
+    expect(find.text(en.walk_waiting), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('saving a rating clears the message about the walk', (
+    tester,
+  ) async {
+    final requests = await walkThen(
+      tester,
+      (settle) async {
+        await arrive(tester, settle);
+        expect(find.text(en.walk_refused), findsOneWidget);
+        await tester.tap(find.byTooltip(en.star_count(4)));
+        await settle();
+        await tester.tap(find.text(en.save));
+        await arrive(tester, settle);
+        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      },
+      api: onceThenConfirm(refuse),
+      walkedTo: toTheEnd,
+      askToFinish: false,
+    );
+
+    expect(jsonDecode(requests.last.body)['rating'], 4);
+    expect(find.byType(SnackBar), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
   });

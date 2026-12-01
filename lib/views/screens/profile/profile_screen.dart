@@ -6,11 +6,13 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
+import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
+import 'unsaved_walk_card.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.visible = true});
@@ -31,30 +33,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
     refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
   );
   WalkTotals? _totals;
+  List<RefusedWalk> _refused = const [];
 
   @override
   void initState() {
     super.initState();
     loadUserData();
-    _loadTotals();
+    WalkStore.changes.addListener(_showWalks);
+    _loadWalks();
+  }
+
+  @override
+  void dispose() {
+    WalkStore.changes.removeListener(_showWalks);
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(ProfileScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.visible && !oldWidget.visible) _loadTotals();
+    if (widget.visible && !oldWidget.visible) _loadWalks();
   }
 
   /// Shows the saved totals at once, then those from the latest history.
-  Future<void> _loadTotals() async {
-    await _showTotals();
+  Future<void> _loadWalks() async {
+    await _showWalks();
     await _walks.refreshHistory();
-    await _showTotals();
+    await _showWalks();
   }
 
-  Future<void> _showTotals() async {
+  Future<void> _showWalks() async {
     final totals = await _walks.totals();
-    if (mounted) setState(() => _totals = totals);
+    final refused = await _walks.refused();
+    if (!mounted) return;
+    setState(() {
+      _totals = totals;
+      _refused = refused;
+    });
+  }
+
+  Future<void> _discardWalk(String clientUuid) async {
+    if (!await confirmDiscardWalk(context) || !mounted) return;
+    // A message still offering to retry the walk would report it as saved.
+    ScaffoldMessenger.of(context).clearSnackBars();
+    await _walks.discard(clientUuid);
   }
 
   Future<void> loadUserData() async {
@@ -152,6 +174,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
 
             const SizedBox(height: 30),
+
+            for (final walk in _refused)
+              UnsavedWalkCard(
+                key: ValueKey(walk.clientUuid),
+                walk: walk,
+                onRetry: () => WalkSaveNotice.of(
+                  context,
+                ).retry(_walks, walk.clientUuid),
+                onDiscard: () => _discardWalk(walk.clientUuid),
+              ),
 
             _StatsCard(stats: [
               (translations.favorites, "12"),

@@ -103,5 +103,16 @@
   "save": "Guardar",
 
   "total_distance": "Total caminhado",
-  "total_time": "Tempo total"
+  "total_time": "Tempo total",
+
+  "walk_waiting": "Percurso guardado neste telemóvel. Será enviado mais tarde.",
+  "walk_refused": "Não foi possível guardar o percurso. Continua neste telemóvel, veja o Perfil.",
+  "walk_not_stored": "Não foi possível guardar o percurso neste telemóvel.",
+  "walk_saved": "Percurso guardado.",
+  "retry": "Tentar de novo",
+  "unsaved_walk_title": "Percurso não guardado",
+  "discard": "Descartar",
+  "discard_walk_title": "Descartar este percurso?",
+  "discard_walk_body": "Será apagado deste telemóvel e não pode ser recuperado.",
+  "cancel": "Cancelar"
 }

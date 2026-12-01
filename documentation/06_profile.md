@@ -20,6 +20,14 @@ user's history and those still waiting to be sent, each counted once.
 - The history is read when Home opens and each time the Profile tab is opened.
 - The last history read is saved, so the totals also show offline.
 - A dash is shown until the history has been read at least once.
+- Walks the API refused are left out.
+
+---
+
+## Unsaved Walks
+
+A notice for each walk the API refused, with its date and distance, offers to retry it or
+discard it. Discarding asks first, as it deletes the walk from the phone.
 
 ---
 

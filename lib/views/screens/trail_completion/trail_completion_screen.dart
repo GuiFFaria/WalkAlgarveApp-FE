@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
+import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
@@ -19,7 +20,7 @@ class TrailCompletionScreen extends StatefulWidget {
 
   final Map<String, dynamic> trail;
 
-  /// Already saved; a rating or note is added to it.
+  /// Already queued to be saved; a rating or note is added to it.
   final Walk walk;
   final WalkStore walks;
 
@@ -56,8 +57,10 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
 
     final notes = _notes.text.trim();
     if (_rating != null || notes.isNotEmpty) {
-      await widget.walks.add(widget.walk.rated(rating: _rating, notes: notes));
-      unawaited(widget.walks.sync());
+      final notice = WalkSaveNotice.of(context);
+      final rated = widget.walk.rated(rating: _rating, notes: notes);
+      final stored = await widget.walks.add(rated);
+      unawaited(notice.send(widget.walks, rated, stored: stored));
     }
 
     if (mounted) Navigator.pop(context);
@@ -69,55 +72,55 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildTitle(context),
-                    const SizedBox(height: 16),
-                    _buildStats(context),
-                    if (_offline) ...[
-                      const SizedBox(height: 12),
-                      OfflineBannerWidget(
-                        message: translations.completion_offline,
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    _buildRating(context),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _notes,
-                      maxLines: 3,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        hintText: translations.finish_trail_notes_hint,
-                      ),
-                    ),
-                  ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildTitle(context),
+              const SizedBox(height: 16),
+              _buildStats(context),
+              if (_offline) ...[
+                const SizedBox(height: 12),
+                OfflineBannerWidget(message: translations.completion_offline),
+              ],
+              const SizedBox(height: 16),
+              _buildRating(context),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _notes,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: translations.finish_trail_notes_hint,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+      // Messages appear above this bar instead of covering the buttons.
+      bottomNavigationBar: Padding(
+        // The bar doesn't rise with the keyboard by itself.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton(onPressed: _save, child: Text(translations.save)),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(translations.not_now),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton(
-                    onPressed: _save,
-                    child: Text(translations.save),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(translations.not_now),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
