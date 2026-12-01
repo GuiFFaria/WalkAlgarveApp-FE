@@ -1,0 +1,2 @@
+"NSLocationWhenInUseUsageDescription" = "Walk Algarve uses your location to show your position on the trail map and track your walk.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Walk Algarve uses your location to keep tracking your walk while the screen is locked or the app is in the background.";

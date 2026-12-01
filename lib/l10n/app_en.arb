@@ -115,5 +115,9 @@
   "discard": "Discard",
   "discard_walk_title": "Discard this walk?",
   "discard_walk_body": "It will be deleted from this phone and cannot be recovered.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+
+  "tracking_notification_title": "Walk Algarve is tracking your walk",
+  "tracking_notification_text": "Tap to return to the map",
+  "tracking_notification_channel": "Walk tracking"
 }

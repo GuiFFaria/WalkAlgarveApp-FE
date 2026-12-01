@@ -1,0 +1,2 @@
+"NSLocationWhenInUseUsageDescription" = "O Walk Algarve usa a sua localização para mostrar a sua posição no mapa do trilho e registar o seu percurso.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "O Walk Algarve usa a sua localização para continuar a registar o seu percurso com o ecrã bloqueado ou a app em segundo plano.";
