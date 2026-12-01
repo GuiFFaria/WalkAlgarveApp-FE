@@ -16,6 +16,7 @@ import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
 import 'arrival_detector.dart';
 import 'stop_walk_sheet.dart';
+import 'tracking_notification_permission.dart';
 import 'tracking_settings.dart';
 import 'trail_map_screen.functions.dart';
 
@@ -176,6 +177,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
         return;
       }
 
+      await askToShowTrackingNotification();
       if (!mounted || _walkEnded) return;
       _listenToPositions(background: true);
     } catch (e) {
@@ -190,7 +192,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     if (refused == null) return;
     _positionStream = null;
     // The plugin reuses its stream until it is cancelled, so wait for that.
-    await refused?.cancel();
+    await refused.cancel();
     _listenToPositions(background: false);
   }
 

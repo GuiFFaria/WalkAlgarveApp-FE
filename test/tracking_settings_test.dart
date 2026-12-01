@@ -88,11 +88,10 @@ void main() {
     }
   });
 
-  test('every language has the notification texts', () {
-    for (final t in [en, pt]) {
-      expect(t.tracking_notification_title, isNotEmpty);
-      expect(t.tracking_notification_text, isNotEmpty);
-      expect(t.tracking_notification_channel, isNotEmpty);
-    }
+  test('the notification texts are the expected ones in each language', () {
+    expect(en.tracking_notification_title, 'Walk Algarve is tracking your walk');
+    expect(en.tracking_notification_text, 'Tap to return to the map');
+    expect(pt.tracking_notification_title, 'O Walk Algarve está a registar o seu percurso');
+    expect(pt.tracking_notification_text, 'Toque para voltar ao mapa');
   });
 }

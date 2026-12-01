@@ -305,4 +305,21 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('tracking starts although the notification permission is denied', (
+    tester,
+  ) async {
+    final requests = await walkThen(tester, (settle) async {
+      await tester.tap(find.text(en.finish_trail_button));
+      await settle();
+      await settle();
+      await choose(tester, settle, en.finish);
+    }, askToFinish: false, notificationsAllowed: false);
+
+    expect(permissionCalls, contains('requestPermissions'));
+    expect(listens, 1);
+    expect(jsonDecode(requests.single.body)['distance_actual_km'], greaterThan(0.4));
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }

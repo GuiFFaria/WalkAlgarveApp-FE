@@ -43,6 +43,9 @@ final trail = jsonDecode('''
 /// Times the map has started listening for positions.
 int listens = 0;
 
+/// Calls the map made to the permission plugin.
+final permissionCalls = <String>[];
+
 /// Sends positions to the map opened by the latest call of [walkThen].
 late MockStreamHandlerEventSink location;
 
@@ -56,10 +59,12 @@ Future<List<http.Request>> walkThen(
   bool askToFinish = true,
   bool start = true,
   bool sendFixes = true,
+  bool notificationsAllowed = true,
   Future<void>? permissionGate,
   Future<http.Response> Function(http.Request)? api,
 }) async {
   listens = 0;
+  permissionCalls.clear();
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
     const MethodChannel('flutter.baseflow.com/geolocator'),
@@ -67,6 +72,14 @@ Future<List<http.Request>> walkThen(
       'isLocationServiceEnabled' => true,
       'checkPermission' => await (permissionGate?.then((_) => 2) ?? Future.value(2)), // while in use
       _ => null,
+    },
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('flutter.baseflow.com/permissions/methods'),
+    (call) async {
+      permissionCalls.add(call.method);
+      final status = notificationsAllowed ? 1 : 0;
+      return call.method == 'requestPermissions' ? {15: status} : status;
     },
   );
   messenger.setMockStreamHandler(
