@@ -50,6 +50,9 @@ class TrailHistory {
         ..sort((a, b) {
           final byDate = b.visitedAt.compareTo(a.visitedAt);
           if (byDate != 0) return byDate;
+          final aId = int.tryParse('${a.id}');
+          final bId = int.tryParse('${b.id}');
+          if (aId != null && bId != null) return bId.compareTo(aId);
           return '${b.id}'.compareTo('${a.id}');
         });
 
@@ -71,7 +74,7 @@ class TrailHistory {
 enum HistoryStatus { loaded, offline, sessionExpired, failed }
 
 /// [history] is null when nothing could be read, which offline means it was
-/// never saved on this phone.
+/// never saved on this phone. A failed reading still carries the saved history.
 class HistoryResult {
   const HistoryResult(this.status, [this.history]);
 
@@ -107,7 +110,7 @@ class TrailHistoryStore {
         return const HistoryResult(HistoryStatus.sessionExpired);
       }
       if (response.statusCode != 200) {
-        return const HistoryResult(HistoryStatus.failed);
+        return HistoryResult(HistoryStatus.failed, saved);
       }
 
       // Throws on anything else, such as a Wi-Fi sign-in page.
@@ -115,7 +118,7 @@ class TrailHistoryStore {
         for (final record in jsonDecode(response.body) as List)
           Map<String, dynamic>.from(record as Map),
       ];
-      final trails = await _trailNames(saved?.trails ?? const {});
+      final trails = await _trailNames(saved?.trails ?? const {}, records);
       final history = _build(records, trails);
 
       if (signedInUserId(prefs) == userId) {
@@ -135,12 +138,21 @@ class TrailHistoryStore {
       return HistoryResult(HistoryStatus.offline, saved);
     } catch (e) {
       DebugLogger.error('TrailHistoryStore', 'History not read', e);
-      return const HistoryResult(HistoryStatus.failed);
+      return HistoryResult(HistoryStatus.failed, saved);
     }
   }
 
-  /// A failing trail list leaves the names as last saved, never the history.
-  Future<Map<String, Map>> _trailNames(Map<String, Map> saved) async {
+  /// The trail list is heavy, so saved names are reused unless a walk is on a
+  /// trail they don't have. A failing list leaves them as saved, never the
+  /// history.
+  Future<Map<String, Map>> _trailNames(
+    Map<String, Map> saved,
+    List<Map> records,
+  ) async {
+    final known = records.every(
+      (r) => r['trail'] == null || saved.containsKey('${r['trail']}'),
+    );
+    if (saved.isNotEmpty && known) return saved;
     try {
       final response = await _get('/trails/');
       if (response.statusCode != 200) return saved;
@@ -176,11 +188,20 @@ class TrailHistoryStore {
 
   static TrailHistory _build(List<Map> records, Map<String, Map> trails) =>
       TrailHistory(
-        walks: [
-          for (final record in records) ?TrailWalk.fromRecord(record),
-        ],
+        walks: [for (final record in records) ?_walk(record)],
         trails: trails,
       );
+
+  static TrailWalk? _walk(Map record) {
+    final walk = TrailWalk.fromRecord(record);
+    if (walk == null) {
+      DebugLogger.warn(
+        'TrailHistoryStore',
+        'Skipped walk ${record['id']}: no usable visited_at',
+      );
+    }
+    return walk;
+  }
 
   /// The history as last saved for [userId], or null if none was.
   static TrailHistory? _cached(SharedPreferences prefs, Object? userId) {

@@ -805,6 +805,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection, and no history is saved on this phone yet.'**
   String get trail_history_offline_empty;
+
+  /// No description provided for @trail_history_refresh_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh your history. Showing saved data.'**
+  String get trail_history_refresh_failed;
 }
 
 class _AppLocalizationsDelegate

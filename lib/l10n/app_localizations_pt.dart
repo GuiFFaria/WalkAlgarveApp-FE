@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -392,4 +391,8 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get trail_history_offline_empty =>
       'Sem ligação e ainda não há histórico guardado neste telemóvel.';
+
+  @override
+  String get trail_history_refresh_failed =>
+      'Não foi possível atualizar o histórico. A mostrar dados guardados.';
 }

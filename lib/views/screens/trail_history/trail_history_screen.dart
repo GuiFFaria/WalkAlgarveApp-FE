@@ -13,7 +13,8 @@ import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 class TrailHistoryScreen extends StatefulWidget {
   const TrailHistoryScreen({super.key, this.visible = true});
 
-  /// False while another tab is shown; the history is read again on return.
+  /// False while another tab is shown: nothing is read until it is first
+  /// shown, and again on each return.
   final bool visible;
 
   @override
@@ -30,7 +31,7 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (widget.visible) _load();
   }
 
   @override
@@ -42,9 +43,16 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
   Future<void> _load() async {
     // Only the latest reading counts, whatever order the replies come in.
     final reading = ++_reading;
-    // A reload keeps the list on screen until the new one is in.
-    final result = await _store.load();
+    var result = await _store.load();
     if (!mounted || reading != _reading) return;
+    // A reload that fails keeps the list already on screen.
+    final shown = _result?.history;
+    if (result.history == null && shown != null) {
+      final status = result.status;
+      if (status == HistoryStatus.failed || status == HistoryStatus.offline) {
+        result = HistoryResult(status, shown);
+      }
+    }
     setState(() => _result = result);
   }
 
@@ -66,14 +74,18 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
   Widget _body(AppLocalizations translations) {
     final result = _result;
     if (result == null) {
-      return const Center(child: CircularProgressIndicator());
+      // A spinner under a tab nobody has opened would never stop animating.
+      return widget.visible
+          ? const Center(child: CircularProgressIndicator())
+          : const SizedBox.shrink();
     }
 
     final history = result.history;
     switch (result.status) {
       case HistoryStatus.sessionExpired:
-        return _Failure(message: translations.session_expired, onRetry: _retry);
-      case HistoryStatus.failed:
+        // Retrying with the same session would fail again.
+        return _Failure(message: translations.session_expired);
+      case HistoryStatus.failed when history == null:
         return _Failure(
           message: translations.trail_history_error,
           onRetry: _retry,
@@ -84,7 +96,9 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
           onRetry: _retry,
           icon: Icons.wifi_off,
         );
-      case HistoryStatus.offline || HistoryStatus.loaded:
+      case HistoryStatus.offline ||
+          HistoryStatus.failed ||
+          HistoryStatus.loaded:
         if (history!.walks.isEmpty) {
           return EmptyStateWidget(
             icon: Icons.history,
@@ -93,7 +107,11 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
         }
         return _WalkList(
           history: history,
-          offline: result.status == HistoryStatus.offline,
+          notice: switch (result.status) {
+            HistoryStatus.offline => translations.offline_saved_data,
+            HistoryStatus.failed => translations.trail_history_refresh_failed,
+            _ => null,
+          },
         );
     }
   }
@@ -102,12 +120,12 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
 class _Failure extends StatelessWidget {
   const _Failure({
     required this.message,
-    required this.onRetry,
+    this.onRetry,
     this.icon = Icons.error_outline,
   });
 
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
   final IconData icon;
 
   @override
@@ -115,20 +133,21 @@ class _Failure extends StatelessWidget {
     return Column(
       children: [
         Expanded(child: EmptyStateWidget(icon: icon, title: message)),
-        TextButton(
-          onPressed: onRetry,
-          child: Text(AppLocalizations.of(context)!.retry),
-        ),
+        if (onRetry != null)
+          TextButton(
+            onPressed: onRetry,
+            child: Text(AppLocalizations.of(context)!.retry),
+          ),
       ],
     );
   }
 }
 
 class _WalkList extends StatelessWidget {
-  const _WalkList({required this.history, required this.offline});
+  const _WalkList({required this.history, this.notice});
 
   final TrailHistory history;
-  final bool offline;
+  final String? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -138,10 +157,10 @@ class _WalkList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (offline)
+        if (notice != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: OfflineBannerWidget(message: translations.offline_saved_data),
+            child: OfflineBannerWidget(message: notice!),
           ),
         for (final walk in history.walks)
           _WalkTile(

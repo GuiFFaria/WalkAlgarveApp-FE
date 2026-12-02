@@ -131,5 +131,6 @@
   "trail_history_incomplete": "Incompleto",
   "trail_history_empty": "Ainda não fez nenhum percurso. Termine um trilho e aparecerá aqui.",
   "trail_history_error": "Não foi possível carregar o seu histórico. Tente novamente.",
-  "trail_history_offline_empty": "Sem ligação e ainda não há histórico guardado neste telemóvel."
+  "trail_history_offline_empty": "Sem ligação e ainda não há histórico guardado neste telemóvel.",
+  "trail_history_refresh_failed": "Não foi possível atualizar o histórico. A mostrar dados guardados."
 }

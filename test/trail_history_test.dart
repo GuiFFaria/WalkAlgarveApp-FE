@@ -25,7 +25,10 @@ const channel = MethodChannel('dev.fluttercommunity.plus/connectivity');
 
 void connect(bool online) {
   TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
-      .setMockMethodCallHandler(channel, (_) async => [online ? 'wifi' : 'none']);
+      .setMockMethodCallHandler(
+        channel,
+        (_) async => [online ? 'wifi' : 'none'],
+      );
 }
 
 Map<String, dynamic> walk(
@@ -71,7 +74,9 @@ Handler api({
     return http.Response(jsonEncode(walks), 200);
   }
   return http.Response(
-    jsonEncode({'features': trails ?? [trail(1, 'Rota Vicentina')]}),
+    jsonEncode({
+      'features': trails ?? [trail(1, 'Rota Vicentina')],
+    }),
     200,
   );
 };
@@ -111,15 +116,16 @@ Future<void> show(
   await act?.call();
 }, () => MockClient(handler));
 
-Map<String, dynamic> savedHistory(int userId, {String name = 'Saved trail'}) => {
-  'user_id': userId,
-  'walks': [walk(5, 1, '2025-03-04T10:00:00Z')],
-  'trails': {
-    '1': {
-      'properties': {'name': name, 'translations': []},
-    },
-  },
-};
+Map<String, dynamic> savedHistory(int userId, {String name = 'Saved trail'}) =>
+    {
+      'user_id': userId,
+      'walks': [walk(5, 1, '2025-03-04T10:00:00Z')],
+      'trails': {
+        '1': {
+          'properties': {'name': name, 'translations': []},
+        },
+      },
+    };
 
 void main() {
   setUp(() {
@@ -132,44 +138,53 @@ void main() {
     connect(true);
   });
 
-  testWidgets('shows each walk with trail, date, distance, duration and badge',
-      (tester) async {
-    await show(
-      tester,
-      api(
-        walks: [
-          walk(1, 1, '2025-03-04T10:00:00Z'),
-          walk(2, 2, '2025-03-05T10:00:00Z', completed: false, km: '1.25'),
-        ],
-        trails: [trail(1, 'Rota Vicentina'), trail(2, 'Ria Formosa')],
-      ),
-    );
+  testWidgets(
+    'shows each walk with trail, date, distance, duration and badge',
+    (tester) async {
+      await show(
+        tester,
+        api(
+          walks: [
+            walk(1, 1, '2025-03-04T10:00:00Z'),
+            walk(2, 2, '2025-03-05T10:00:00Z', completed: false, km: '1.25'),
+          ],
+          trails: [trail(1, 'Rota Vicentina'), trail(2, 'Ria Formosa')],
+        ),
+      );
 
-    expect(find.text('Rota Vicentina'), findsOneWidget);
-    expect(find.text('Ria Formosa'), findsOneWidget);
-    expect(find.text(en.completed), findsOneWidget);
-    expect(find.text(en.trail_history_incomplete), findsOneWidget);
-    expect(find.textContaining('3.5 km · 1 h 10 min'), findsOneWidget);
-    expect(find.textContaining('1.3 km'), findsOneWidget);
-  });
+      expect(find.text('Rota Vicentina'), findsOneWidget);
+      expect(find.text('Ria Formosa'), findsOneWidget);
+      expect(find.text(en.completed), findsOneWidget);
+      expect(find.text(en.trail_history_incomplete), findsOneWidget);
+      expect(find.textContaining('3.5 km · 1 h 10 min'), findsOneWidget);
+      expect(find.textContaining('1.3 km'), findsOneWidget);
+    },
+  );
 
   testWidgets('shows the start date in local time', (tester) async {
     await show(tester, api(walks: [walk(1, 1, '2025-03-04T23:30:00Z')]));
 
-    final expected = DateFormat.yMMMd('en').format(
-      DateTime.utc(2025, 3, 4, 23, 30).toLocal(),
-    );
+    final expected = DateFormat.yMMMd(
+      'en',
+    ).format(DateTime.utc(2025, 3, 4, 23, 30).toLocal());
     expect(find.textContaining(expected), findsOneWidget);
   });
 
-  testWidgets('a walk without end, duration or distance still shows',
-      (tester) async {
+  testWidgets('a walk without end, duration or distance still shows', (
+    tester,
+  ) async {
     await show(
       tester,
       api(
         walks: [
-          walk(1, 1, '2025-03-04T10:00:00Z',
-              completed: false, km: null, minutes: null),
+          walk(
+            1,
+            1,
+            '2025-03-04T10:00:00Z',
+            completed: false,
+            km: null,
+            minutes: null,
+          ),
         ],
       ),
     );
@@ -199,8 +214,9 @@ void main() {
     expect(top('Middle'), lessThan(top('Oldest')));
   });
 
-  testWidgets('names a trail missing from the trail list as untitled',
-      (tester) async {
+  testWidgets('names a trail missing from the trail list as untitled', (
+    tester,
+  ) async {
     await show(tester, api(walks: [walk(1, 99, '2025-03-04T10:00:00Z')]));
 
     expect(find.text(en.untitled_trail), findsOneWidget);
@@ -218,8 +234,9 @@ void main() {
     expect(find.text(pt.history), findsOneWidget);
   });
 
-  testWidgets('shows the empty message when there are no walks',
-      (tester) async {
+  testWidgets('shows the empty message when there are no walks', (
+    tester,
+  ) async {
     await show(tester, api(walks: []));
 
     expect(find.byType(EmptyStateWidget), findsOneWidget);
@@ -289,8 +306,9 @@ void main() {
     expect(find.text(en.trail_history_error), findsNothing);
   });
 
-  testWidgets('a failed connection falls back to the saved history',
-      (tester) async {
+  testWidgets('a failed connection falls back to the saved history', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'user': '{"id": 7}',
       TrailHistoryStore.cacheKey: jsonEncode(savedHistory(7)),
@@ -337,8 +355,9 @@ void main() {
     expect(find.text('Rota Vicentina'), findsOneWidget);
   });
 
-  testWidgets('a 401 that cannot be renewed says the session expired',
-      (tester) async {
+  testWidgets('a 401 that cannot be renewed says the session expired', (
+    tester,
+  ) async {
     await show(tester, (request) async {
       if (request.url.path.endsWith('/auth/token/refresh/')) {
         return http.Response('{}', 401);
@@ -347,12 +366,14 @@ void main() {
     });
 
     expect(find.text(en.session_expired), findsOneWidget);
+    expect(find.text(en.retry), findsNothing);
   });
 
   testWidgets('a 403 says the session expired', (tester) async {
     await show(tester, (_) async => http.Response('{}', 403));
 
     expect(find.text(en.session_expired), findsOneWidget);
+    expect(find.text(en.retry), findsNothing);
   });
 
   testWidgets('saves the history under the signed-in user', (tester) async {
@@ -376,14 +397,18 @@ void main() {
       'cached_walk_history': '[]',
     });
     final auth = AuthProvider();
-    await http.runWithClient(() => auth.logout(), () => MockClient(api(walks: [])));
+    await http.runWithClient(
+      () => auth.logout(),
+      () => MockClient(api(walks: [])),
+    );
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey(TrailHistoryStore.cacheKey), isFalse);
   });
 
-  testWidgets('the history is read again when its tab is shown',
-      (tester) async {
+  testWidgets('the history is read again when its tab is shown', (
+    tester,
+  ) async {
     final visible = ValueNotifier(false);
     var minutes = 10;
     Future<http.Response> handler(http.Request request) async {
@@ -429,5 +454,252 @@ void main() {
     expect(find.byType(TrailHistoryScreen), findsOneWidget);
     expect(find.text('Rota Vicentina'), findsOneWidget);
     expect(find.byType(BackButton), findsOneWidget);
+  });
+
+  group('loading', () {
+    testWidgets('nothing is read until the tab is first shown', (tester) async {
+      final visible = ValueNotifier(false);
+      final paths = <String>[];
+      Future<http.Response> handler(http.Request request) {
+        paths.add(request.url.path);
+        return api(walks: [walk(1, 1, '2025-03-04T10:00:00Z')])(request);
+      }
+
+      await show(
+        tester,
+        handler,
+        screen: ValueListenableBuilder(
+          valueListenable: visible,
+          builder: (_, shown, __) => TrailHistoryScreen(visible: shown),
+        ),
+        act: () async {
+          expect(paths, isEmpty);
+          visible.value = true;
+          await settle(tester);
+        },
+      );
+
+      expect(paths.where((p) => p.endsWith('/history/')), hasLength(1));
+      expect(find.text('Rota Vicentina'), findsOneWidget);
+    });
+
+    testWidgets('a tab that failed is read again on return', (tester) async {
+      final visible = ValueNotifier(true);
+      var failing = true;
+      Future<http.Response> handler(http.Request request) async {
+        if (failing) return http.Response('boom', 500);
+        return api(walks: [walk(1, 1, '2025-03-04T10:00:00Z')])(request);
+      }
+
+      await show(
+        tester,
+        handler,
+        screen: ValueListenableBuilder(
+          valueListenable: visible,
+          builder: (_, shown, __) => TrailHistoryScreen(visible: shown),
+        ),
+        act: () async {
+          expect(find.text(en.trail_history_error), findsOneWidget);
+          failing = false;
+          visible.value = false;
+          await settle(tester);
+          visible.value = true;
+          await settle(tester);
+        },
+      );
+
+      expect(find.text('Rota Vicentina'), findsOneWidget);
+      expect(find.text(en.trail_history_error), findsNothing);
+    });
+
+    testWidgets('saved names are reused without fetching the trail list', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        TrailHistoryStore.cacheKey: jsonEncode(savedHistory(7)),
+      });
+      final paths = <String>[];
+      await show(tester, (request) async {
+        paths.add(request.url.path);
+        return http.Response(
+          jsonEncode([walk(5, 1, '2025-03-04T10:00:00Z')]),
+          200,
+        );
+      });
+
+      expect(paths.where((p) => p.endsWith('/trails/')), isEmpty);
+      expect(find.text('Saved trail'), findsOneWidget);
+    });
+
+    testWidgets('a walk on an unknown trail fetches the trail list', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        TrailHistoryStore.cacheKey: jsonEncode(savedHistory(7)),
+      });
+      final paths = <String>[];
+      await show(tester, (request) async {
+        paths.add(request.url.path);
+        if (request.url.path.endsWith('/history/')) {
+          return http.Response(
+            jsonEncode([walk(6, 2, '2025-03-05T10:00:00Z')]),
+            200,
+          );
+        }
+        return http.Response(jsonEncode([trail(2, 'Fresh trail')]), 200);
+      });
+
+      expect(paths.where((p) => p.endsWith('/trails/')), hasLength(1));
+      expect(find.text('Fresh trail'), findsOneWidget);
+    });
+
+    testWidgets('a failing trail list keeps the saved names and the history', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        TrailHistoryStore.cacheKey: jsonEncode(savedHistory(7)),
+      });
+      await show(tester, (request) async {
+        if (request.url.path.endsWith('/history/')) {
+          return http.Response(
+            jsonEncode([
+              walk(5, 1, '2025-03-04T10:00:00Z'),
+              walk(6, 2, '2025-03-05T10:00:00Z'),
+            ]),
+            200,
+          );
+        }
+        return http.Response('boom', 500);
+      });
+
+      expect(find.text('Saved trail'), findsOneWidget);
+      expect(find.text(en.untitled_trail), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      final saved = jsonDecode(prefs.getString(TrailHistoryStore.cacheKey)!);
+      expect(saved['trails'].keys, ['1']);
+    });
+  });
+
+  group('a failed reload', () {
+    testWidgets('keeps the list on screen and says it is not fresh', (
+      tester,
+    ) async {
+      final visible = ValueNotifier(true);
+      var failing = false;
+      Future<http.Response> handler(http.Request request) async {
+        if (failing) return http.Response('boom', 500);
+        return api(walks: [walk(1, 1, '2025-03-04T10:00:00Z')])(request);
+      }
+
+      await show(
+        tester,
+        handler,
+        screen: ValueListenableBuilder(
+          valueListenable: visible,
+          builder: (_, shown, __) => TrailHistoryScreen(visible: shown),
+        ),
+        act: () async {
+          failing = true;
+          visible.value = false;
+          await settle(tester);
+          visible.value = true;
+          await settle(tester);
+        },
+      );
+
+      expect(find.text('Rota Vicentina'), findsOneWidget);
+      expect(find.text(en.trail_history_refresh_failed), findsOneWidget);
+      expect(find.text(en.trail_history_error), findsNothing);
+    });
+
+    testWidgets('shows the saved history when the first reading fails', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        TrailHistoryStore.cacheKey: jsonEncode(savedHistory(7)),
+      });
+      await show(tester, (_) async => http.Response('<html></html>', 200));
+
+      expect(find.text('Saved trail'), findsOneWidget);
+      expect(find.text(en.trail_history_refresh_failed), findsOneWidget);
+    });
+  });
+
+  group('records', () {
+    testWidgets('without a usable visited_at are skipped and logged', (
+      tester,
+    ) async {
+      final logs = <String>[];
+      final original = debugPrint;
+      debugPrint = (message, {wrapWidth}) => logs.add('$message');
+      addTearDown(() => debugPrint = original);
+
+      final broken = walk(2, 1, '2025-03-04T10:00:00Z')..['visited_at'] = null;
+      await show(
+        tester,
+        api(walks: [walk(1, 1, '2025-03-04T10:00:00Z'), broken]),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Rota Vicentina'), findsOneWidget);
+      expect(logs.any((l) => l.contains('Skipped walk 2')), isTrue);
+    });
+
+    testWidgets('with a null trail show as untitled', (tester) async {
+      final orphan = walk(1, 1, '2025-03-04T10:00:00Z')..['trail'] = null;
+      await show(tester, api(walks: [orphan]));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(en.untitled_trail), findsOneWidget);
+    });
+
+    testWidgets('with string-typed numbers show them', (tester) async {
+      await show(
+        tester,
+        api(
+          walks: [walk(1, 1, '2025-03-04T10:00:00Z', km: '2.5', minutes: '45')],
+        ),
+      );
+
+      expect(find.textContaining('2.5 km · 45 min'), findsOneWidget);
+    });
+
+    test('on the same instant sort by numeric id, newest first', () {
+      TrailWalk at(Object id) => TrailWalk(
+        id: id,
+        trailId: 1,
+        visitedAt: DateTime.utc(2025, 3, 4),
+        completed: true,
+      );
+      final history = TrailHistory(
+        walks: [at(9), at(10), at(2)],
+        trails: const {},
+      );
+
+      expect(history.walks.map((w) => w.id), [10, 9, 2]);
+    });
+  });
+
+  testWidgets('a user who changed while loading gets no saved history', (
+    tester,
+  ) async {
+    await show(tester, (request) async {
+      if (request.url.path.endsWith('/history/')) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('user', '{"id": 8}');
+        return http.Response(
+          jsonEncode([walk(1, 1, '2025-03-04T10:00:00Z')]),
+          200,
+        );
+      }
+      return http.Response(jsonEncode([trail(1, 'Rota Vicentina')]), 200);
+    });
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.containsKey(TrailHistoryStore.cacheKey), isFalse);
   });
 }
