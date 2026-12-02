@@ -8,7 +8,7 @@
 
 Every screen that fetches remote data first checks for internet connectivity. If offline:
 - Loads data from local cache
-- Shows an offline banner (zones and trails list)
+- Shows an offline banner (zones, trails list, favorites and history)
 
 ---
 
@@ -22,6 +22,7 @@ Every screen that fetches remote data first checks for internet connectivity. If
 | `cached_zones` | All zones list |
 | `cached_user_zones` | List of zone IDs owned by the user |
 | `cached_trails_zone_{id}` | Trails for a specific zone |
+| `cached_favorite_list` | The favorite trails last read, with their account id |
 | `pending_favorites` | Favorite changes waiting to be confirmed |
 | `pending_walks` | Finished walks waiting to be confirmed |
 | `cached_walk_history` | Completed walks last read, for the Profile totals |
@@ -29,8 +30,8 @@ Every screen that fetches remote data first checks for internet connectivity. If
 Only a successful `GET /user/zones/` replaces `cached_user_zones`. When that request
 doesn't succeed, even online, the zones list shows the saved ones.
 
-Signing out removes both tokens, `user`, `cached_user_zones`, `cached_walk_history` and
-the `cached_trails_zone_{id}` lists, which belong to the account. It happens from the Logout
+Signing out removes both tokens, `user`, `cached_user_zones`, `cached_walk_history`,
+`cached_favorite_list` and the `cached_trails_zone_{id}` lists, which belong to the account. It happens from the Logout
 button, or at startup when the API rejects the session. Being offline never signs out.
 
 ---

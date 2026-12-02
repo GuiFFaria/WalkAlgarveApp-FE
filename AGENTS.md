@@ -57,5 +57,5 @@ flutter build ios --release
   authenticated 401/403 should go through the `auth_provider.dart` sign-out/redirect
   path, but no shared one exists yet. `TrailHistoryScreen` retries a 401 once with a
   renewed token (`sendAuthorized`), then shows the `session_expired` message without a
-  Retry button. `favorites_store`, `walk_store` and `trails_list_screen` share this
+  Retry button; `FavoritesScreen` does the same. `favorites_store`, `walk_store` and `trails_list_screen` share this
   limitation. A full sign-out redirect is a separate ticket.

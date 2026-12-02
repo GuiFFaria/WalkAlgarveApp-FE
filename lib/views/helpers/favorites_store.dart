@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
+import 'package:walk_algarve_app/views/helpers/favorite_trails_store.dart';
 import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
 
 enum FavoriteOutcome { saved, queued, signInNeeded, rejected }
@@ -107,6 +108,7 @@ class FavoritesStore {
       // Changes queued by earlier versions say only "flip", once each.
       if (wanted == null || wanted == favorite) {
         await _write(prefs, queue..removeAt(index));
+        if (!favorite) await FavoriteTrailsStore.forget(trailId, userId);
         if (!queue.any(isThisChange)) return FavoriteOutcome.saved;
         if (wanted == null) attempt--;
       }

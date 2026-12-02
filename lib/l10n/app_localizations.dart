@@ -811,6 +811,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t refresh your history. Showing saved data.'**
   String get trail_history_refresh_failed;
+
+  /// No description provided for @favorites_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet. Tap the heart on a trail to keep it here.'**
+  String get favorites_empty;
+
+  /// No description provided for @favorites_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your favorites. Please try again.'**
+  String get favorites_error;
+
+  /// No description provided for @favorites_offline_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection, and no favorites are saved on this phone yet.'**
+  String get favorites_offline_empty;
+
+  /// No description provided for @favorites_refresh_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh your favorites. Showing saved data.'**
+  String get favorites_refresh_failed;
 }
 
 class _AppLocalizationsDelegate

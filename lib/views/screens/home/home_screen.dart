@@ -2,12 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/tab_bar/app_tab_bar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
-import 'package:walk_algarve_app/views/screens/coming_soon/coming_soon_screen.dart';
+import 'package:walk_algarve_app/views/screens/favorites/favorites_screen.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 import 'package:walk_algarve_app/views/screens/zones_list/zones_list_screen.dart';
@@ -50,17 +49,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final translations = AppLocalizations.of(context)!;
-
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
         children: [
           const ZonesListScreen(),
-          ComingSoonScreen(
-            title: translations.favorites,
-            icon: Icons.favorite_border,
-          ),
+          FavoritesScreen(visible: _selectedIndex == 1),
           TrailHistoryScreen(visible: _selectedIndex == 2),
           ProfileScreen(visible: _selectedIndex == 3),
         ],
