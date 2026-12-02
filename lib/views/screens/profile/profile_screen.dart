@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -13,8 +14,10 @@ import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
 import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/views/screens/change_password/change_password_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
+
 import 'unsaved_walk_card.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -303,7 +306,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _ProfileOption(
               icon: Icons.lock,
               label: translations.change_password,
-              onTap: () {},
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+              ),
             ),
             _ProfileOption(
               icon: Icons.download,

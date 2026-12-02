@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -197,6 +196,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get change_password => 'Change password';
+
+  @override
+  String get current_password_label => 'Current password';
+
+  @override
+  String get new_password_label => 'New password';
+
+  @override
+  String get change_password_success => 'Password updated.';
+
+  @override
+  String get change_password_failed =>
+      'Could not update your password. Please try again.';
+
+  @override
+  String get change_password_wrong_current =>
+      'Your current password is incorrect.';
+
+  @override
+  String get change_password_same_as_current =>
+      'The new password must be different from the current one.';
+
+  @override
+  String get change_password_offline =>
+      'You are offline. Connect to the internet to change your password.';
+
+  @override
+  String get change_password_rate_limited =>
+      'Too many attempts. Please try again in a minute.';
 
   @override
   String get manage_offline_maps => 'Manage offline maps';
