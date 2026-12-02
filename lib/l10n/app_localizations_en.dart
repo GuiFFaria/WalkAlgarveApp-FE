@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -372,4 +373,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tracking_notification_channel => 'Walk tracking';
+
+  @override
+  String get trail_history_incomplete => 'Incomplete';
+
+  @override
+  String get trail_history_empty =>
+      'No walks yet. Finish a trail and it will show up here.';
+
+  @override
+  String get trail_history_error =>
+      'Couldn\'t load your history. Please try again.';
+
+  @override
+  String get trail_history_offline_empty =>
+      'No connection, and no history is saved on this phone yet.';
 }

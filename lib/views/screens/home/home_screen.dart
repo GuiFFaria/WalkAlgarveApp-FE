@@ -9,6 +9,7 @@ import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/coming_soon/coming_soon_screen.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
+import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 import 'package:walk_algarve_app/views/screens/zones_list/zones_list_screen.dart';
 
 /// The top-level screens behind the bottom tab bar. Screens pushed from a tab
@@ -60,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
             title: translations.favorites,
             icon: Icons.favorite_border,
           ),
-          ComingSoonScreen(title: translations.history, icon: Icons.history),
+          TrailHistoryScreen(visible: _selectedIndex == 2),
           ProfileScreen(visible: _selectedIndex == 3),
         ],
       ),

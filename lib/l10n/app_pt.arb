@@ -126,5 +126,10 @@
 
   "tracking_notification_title": "O Walk Algarve está a registar o seu percurso",
   "tracking_notification_text": "Toque para voltar ao mapa",
-  "tracking_notification_channel": "Registo do percurso"
+  "tracking_notification_channel": "Registo do percurso",
+
+  "trail_history_incomplete": "Incompleto",
+  "trail_history_empty": "Ainda não fez nenhum percurso. Termine um trilho e aparecerá aqui.",
+  "trail_history_error": "Não foi possível carregar o seu histórico. Tente novamente.",
+  "trail_history_offline_empty": "Sem ligação e ainda não há histórico guardado neste telemóvel."
 }
