@@ -376,4 +376,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tracking_notification_channel => 'Registo do percurso';
+
+  @override
+  String get trail_history_incomplete => 'Incompleto';
+
+  @override
+  String get trail_history_empty =>
+      'Ainda não fez nenhum percurso. Termine um trilho e aparecerá aqui.';
+
+  @override
+  String get trail_history_error =>
+      'Não foi possível carregar o seu histórico. Tente novamente.';
+
+  @override
+  String get trail_history_offline_empty =>
+      'Sem ligação e ainda não há histórico guardado neste telemóvel.';
+
+  @override
+  String get trail_history_refresh_failed =>
+      'Não foi possível atualizar o histórico. A mostrar dados guardados.';
 }

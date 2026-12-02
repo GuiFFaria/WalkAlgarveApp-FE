@@ -127,5 +127,11 @@
 
   "tracking_notification_title": "Walk Algarve is tracking your walk",
   "tracking_notification_text": "Tap to return to the map",
-  "tracking_notification_channel": "Walk tracking"
+  "tracking_notification_channel": "Walk tracking",
+
+  "trail_history_incomplete": "Incomplete",
+  "trail_history_empty": "No walks yet. Finish a trail and it will show up here.",
+  "trail_history_error": "Couldn't load your history. Please try again.",
+  "trail_history_offline_empty": "No connection, and no history is saved on this phone yet.",
+  "trail_history_refresh_failed": "Couldn't refresh your history. Showing saved data."
 }

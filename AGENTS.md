@@ -50,3 +50,12 @@ flutter build ios --release
   Flutter asset (`pubspec.yaml` → `flutter.assets: - .env`) rather than injected at build
   time — a real `.env` file (gitignored, copy from `.env.example`) must exist locally
   before `flutter run` or `flutter test` will work, not just an exported shell variable.
+
+## Approved deviations
+
+- **401/403 handling is screen-local.** `standards/tech/flutter-dart.md` says an
+  authenticated 401/403 should go through the `auth_provider.dart` sign-out/redirect
+  path, but no shared one exists yet. `TrailHistoryScreen` retries a 401 once with a
+  renewed token (`sendAuthorized`), then shows the `session_expired` message without a
+  Retry button. `favorites_store`, `walk_store` and `trails_list_screen` share this
+  limitation. A full sign-out redirect is a separate ticket.

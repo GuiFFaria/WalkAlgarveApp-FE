@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/helpers/trail_cache.dart';
+import 'package:walk_algarve_app/views/helpers/trail_history_store.dart';
 
 enum _Renewal { renewed, rejected, unavailable }
 
@@ -64,6 +65,7 @@ class AuthProvider extends ChangeNotifier {
     await prefs.remove('cached_user_zones');
     await prefs.remove('cached_favorite_trails');
     await prefs.remove('cached_walk_history');
+    await prefs.remove(TrailHistoryStore.cacheKey);
     await TrailCache.clear();
     print("🚪 Logged out, tokens cleared.");
     notifyListeners();

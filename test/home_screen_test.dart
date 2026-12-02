@@ -13,6 +13,7 @@ import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
+import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 import 'connectivity_events.dart';
@@ -81,6 +82,9 @@ void main() {
   });
 
   testWidgets('each tab shows its screen and is highlighted', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7, "username": "hiker", "email": "hiker@example.com"}',
+    });
     await openApp(tester);
 
     await tester.tap(tab(pt.favorites));
@@ -91,7 +95,9 @@ void main() {
     await tester.tap(tab(pt.history));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 2);
-    expect(find.text(pt.coming_soon), findsOneWidget);
+    expect(find.byType(TrailHistoryScreen), findsOneWidget);
+    expect(find.text(pt.trail_history_offline_empty), findsOneWidget);
+    expect(find.text(pt.coming_soon), findsNothing);
 
     await tester.tap(tab(pt.profile));
     await tester.pumpAndSettle();

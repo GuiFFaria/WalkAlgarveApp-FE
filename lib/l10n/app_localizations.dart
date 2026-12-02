@@ -781,6 +781,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Walk tracking'**
   String get tracking_notification_channel;
+
+  /// No description provided for @trail_history_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get trail_history_incomplete;
+
+  /// No description provided for @trail_history_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No walks yet. Finish a trail and it will show up here.'**
+  String get trail_history_empty;
+
+  /// No description provided for @trail_history_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your history. Please try again.'**
+  String get trail_history_error;
+
+  /// No description provided for @trail_history_offline_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection, and no history is saved on this phone yet.'**
+  String get trail_history_offline_empty;
+
+  /// No description provided for @trail_history_refresh_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh your history. Showing saved data.'**
+  String get trail_history_refresh_failed;
 }
 
 class _AppLocalizationsDelegate

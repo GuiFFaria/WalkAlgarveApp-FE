@@ -372,4 +372,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tracking_notification_channel => 'Walk tracking';
+
+  @override
+  String get trail_history_incomplete => 'Incomplete';
+
+  @override
+  String get trail_history_empty =>
+      'No walks yet. Finish a trail and it will show up here.';
+
+  @override
+  String get trail_history_error =>
+      'Couldn\'t load your history. Please try again.';
+
+  @override
+  String get trail_history_offline_empty =>
+      'No connection, and no history is saved on this phone yet.';
+
+  @override
+  String get trail_history_refresh_failed =>
+      'Couldn\'t refresh your history. Showing saved data.';
 }
