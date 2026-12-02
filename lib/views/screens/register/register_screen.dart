@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
+import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
+import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 
@@ -17,9 +20,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   bool _isLoading = false;
+  bool _passwordsDiffer = false;
+  bool _offline = false;
 
   Future<bool> _hasInternetConnection() async {
     final hasInternet = await ConnectivityHelper.hasConnection();
@@ -35,29 +41,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final confirmPassword = _confirmPasswordController.text;
     final String baseUrl = dotenv.env['API_BASE_URL']!;
 
-    if (username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(translations.fill_all_fields)),
-      );
+    if (username.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(translations.fill_all_fields)));
       return;
     }
 
     if (password != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(translations.passwords_no_match)),
-      );
+      setState(() => _passwordsDiffer = true);
       return;
     }
 
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(translations.register_requires_internet)),
-      );
+      if (mounted) setState(() => _offline = true);
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _offline = false;
+      _isLoading = true;
+    });
 
     try {
       final url = Uri.parse('$baseUrl/auth/register/');
@@ -77,9 +85,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       print("📦 Response body: ${response.body}");
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(translations.register_success)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(translations.register_success)));
 
         Navigator.pushReplacement(
           context,
@@ -87,13 +95,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         );
       } else {
         final data = jsonDecode(response.body);
-        String errorMessage = data['detail'] ??
+        String errorMessage =
+            data['detail'] ??
             data['message'] ??
             data['error'] ??
             translations.register_failed;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(errorMessage)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(errorMessage)));
         print("❌ Registration error: $errorMessage");
       }
     } catch (e) {
@@ -115,67 +124,94 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  void _clearMismatch(String _) {
+    if (_passwordsDiffer) setState(() => _passwordsDiffer = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Image.asset(
-                'assets/images/walk_algarve_logo.jpg',
-                width: 150,
-              ),
-              const SizedBox(height: 30),
-              Text(
-                translations.register,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-
-              _inputField(_usernameController, translations.username_label),
-              const SizedBox(height: 15),
-
-              _inputField(_emailController, translations.email_label),
-              const SizedBox(height: 15),
-
-              _inputField(_passwordController, translations.password_label, obscure: true),
-              const SizedBox(height: 15),
-
-              _inputField(_confirmPasswordController, translations.confirm_password, obscure: true),
-              const SizedBox(height: 20),
-
-              SizedBox(
-                width: 150,
-                height: 40,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _registerUser,
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                      : Text(translations.register),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SquareIconButtonWidget(
+                  icon: Icons.chevron_left,
+                  tooltip: translations.back,
+                  onPressed: () => Navigator.maybePop(context),
                 ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        translations.register,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      AuthTextFieldWidget(
+                        controller: _usernameController,
+                        label: translations.username_label,
+                      ),
+                      const SizedBox(height: 16),
+                      AuthTextFieldWidget(
+                        controller: _emailController,
+                        label: translations.email_label,
+                        keyboardType: TextInputType.emailAddress,
+                      ),
+                      const SizedBox(height: 16),
+                      AuthTextFieldWidget(
+                        controller: _passwordController,
+                        label: translations.password_label,
+                        obscure: true,
+                        onChanged: _clearMismatch,
+                      ),
+                      const SizedBox(height: 16),
+                      AuthTextFieldWidget(
+                        controller: _confirmPasswordController,
+                        label: translations.confirm_password,
+                        obscure: true,
+                        onChanged: _clearMismatch,
+                        errorText: _passwordsDiffer
+                            ? translations.passwords_no_match
+                            : null,
+                      ),
+                      if (_offline) ...[
+                        const SizedBox(height: 20),
+                        OfflineBannerWidget(
+                          message: translations.register_requires_internet,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _isLoading ? null : _registerUser,
+                child: _isLoading
+                    ? SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          color: theme.colorScheme.onPrimary,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(translations.register),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _inputField(TextEditingController controller, String label, {bool obscure = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30.0),
-      child: TextField(
-        controller: controller,
-        obscureText: obscure,
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
         ),
       ),
     );

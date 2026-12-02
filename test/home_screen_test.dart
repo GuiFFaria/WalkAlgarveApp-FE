@@ -151,8 +151,8 @@ void main() {
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), 'hiker@example.com');
       await tester.enterText(fields.at(1), 'testpass123');
-      await tester.ensureVisible(find.byType(ElevatedButton));
-      await tester.tap(find.byType(ElevatedButton));
+      await tester.ensureVisible(find.byType(FilledButton));
+      await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
 
       expect(selectedTab(tester), 0);
@@ -177,8 +177,8 @@ void main() {
       for (var i = 0; i < values.length; i++) {
         await tester.enterText(fields.at(i), values[i]);
       }
-      await tester.ensureVisible(find.byType(ElevatedButton));
-      await tester.tap(find.byType(ElevatedButton));
+      await tester.ensureVisible(find.byType(FilledButton));
+      await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
     }
 

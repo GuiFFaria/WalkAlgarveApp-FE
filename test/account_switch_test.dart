@@ -61,8 +61,8 @@ Future<void> signInAsB(WidgetTester tester) async {
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'b@example.com');
   await tester.enterText(fields.at(1), 'testpass123');
-  await tester.ensureVisible(find.byType(ElevatedButton));
-  await tester.tap(find.byType(ElevatedButton));
+  await tester.ensureVisible(find.byType(FilledButton));
+  await tester.tap(find.byType(FilledButton));
   await tester.pumpAndSettle();
 }
 

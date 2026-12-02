@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 
+import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
 import 'package:walk_algarve_app/views/screens/register/register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -31,9 +32,9 @@ class _LoginScreenState extends State<LoginScreen> {
     String baseUrl = dotenv.env['API_BASE_URL']!;
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(translations.fill_all_fields)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(translations.fill_all_fields)));
       return;
     }
 
@@ -72,12 +73,14 @@ class _LoginScreenState extends State<LoginScreen> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('user', jsonEncode(user));
         // Without the new refresh token, an earlier account's would be kept.
-        await Provider.of<AuthProvider>(context, listen: false)
-            .setToken(accessToken, refreshToken: refreshToken ?? '');
+        await Provider.of<AuthProvider>(
+          context,
+          listen: false,
+        ).setToken(accessToken, refreshToken: refreshToken ?? '');
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(translations.login_success)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(translations.login_success)));
 
         Navigator.pushAndRemoveUntil(
           context,
@@ -88,9 +91,9 @@ class _LoginScreenState extends State<LoginScreen> {
         final data = jsonDecode(response.body);
         String errorMessage = data['detail'] ?? translations.login_failed;
         print("❌ Login error: $errorMessage");
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(errorMessage)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(errorMessage)));
       }
     } catch (e, stack) {
       print("❌ Exception during login: $e");
@@ -115,91 +118,84 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final onDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/images/walk_algarve_logo.jpg',
-                width: 150,
-              ),
-              const SizedBox(height: 30),
-              Text(
-                translations.login,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-
-              // Email Input
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                child: TextField(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Image.asset(
+                  onDark
+                      ? 'assets/images/logo_dark.png'
+                      : 'assets/images/logo_light.png',
+                  width: 180,
+                  semanticLabel: 'Walk Algarve',
+                ),
+                const SizedBox(height: 40),
+                Text(translations.login, style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 20),
+                AuthTextFieldWidget(
                   controller: _emailController,
-                  decoration: InputDecoration(
-                    labelText: translations.email_label,
-                    border: const OutlineInputBorder(),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  ),
+                  label: translations.email_label,
+                  keyboardType: TextInputType.emailAddress,
                 ),
-              ),
-              const SizedBox(height: 15),
-
-              // Password Input
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                child: TextField(
+                const SizedBox(height: 18),
+                AuthTextFieldWidget(
                   controller: _passwordController,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: translations.password_label,
-                    border: const OutlineInputBorder(),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  ),
+                  label: translations.password_label,
+                  obscure: true,
                 ),
-              ),
-              const SizedBox(height: 20),
-
-              // Login Button
-              SizedBox(
-                width: 150,
-                height: 40,
-                child: ElevatedButton(
+                const SizedBox(height: 24),
+                FilledButton(
                   onPressed: _isLoading ? null : _loginUser,
                   child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
+                      ? SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: theme.colorScheme.onPrimary,
+                            strokeWidth: 2,
+                          ),
+                        )
                       : Text(translations.login),
                 ),
-              ),
-              const SizedBox(height: 30),
-
-              // Register link
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(translations.account),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const RegisterScreen()),
-                      );
-                    },
-                    child: Text(
-                      translations.register,
-                      style: const TextStyle(
-                        color: Colors.blue,
-                        decoration: TextDecoration.underline,
+                const SizedBox(height: 28),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      translations.account,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const RegisterScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        translations.register,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

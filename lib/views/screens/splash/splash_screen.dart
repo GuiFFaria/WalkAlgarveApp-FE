@@ -5,6 +5,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/screens/landing/landingpage_screen.dart';
 import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -63,16 +64,33 @@ class _SplashScreenState extends State<SplashScreen> {
     final translations = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1BA6A1),
+      backgroundColor: AppTheme.brandDark,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: Colors.white),
-            const SizedBox(height: 20),
+            Image.asset(
+              'assets/images/logo_dark.png',
+              width: 220,
+              semanticLabel: 'Walk Algarve',
+            ),
+            const SizedBox(height: 28),
+            const SizedBox(
+              width: 40,
+              height: 40,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 3,
+              ),
+            ),
+            const SizedBox(height: 22),
             Text(
               translations.loading,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
