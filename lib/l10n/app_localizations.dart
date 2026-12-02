@@ -470,6 +470,54 @@ abstract class AppLocalizations {
   /// **'Change password'**
   String get change_password;
 
+  /// No description provided for @current_password_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get current_password_label;
+
+  /// No description provided for @new_password_label.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get new_password_label;
+
+  /// No description provided for @change_password_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated.'**
+  String get change_password_success;
+
+  /// No description provided for @change_password_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update your password. Please try again.'**
+  String get change_password_failed;
+
+  /// No description provided for @change_password_wrong_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is incorrect.'**
+  String get change_password_wrong_current;
+
+  /// No description provided for @change_password_same_as_current.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be different from the current one.'**
+  String get change_password_same_as_current;
+
+  /// No description provided for @change_password_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet to change your password.'**
+  String get change_password_offline;
+
+  /// No description provided for @change_password_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please try again in a minute.'**
+  String get change_password_rate_limited;
+
   /// No description provided for @manage_offline_maps.
   ///
   /// In en, this message translates to:
