@@ -19,7 +19,7 @@ cover the bar.
 | Tab | Screen |
 |---|---|
 | Explore | Zones list |
-| Favorites | "Coming soon" |
+| Favorites | Favorite trails, newest first; the heart removes one |
 | History | "Coming soon" |
 | Profile | Profile, with an entry to Settings ("Coming soon") |
 

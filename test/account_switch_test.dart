@@ -85,6 +85,7 @@ void main() {
       'user': '{"id": 7, "username": "a", "email": "a@example.com"}',
       'cached_user_zones': '{"user_id": 7, "zones": [1]}',
       'cached_favorite_trails': '{"user_id": 7, "ids": [1]}',
+      'cached_favorite_list': '{"user_id": 7, "trails": []}',
       'cached_trails_zone_1': '[]',
       'cached_zones': '[]',
       'pending_favorites': '[{"trail_id": 1, "favorite": true, "user_id": 7}]',

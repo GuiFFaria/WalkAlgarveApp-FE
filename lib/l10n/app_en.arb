@@ -133,5 +133,10 @@
   "trail_history_empty": "No walks yet. Finish a trail and it will show up here.",
   "trail_history_error": "Couldn't load your history. Please try again.",
   "trail_history_offline_empty": "No connection, and no history is saved on this phone yet.",
-  "trail_history_refresh_failed": "Couldn't refresh your history. Showing saved data."
+  "trail_history_refresh_failed": "Couldn't refresh your history. Showing saved data.",
+
+  "favorites_empty": "No favorites yet. Tap the heart on a trail to keep it here.",
+  "favorites_error": "Couldn't load your favorites. Please try again.",
+  "favorites_offline_empty": "No connection, and no favorites are saved on this phone yet.",
+  "favorites_refresh_failed": "Couldn't refresh your favorites. Showing saved data."
 }

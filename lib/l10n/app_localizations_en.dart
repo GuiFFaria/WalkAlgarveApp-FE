@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -391,4 +392,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trail_history_refresh_failed =>
       'Couldn\'t refresh your history. Showing saved data.';
+
+  @override
+  String get favorites_empty =>
+      'No favorites yet. Tap the heart on a trail to keep it here.';
+
+  @override
+  String get favorites_error =>
+      'Couldn\'t load your favorites. Please try again.';
+
+  @override
+  String get favorites_offline_empty =>
+      'No connection, and no favorites are saved on this phone yet.';
+
+  @override
+  String get favorites_refresh_failed =>
+      'Couldn\'t refresh your favorites. Showing saved data.';
 }

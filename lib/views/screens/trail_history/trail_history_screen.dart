@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
+import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/trail_history_store.dart';
@@ -84,14 +85,14 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
     switch (result.status) {
       case HistoryStatus.sessionExpired:
         // Retrying with the same session would fail again.
-        return _Failure(message: translations.session_expired);
+        return LoadFailureWidget(message: translations.session_expired);
       case HistoryStatus.failed when history == null:
-        return _Failure(
+        return LoadFailureWidget(
           message: translations.trail_history_error,
           onRetry: _retry,
         );
       case HistoryStatus.offline when history == null:
-        return _Failure(
+        return LoadFailureWidget(
           message: translations.trail_history_offline_empty,
           onRetry: _retry,
           icon: Icons.wifi_off,
@@ -114,32 +115,6 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
           },
         );
     }
-  }
-}
-
-class _Failure extends StatelessWidget {
-  const _Failure({
-    required this.message,
-    this.onRetry,
-    this.icon = Icons.error_outline,
-  });
-
-  final String message;
-  final VoidCallback? onRetry;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(child: EmptyStateWidget(icon: icon, title: message)),
-        if (onRetry != null)
-          TextButton(
-            onPressed: onRetry,
-            child: Text(AppLocalizations.of(context)!.retry),
-          ),
-      ],
-    );
   }
 }
 

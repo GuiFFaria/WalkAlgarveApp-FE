@@ -10,6 +10,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/tab_bar/app_tab_bar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
+import 'package:walk_algarve_app/views/screens/favorites/favorites_screen.dart';
 import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
@@ -90,20 +91,21 @@ void main() {
     await tester.tap(tab(pt.favorites));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 1);
-    expect(find.text(pt.coming_soon), findsOneWidget);
+    expect(find.byType(FavoritesScreen), findsOneWidget);
+    expect(find.text(pt.favorites_offline_empty), findsOneWidget);
 
     await tester.tap(tab(pt.history));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 2);
     expect(find.byType(TrailHistoryScreen), findsOneWidget);
     expect(find.text(pt.trail_history_offline_empty), findsOneWidget);
-    expect(find.text(pt.coming_soon), findsNothing);
+    expect(find.text(pt.favorites_offline_empty), findsNothing);
 
     await tester.tap(tab(pt.profile));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 3);
     expect(find.text('hiker@example.com'), findsOneWidget);
-    expect(find.text(pt.coming_soon), findsNothing);
+    expect(find.text(pt.trail_history_offline_empty), findsNothing);
   });
 
   testWidgets('the language switch translates the tabs', (tester) async {

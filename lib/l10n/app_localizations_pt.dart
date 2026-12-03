@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -395,4 +396,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get trail_history_refresh_failed =>
       'Não foi possível atualizar o histórico. A mostrar dados guardados.';
+
+  @override
+  String get favorites_empty =>
+      'Ainda não há favoritos. Toque no coração de um trilho para o guardar aqui.';
+
+  @override
+  String get favorites_error =>
+      'Não foi possível carregar os favoritos. Tente novamente.';
+
+  @override
+  String get favorites_offline_empty =>
+      'Sem ligação e ainda não há favoritos guardados neste telemóvel.';
+
+  @override
+  String get favorites_refresh_failed =>
+      'Não foi possível atualizar os favoritos. A mostrar dados guardados.';
 }
