@@ -483,6 +483,9 @@ class _TrailMapScreenState extends State<TrailMapScreen>
                     poi: _activePoi,
                     letter: poiLetter(pois.indexOf(_activePoi)),
                     onClose: _dismissPoi,
+                    refreshToken: context
+                        .read<AuthProvider>()
+                        .tryRefreshAccessToken,
                   ),
           ),
         ),

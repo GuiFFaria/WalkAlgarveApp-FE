@@ -470,6 +470,36 @@ abstract class AppLocalizations {
   /// **'Leave a message'**
   String get leave_message;
 
+  /// No description provided for @poi_messages_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet.'**
+  String get poi_messages_empty;
+
+  /// No description provided for @poi_messages_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the messages. Please try again.'**
+  String get poi_messages_error;
+
+  /// No description provided for @poi_messages_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Messages can\'t be loaded.'**
+  String get poi_messages_offline;
+
+  /// No description provided for @poi_message_send_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send your message. Please try again.'**
+  String get poi_message_send_failed;
+
+  /// No description provided for @poi_message_send_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Your message wasn\'t sent.'**
+  String get poi_message_send_offline;
+
   /// No description provided for @completed.
   ///
   /// In en, this message translates to:

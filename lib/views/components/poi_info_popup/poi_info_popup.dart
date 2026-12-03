@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
+import 'package:walk_algarve_app/views/helpers/poi_messages_store.dart';
 import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
 
 enum _PoiTab { about, fauna, flora, geology, messages }
@@ -16,11 +19,15 @@ class PoiInfoPopup extends StatefulWidget {
   final String letter;
   final VoidCallback onClose;
 
+  /// Renews the access token when sending or reading messages needs it.
+  final Future<bool> Function() refreshToken;
+
   const PoiInfoPopup({
     super.key,
     required this.poi,
     required this.letter,
     required this.onClose,
+    required this.refreshToken,
   });
 
   @override
@@ -29,12 +36,33 @@ class PoiInfoPopup extends StatefulWidget {
 
 class _PoiInfoPopupState extends State<PoiInfoPopup> {
   static const _corners = BorderRadius.vertical(top: Radius.circular(24));
+  // maxLength counts what looks like one character, the server code points.
+  static final _messageLimit = TextInputFormatter.withFunction((_, value) {
+    const max = PoiMessagesStore.maxTextLength;
+    if (value.text.runes.length <= max) return value;
+    final text = String.fromCharCodes(value.text.runes.take(max));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  });
 
   _PoiTab _tab = _PoiTab.about;
   final TextEditingController _messageController = TextEditingController();
   final FocusNode _messageFocus = FocusNode();
   final GlobalKey _newestMessageKey = GlobalKey();
-  final List<String> _messages = [];
+  final GlobalKey _sendErrorKey = GlobalKey();
+  late final PoiMessagesStore _store = PoiMessagesStore(
+    refreshToken: widget.refreshToken,
+  );
+
+  /// Null until the first reading ends.
+  PoiMessagesResult? _reading;
+  bool _loading = false;
+  // Kept apart: a reading under way may not include them.
+  final List<PoiMessage> _sent = [];
+  bool _sending = false;
+  PoiMessagesStatus? _sendError;
 
   @override
   void initState() {
@@ -49,28 +77,67 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
     super.dispose();
   }
 
-  void _sendMessage() {
-    final message = _messageController.text.trim();
-    if (message.isEmpty) return;
+  void _selectTab(_PoiTab tab) {
+    setState(() => _tab = tab);
+    if (tab == _PoiTab.messages && _reading?.status != PoiMessagesStatus.done) {
+      _loadMessages();
+    }
+  }
+
+  Future<void> _loadMessages() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    final result = await _store.load(widget.poi['id']);
+    // The sheet may be gone: closed, or on another point.
+    if (!mounted) return;
     setState(() {
-      _messages.add(message);
-      _messageController.clear();
+      _loading = false;
+      _reading = result;
     });
+  }
+
+  Future<void> _sendMessage() async {
+    final text = _messageController.text.trim();
+    if (text.isEmpty || _sending) return;
+    setState(() {
+      _sending = true;
+      _sendError = null;
+    });
+    final result = await _store.send(widget.poi['id'], text);
+    if (!mounted) return;
+    final sent = result.status == PoiMessagesStatus.done;
+    setState(() {
+      _sending = false;
+      if (sent) {
+        _sent.insertAll(0, result.messages);
+        // Leaves what was typed while it was on its way.
+        if (_messageController.text.trim() == text) _messageController.clear();
+      } else {
+        _sendError = result.status;
+      }
+    });
+    _scrollTo(sent ? _newestMessageKey : _sendErrorKey);
+  }
+
+  void _scrollTo(GlobalKey key) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final newest = _newestMessageKey.currentContext;
-      if (newest == null) return;
-      Scrollable.ensureVisible(
-        newest,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      );
+      final target = key.currentContext;
+      if (target != null) Scrollable.ensureVisible(target);
     });
+  }
+
+  /// Newest first.
+  List<PoiMessage> get _messages {
+    final read = _reading?.messages ?? const <PoiMessage>[];
+    final readIds = {for (final message in read) message.id};
+    return [..._sent.where((m) => !readIds.contains(m.id)), ...read];
   }
 
   /// The height kept free below the header and tabs.
   double _minBodyHeight(BuildContext context) {
     // While typing, room for the input and a message, which grow with the text.
     if (!_messageFocus.hasFocus) return 120;
-    return 100 + MediaQuery.textScalerOf(context).scale(40);
+    return 100 + MediaQuery.textScalerOf(context).scale(50);
   }
 
   String _translated(String field, {String fallback = ''}) {
@@ -234,7 +301,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
       button: true,
       selected: selected,
       child: InkWell(
-        onTap: () => setState(() => _tab = tab),
+        onTap: () => _selectTab(tab),
         child: Container(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -285,15 +352,72 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
           ),
         ],
       ),
-      _PoiTab.messages => _buildSection(context, translations.user_messages, [
-        for (final (i, message) in _messages.indexed)
-          _buildBubble(
-            context,
-            message,
-            key: i == _messages.length - 1 ? _newestMessageKey : null,
-          ),
-      ]),
+      _PoiTab.messages => _buildSection(
+        context,
+        translations.user_messages,
+        _buildMessages(context),
+      ),
     };
+  }
+
+  List<Widget> _buildMessages(BuildContext context) {
+    final translations = AppLocalizations.of(context)!;
+    final messages = _messages;
+    final status = _reading?.status;
+    // Said once when reading and sending both find the session expired.
+    final repeated =
+        status == PoiMessagesStatus.sessionExpired && _sendError == status;
+
+    return [
+      if (_sendError case final error? when !repeated)
+        _buildError(context, switch (error) {
+          PoiMessagesStatus.offline => translations.poi_message_send_offline,
+          PoiMessagesStatus.sessionExpired => translations.session_expired,
+          _ => translations.poi_message_send_failed,
+        }, key: _sendErrorKey),
+      if (_loading)
+        const Padding(
+          padding: EdgeInsets.all(8),
+          child: Center(child: CircularProgressIndicator()),
+        )
+      else if (status == PoiMessagesStatus.sessionExpired)
+        _buildError(context, translations.session_expired)
+      else if (status == PoiMessagesStatus.offline ||
+          status == PoiMessagesStatus.failed) ...[
+        _buildError(
+          context,
+          status == PoiMessagesStatus.offline
+              ? translations.poi_messages_offline
+              : translations.poi_messages_error,
+        ),
+        Center(
+          child: TextButton(
+            onPressed: _loadMessages,
+            child: Text(translations.retry),
+          ),
+        ),
+      ] else if (messages.isEmpty)
+        _buildText(context, translations.poi_messages_empty),
+      for (final (i, message) in messages.indexed)
+        _buildBubble(context, message, key: i == 0 ? _newestMessageKey : null),
+    ];
+  }
+
+  Widget _buildError(BuildContext context, String text, {Key? key}) {
+    final theme = Theme.of(context);
+    return Semantics(
+      key: key,
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          text,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.error,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildSection(
@@ -321,8 +445,12 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
     );
   }
 
-  Widget _buildBubble(BuildContext context, String message, {Key? key}) {
+  Widget _buildBubble(BuildContext context, PoiMessage message, {Key? key}) {
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final details = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Container(
       key: key,
       margin: const EdgeInsets.only(bottom: 8),
@@ -331,7 +459,30 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Text(message, style: theme.textTheme.bodyMedium),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The date moves below a long name.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            children: [
+              Text(
+                message.author,
+                style: details?.copyWith(fontWeight: FontWeight.bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                DateFormat.yMMMd(locale).format(message.createdAt.toLocal()),
+                style: details,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(message.text, style: theme.textTheme.bodyMedium),
+        ],
+      ),
     );
   }
 
@@ -346,6 +497,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
             child: TextField(
               controller: _messageController,
               focusNode: _messageFocus,
+              inputFormatters: [_messageLimit],
               decoration: InputDecoration(hintText: translations.leave_message),
             ),
           ),
@@ -353,7 +505,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
           IconButton.filled(
             icon: const Icon(Icons.send),
             tooltip: translations.send_message,
-            onPressed: _sendMessage,
+            onPressed: _sending ? null : _sendMessage,
             style: IconButton.styleFrom(
               fixedSize: const Size(52, 52),
               shape: RoundedRectangleBorder(

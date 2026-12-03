@@ -38,8 +38,11 @@ close button, with five tabs. It always opens on About.
 | **Fauna** | Animal species found near this POI |
 | **Flora** | Plant species found near this POI |
 | **Geology** | Geological features of the area |
-| **Messages** | Notes typed by the user, kept only while the sheet is open on that point |
+| **Messages** | Messages saved on the server for this point, newest first, and an input to add one |
 
+- Messages (`views/helpers/poi_messages_store.dart`, `GET`/`POST /pois/{id}/messages/`)
+  are read when the tab is opened and are not cached or queued: both need a connection.
+  A message has up to 500 characters, and the typed text stays if sending fails
 - Name and content follow the app language (`properties.translations[]`); a tab without
   content says so
 - Animated slide-up entrance from the bottom of the screen

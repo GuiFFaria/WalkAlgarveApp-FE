@@ -8,8 +8,12 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
+import 'fake_messages_api.dart';
+
 final en = lookupAppLocalizations(const Locale('en'));
 final pt = lookupAppLocalizations(const Locale('pt'));
+
+late FakeMessagesApi api;
 
 // Decoded like an API response, so lists and maps have the same types.
 final full = jsonDecode('''
@@ -57,6 +61,7 @@ Future<void> pumpSheet(
             poi: poi ?? full,
             letter: 'B',
             onClose: onClose ?? () {},
+            refreshToken: () async => false,
           ),
         ),
       ),
@@ -67,14 +72,18 @@ Future<void> pumpSheet(
 Future<void> openTab(WidgetTester tester, String label) async {
   await tester.ensureVisible(find.text(label).first);
   await tester.pumpAndSettle();
-  await tester.tap(find.text(label).first);
-  await tester.pumpAndSettle();
+  await api.run(() async {
+    await tester.tap(find.text(label).first);
+    await settleRequest(tester);
+  });
 }
 
 Future<void> send(WidgetTester tester, String message) async {
   await tester.enterText(find.byType(TextField), message);
-  await tester.tap(find.byIcon(Icons.send));
-  await tester.pump();
+  await api.run(() async {
+    await tester.tap(find.byIcon(Icons.send));
+    await flushRequest(tester);
+  });
 }
 
 /// Whether the whole of [text] shows within the area that scrolls it.
@@ -122,6 +131,11 @@ Color colorOf(WidgetTester tester, String text) => tester
     .color!;
 
 void main() {
+  setUp(() {
+    signIn();
+    api = FakeMessagesApi();
+  });
+
   testWidgets('the header shows the letter, name and a close button', (
     tester,
   ) async {
