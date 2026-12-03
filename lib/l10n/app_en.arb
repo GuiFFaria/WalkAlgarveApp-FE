@@ -67,6 +67,11 @@
   "user_messages": "User messages",
   "no_info": "No information available.",
   "leave_message": "Leave a message",
+  "poi_messages_empty": "No messages yet.",
+  "poi_messages_error": "Couldn't load the messages. Please try again.",
+  "poi_messages_offline": "No connection. Messages can't be loaded.",
+  "poi_message_send_failed": "Couldn't send your message. Please try again.",
+  "poi_message_send_offline": "No connection. Your message wasn't sent.",
 
   "completed": "Completed",
   "change_language": "Change language",

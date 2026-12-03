@@ -67,6 +67,11 @@
   "user_messages": "Mensagens dos utilizadores",
   "no_info": "Sem informação disponível.",
   "leave_message": "Deixa uma mensagem",
+  "poi_messages_empty": "Ainda não há mensagens.",
+  "poi_messages_error": "Não foi possível carregar as mensagens. Tente novamente.",
+  "poi_messages_offline": "Sem ligação. Não é possível carregar as mensagens.",
+  "poi_message_send_failed": "Não foi possível enviar a mensagem. Tente novamente.",
+  "poi_message_send_offline": "Sem ligação. A mensagem não foi enviada.",
 
   "completed": "Concluídos",
   "change_language": "Alterar idioma",

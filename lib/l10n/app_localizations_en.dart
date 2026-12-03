@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -196,6 +197,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leave_message => 'Leave a message';
+
+  @override
+  String get poi_messages_empty => 'No messages yet.';
+
+  @override
+  String get poi_messages_error =>
+      'Couldn\'t load the messages. Please try again.';
+
+  @override
+  String get poi_messages_offline =>
+      'No connection. Messages can\'t be loaded.';
+
+  @override
+  String get poi_message_send_failed =>
+      'Couldn\'t send your message. Please try again.';
+
+  @override
+  String get poi_message_send_offline =>
+      'No connection. Your message wasn\'t sent.';
 
   @override
   String get completed => 'Completed';

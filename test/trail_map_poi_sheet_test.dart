@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.dart';
 
+import 'fake_messages_api.dart';
 import 'trail_map_history_test.dart' show location, trail, walkThen;
 
 final en = lookupAppLocalizations(const Locale('en'));
@@ -35,6 +36,7 @@ Future<void> atTheFirstPoint(
   WidgetTester tester,
   Future<void> Function(Future<void> Function() settle) act, {
   Map<String, dynamic>? of,
+  FakeMessagesApi? api,
 }) async {
   await walkThen(
     tester,
@@ -43,6 +45,7 @@ Future<void> atTheFirstPoint(
       await act(settle);
     },
     of: of ?? trailWithPois(),
+    api: (api ?? FakeMessagesApi()).handle,
     walkedTo: const [],
     askToFinish: false,
   );
@@ -220,7 +223,9 @@ void main() {
   testWidgets('another point starts on About without the messages', (
     tester,
   ) async {
-    await atTheFirstPoint(tester, (settle) async {
+    final api = FakeMessagesApi();
+
+    await atTheFirstPoint(tester, api: api, (settle) async {
       await tester.tap(inSheet(en.messages));
       await settle();
       await tester.enterText(find.byType(EditableText), 'seen at the lagoon');
@@ -235,6 +240,17 @@ void main() {
       await settle();
       expect(find.text('seen at the lagoon'), findsNothing);
       expect(find.text('still typing'), findsNothing);
+      expect(api.requests.map((r) => '${r.method} ${r.url.path}'), [
+        'GET /api/pois/11/messages/',
+        'POST /api/pois/11/messages/',
+        'GET /api/pois/12/messages/',
+      ]);
+
+      await fix(settle, away);
+      await fix(settle, atFirst);
+      await tester.tap(inSheet(en.messages));
+      await settle();
+      expect(inSheet('seen at the lagoon'), findsOneWidget);
     });
   });
 }
