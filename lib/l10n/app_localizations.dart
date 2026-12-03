@@ -991,6 +991,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rating} out of 5 stars'**
   String rating_out_of_five(int rating);
+
+  /// No description provided for @profile_picture_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload the photo. Please try again.'**
+  String get profile_picture_upload_failed;
+
+  /// No description provided for @profile_picture_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. The photo wasn\'t uploaded.'**
+  String get profile_picture_offline;
+
+  /// No description provided for @profile_picture_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This image format isn\'t supported. Choose a JPEG, PNG or WebP photo.'**
+  String get profile_picture_unsupported;
 }
 
 class _AppLocalizationsDelegate

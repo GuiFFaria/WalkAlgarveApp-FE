@@ -168,5 +168,8 @@
   "reviews_average": "Average out of 5 · {reviews}",
   "@reviews_average": {"placeholders": {"reviews": {"type": "String"}}},
   "rating_out_of_five": "{rating} out of 5 stars",
-  "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}}
+  "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}},
+  "profile_picture_upload_failed": "Couldn't upload the photo. Please try again.",
+  "profile_picture_offline": "No connection. The photo wasn't uploaded.",
+  "profile_picture_unsupported": "This image format isn't supported. Choose a JPEG, PNG or WebP photo."
 }

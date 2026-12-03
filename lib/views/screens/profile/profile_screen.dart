@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +13,7 @@ import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_not
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
 import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
+import 'package:walk_algarve_app/views/helpers/profile_picture_store.dart';
 import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
@@ -34,7 +37,16 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   String? username;
   String? email;
-  File? profileImageFile;
+
+  Object? _pictureUser;
+  String? _pictureUrl;
+
+  /// The photo just uploaded, shown while its cached copy loads.
+  File? _pictureFile;
+  bool _pictureFailed = false;
+  int _pictureAttempt = 0;
+  bool _picking = false;
+  Object? _uploadingFor;
 
   late final WalkStore _walks = WalkStore(
     refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
@@ -42,6 +54,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final AuthProvider _auth = context.read<AuthProvider>();
   late final ProfileStats _stats = ProfileStats(
     ensureFreshToken: _auth.ensureFreshToken,
+    refreshToken: _auth.tryRefreshAccessToken,
+  );
+  late final ProfilePictureStore _pictures = ProfilePictureStore(
     refreshToken: _auth.tryRefreshAccessToken,
   );
   Object? _statsUser;
@@ -60,6 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _auth.addListener(_accountChanged);
     _loadWalks();
     _loadStats();
+    _loadPicture();
   }
 
   @override
@@ -76,6 +92,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (widget.visible && !oldWidget.visible) {
       _loadWalks();
       _loadStats();
+      _retryPicture();
+      _loadPicture();
     }
   }
 
@@ -96,6 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _favorites = _zones = null;
     });
     if (widget.visible) _loadStats();
+    _loadPicture();
     await _loadWalks();
   }
 
@@ -172,17 +191,120 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// An image that failed to load is only tried again by a new widget.
+  void _retryPicture() {
+    final url = _pictureUrl;
+    if (!_pictureFailed || url == null) return;
+    _pictureFailed = false;
+    CachedNetworkImageProvider(url).evict();
+    _pictureAttempt++;
+  }
+
+  /// Shows the saved picture at once, then the latest one.
+  Future<void> _loadPicture() async {
+    await _showPicture();
+    await _pictures.refresh();
+    await _showPicture();
+  }
+
+  /// Shows the signed-in account's picture, with [uploaded] standing in for it.
+  Future<void> _showPicture({File? uploaded}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final userId = signedInUserId(prefs);
+    final url = ProfilePictureStore.cached(prefs);
+    setState(() {
+      if (uploaded != null) {
+        _pictureFile = uploaded;
+      } else if (userId != _pictureUser || url != _pictureUrl) {
+        _pictureFile = null;
+      }
+      _pictureUser = userId;
+      _pictureUrl = url;
+    });
+  }
+
   Future<void> pickImage() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
-
-    if (picked != null) {
-      setState(() {
-        profileImageFile = File(picked.path);
-      });
-
-      // TODO: enviar imagem ao backend se aplicável
+    if (_picking || (_uploadingFor != null && _uploadingFor == _pictureUser)) {
+      return;
     }
+    final prefs = await SharedPreferences.getInstance();
+    final userId = signedInUserId(prefs);
+    if (userId == null) return;
+
+    final XFile? picked;
+    _picking = true;
+    try {
+      picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
+    } on PlatformException {
+      _showUploadProblem(PictureUpload.failed);
+      return;
+    } finally {
+      _picking = false;
+    }
+    if (picked == null || !mounted || signedInUserId(prefs) != userId) return;
+
+    setState(() => _uploadingFor = userId);
+    final outcome = await _pictures.upload(userId, picked.path);
+    if (!mounted) return;
+    if (_uploadingFor == userId) setState(() => _uploadingFor = null);
+    // The reply belongs to an account that is no longer signed in.
+    if (signedInUserId(prefs) != userId) return;
+
+    if (outcome == PictureUpload.uploaded) {
+      await _showPicture(uploaded: File(picked.path));
+    } else {
+      _showUploadProblem(outcome);
+    }
+  }
+
+  void _showUploadProblem(PictureUpload outcome) {
+    if (!mounted) return;
+    final translations = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(switch (outcome) {
+          PictureUpload.unsupported => translations.profile_picture_unsupported,
+          PictureUpload.offline => translations.profile_picture_offline,
+          PictureUpload.sessionExpired => translations.session_expired,
+          _ => translations.profile_picture_upload_failed,
+        }),
+      ),
+    );
+  }
+
+  Widget _picture() {
+    final file = _pictureFile;
+    final Widget fallback = file != null
+        ? Image.file(file, fit: BoxFit.cover)
+        : Image.asset(
+            "assets/images/profile_placeholder.jpg",
+            fit: BoxFit.cover,
+          );
+    final url = _pictureUrl;
+
+    return ClipOval(
+      child: SizedBox.square(
+        dimension: 120,
+        child: url == null
+            ? fallback
+            : CachedNetworkImage(
+                // Never carries one account's image over to another.
+                key: ValueKey((_pictureUser, _pictureAttempt)),
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => fallback,
+                errorWidget: (_, __, ___) {
+                  _pictureFailed = true;
+                  return fallback;
+                },
+              ),
+      ),
+    );
   }
 
   Future<void> logout() async {
@@ -217,11 +339,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 CircleAvatar(
                   radius: 60,
                   backgroundColor: Colors.grey.shade300,
-                  backgroundImage: profileImageFile != null
-                      ? FileImage(profileImageFile!)
-                      : AssetImage("assets/images/profile_placeholder.jpg")
-                            as ImageProvider,
+                  child: _picture(),
                 ),
+
+                if (_uploadingFor != null && _uploadingFor == _pictureUser)
+                  const Positioned.fill(child: CircularProgressIndicator()),
 
                 Positioned(
                   bottom: 0,

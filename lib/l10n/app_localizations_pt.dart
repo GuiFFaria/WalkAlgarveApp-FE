@@ -511,4 +511,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String rating_out_of_five(int rating) {
     return '$rating de 5 estrelas';
   }
+
+  @override
+  String get profile_picture_upload_failed =>
+      'Não foi possível enviar a foto. Tente novamente.';
+
+  @override
+  String get profile_picture_offline => 'Sem ligação. A foto não foi enviada.';
+
+  @override
+  String get profile_picture_unsupported =>
+      'Este formato de imagem não é suportado. Escolha uma foto JPEG, PNG ou WebP.';
 }

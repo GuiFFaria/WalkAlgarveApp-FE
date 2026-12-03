@@ -8,7 +8,21 @@
 
 - Displays username and email loaded from `SharedPreferences`
 - Profile picture with a camera icon for changing the photo (uses `image_picker`)
-- Profile image upload to the backend is not yet implemented
+
+---
+
+## Profile Picture
+
+- The chosen photo is shrunk to at most 1024 px and sent to
+  `POST /users/{id}/profile-picture/`, with a progress indicator over the avatar.
+- When the upload fails or the phone is offline, a message says so and the previous photo
+  stays. Failed uploads are not queued.
+- The picture's address is read each time Profile opens, and saved per account so
+  `cached_network_image` can show the photo offline.
+- A new address replaces the saved one only after its image is in the cache: the picked
+  file after an upload, a download otherwise. If that fails, the previous photo stays.
+- An image that failed to load is tried again when the Profile tab is shown again.
+- GIFs are refused with a message, as the API only accepts JPEG, PNG and WebP.
 
 ---
 

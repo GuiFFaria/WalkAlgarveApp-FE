@@ -49,6 +49,8 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Walk Algarve needs access to your photos so you can choose a profile picture.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Walk Algarve uses your location to show your position on the trail map and track your walk.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

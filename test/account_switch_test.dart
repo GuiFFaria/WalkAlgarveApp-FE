@@ -86,6 +86,8 @@ void main() {
       'cached_user_zones': '{"user_id": 7, "zones": [1]}',
       'cached_favorite_trails': '{"user_id": 7, "ids": [1]}',
       'cached_favorite_list': '{"user_id": 7, "trails": []}',
+      'cached_profile_picture':
+          '{"user_id": 7, "url": "http://photos.test/a.jpg"}',
       'cached_trails_zone_1': '[]',
       'cached_zones': '[]',
       'pending_favorites': '[{"trail_id": 1, "favorite": true, "user_id": 7}]',

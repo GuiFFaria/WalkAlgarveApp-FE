@@ -27,12 +27,13 @@ Every screen that fetches remote data first checks for internet connectivity. If
 | `pending_walks` | Finished walks waiting to be confirmed |
 | `cached_walk_history` | Completed walks last read, for the Profile totals |
 | `pending_reviews` | Trail reviews waiting to be confirmed |
+| `cached_profile_picture` | Address of the profile picture, with its account id |
 
 Only a successful `GET /user/zones/` replaces `cached_user_zones`. When that request
 doesn't succeed, even online, the zones list shows the saved ones.
 
 Signing out removes both tokens, `user`, `cached_user_zones`, `cached_walk_history`,
-`cached_favorite_list` and the `cached_trails_zone_{id}` lists, which belong to the account. It happens from the Logout
+`cached_profile_picture`, `cached_favorite_list` and the `cached_trails_zone_{id}` lists, which belong to the account. It happens from the Logout
 button, or at startup when the API rejects the session. Being offline never signs out.
 
 ---

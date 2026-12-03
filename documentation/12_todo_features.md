@@ -9,7 +9,6 @@ These features are visible in the UI or referenced in code but not yet fully imp
 | Change password | `profile_screen.dart` | Menu item present, no action |
 | Manage offline maps | `profile_screen.dart` | Menu item present, no action |
 | Trail history | `profile_screen.dart` | Menu item present, no action |
-| Upload profile photo | `profile_screen.dart` | Local picker works, no backend upload |
 | User statistics | `profile_screen.dart` | Hardcoded values (12 favorites, 8 completed, 3 zones) |
 | History screen | `home_screen.dart` | Tab shows "Coming soon" |
 | Settings screen | `settings_screen.dart` | Shows "Coming soon" |

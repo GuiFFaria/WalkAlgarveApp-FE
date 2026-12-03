@@ -505,4 +505,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String rating_out_of_five(int rating) {
     return '$rating out of 5 stars';
   }
+
+  @override
+  String get profile_picture_upload_failed =>
+      'Couldn\'t upload the photo. Please try again.';
+
+  @override
+  String get profile_picture_offline =>
+      'No connection. The photo wasn\'t uploaded.';
+
+  @override
+  String get profile_picture_unsupported =>
+      'This image format isn\'t supported. Choose a JPEG, PNG or WebP photo.';
 }
