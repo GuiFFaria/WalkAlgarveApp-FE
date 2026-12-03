@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dart';
@@ -9,11 +10,19 @@ import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
 import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_fact_tiles.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/trail_map_screen.dart';
+import 'package:walk_algarve_app/views/screens/trail_reviews/trail_reviews_screen.dart';
 
-class TrailDetailsScreen extends StatelessWidget {
+class TrailDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> trail;
 
   const TrailDetailsScreen({super.key, required this.trail});
+
+  @override
+  State<TrailDetailsScreen> createState() => _TrailDetailsScreenState();
+}
+
+class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
+  Map<String, dynamic> get trail => widget.trail;
 
   static const _photoHeight = 300.0;
 
@@ -23,6 +32,8 @@ class TrailDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
+    // Rebuilds on return, as a screen above may have changed the review summary.
+    ModalRoute.isCurrentOf(context);
 
     return Scaffold(
       body: Stack(
@@ -140,21 +151,32 @@ class TrailDetailsScreen extends StatelessWidget {
           TrailFactTiles(facts: facts),
           const SizedBox(height: 14),
         ],
-        if (bikeFriendly != null) ...[
-          InfoChipWidget(
-            icon: bikeFriendly ? Icons.pedal_bike : Icons.block,
-            label: bikeFriendly
-                ? translations.bike_friendly
-                : translations.no_bikes,
-            background: bikeFriendly
-                ? colors.primaryContainer
-                : colors.surfaceContainerHighest,
-            foreground: bikeFriendly
-                ? colors.onPrimaryContainer
-                : colors.onSurface,
+        // The reviews move below the bike label when both don't fit.
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              if (bikeFriendly != null)
+                InfoChipWidget(
+                  icon: bikeFriendly ? Icons.pedal_bike : Icons.block,
+                  label: bikeFriendly
+                      ? translations.bike_friendly
+                      : translations.no_bikes,
+                  background: bikeFriendly
+                      ? colors.primaryContainer
+                      : colors.surfaceContainerHighest,
+                  foreground: bikeFriendly
+                      ? colors.onPrimaryContainer
+                      : colors.onSurface,
+                ),
+              _buildReviewsLink(context, locale),
+            ],
           ),
-          const SizedBox(height: 14),
-        ],
+        ),
+        const SizedBox(height: 14),
         Text(translations.description, style: theme.textTheme.titleMedium),
         const SizedBox(height: 14),
         Text(
@@ -172,4 +194,45 @@ class TrailDetailsScreen extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildReviewsLink(BuildContext context, String locale) {
+    final translations = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final average = TrailHelper.averageRating(trail);
+    final count = TrailHelper.reviewCount(trail);
+
+    final String label;
+    if (average != null && count != null) {
+      final rating = NumberFormat('0.0', locale).format(average);
+      label = '$rating · ${translations.review_count(count)}';
+    } else {
+      label = count == 0 ? translations.reviews_none : translations.reviews;
+    }
+
+    return TextButton(
+      onPressed: _openReviews,
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.onSurface,
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(44, 44),
+        textStyle: theme.textTheme.bodySmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star, size: 18, color: theme.colorScheme.secondary),
+          const SizedBox(width: 6),
+          Flexible(child: Text(label)),
+          const Icon(Icons.chevron_right, size: 18),
+        ],
+      ),
+    );
+  }
+
+  void _openReviews() => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => TrailReviewsScreen(trail: trail)),
+  );
 }

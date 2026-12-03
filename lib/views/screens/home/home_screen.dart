@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/views/components/tab_bar/app_tab_bar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
+import 'package:walk_algarve_app/views/helpers/review_store.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/favorites/favorites_screen.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
@@ -26,16 +27,20 @@ class _HomeScreenState extends State<HomeScreen> {
   late final WalkStore _walks = WalkStore(
     refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
   );
+  late final ReviewStore _reviews = ReviewStore(
+    refreshToken: context.read<AuthProvider>().tryRefreshAccessToken,
+  );
   late final AppLifecycleListener _lifecycle;
   late final StreamSubscription<void> _connections;
 
-  /// Walks saved offline are sent from here, which stays open while signed in.
+  /// Walks and reviews saved offline are sent from here, which stays open
+  /// while signed in.
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _sendWalks);
-    _connections = ConnectivityHelper.connections.listen((_) => _sendWalks());
-    _sendWalks();
+    _lifecycle = AppLifecycleListener(onResume: _sendWaiting);
+    _connections = ConnectivityHelper.connections.listen((_) => _sendWaiting());
+    _sendWaiting();
   }
 
   @override
@@ -45,7 +50,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void _sendWalks() => unawaited(_walks.sync());
+  void _sendWaiting() {
+    unawaited(_walks.sync());
+    unawaited(_reviews.sync());
+  }
 
   @override
   Widget build(BuildContext context) {

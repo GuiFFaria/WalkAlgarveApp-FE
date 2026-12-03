@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
+import 'package:walk_algarve_app/views/helpers/code_point_limit.dart';
 import 'package:walk_algarve_app/views/helpers/poi_messages_store.dart';
 import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
 
@@ -36,16 +36,9 @@ class PoiInfoPopup extends StatefulWidget {
 
 class _PoiInfoPopupState extends State<PoiInfoPopup> {
   static const _corners = BorderRadius.vertical(top: Radius.circular(24));
-  // maxLength counts what looks like one character, the server code points.
-  static final _messageLimit = TextInputFormatter.withFunction((_, value) {
-    const max = PoiMessagesStore.maxTextLength;
-    if (value.text.runes.length <= max) return value;
-    final text = String.fromCharCodes(value.text.runes.take(max));
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  });
+  static final _messageLimit = codePointLimit(
+    PoiMessagesStore.maxTextLength,
+  );
 
   _PoiTab _tab = _PoiTab.about;
   final TextEditingController _messageController = TextEditingController();

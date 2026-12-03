@@ -680,11 +680,11 @@ abstract class AppLocalizations {
   /// **'Rate this trail'**
   String get finish_trail_rating;
 
-  /// No description provided for @finish_trail_notes_hint.
+  /// No description provided for @review_comment_hint.
   ///
   /// In en, this message translates to:
-  /// **'Leave a note (optional)...'**
-  String get finish_trail_notes_hint;
+  /// **'Leave a comment (optional)...'**
+  String get review_comment_hint;
 
   /// No description provided for @finish.
   ///
@@ -733,12 +733,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get not_now;
-
-  /// No description provided for @save.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get save;
 
   /// No description provided for @total_distance.
   ///
@@ -883,6 +877,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t refresh your favorites. Showing saved data.'**
   String get favorites_refresh_failed;
+
+  /// No description provided for @review_visibility_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating and comment are visible to other users.'**
+  String get review_visibility_notice;
+
+  /// No description provided for @review_publish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish review'**
+  String get review_publish;
+
+  /// No description provided for @review_published_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Review published'**
+  String get review_published_title;
+
+  /// No description provided for @review_published_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for sharing your opinion.'**
+  String get review_published_body;
+
+  /// No description provided for @review_waiting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Review saved'**
+  String get review_waiting_title;
+
+  /// No description provided for @review_waiting_body.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be published later, once it can be sent.'**
+  String get review_waiting_body;
+
+  /// No description provided for @review_publish_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t publish your review. Please try again.'**
+  String get review_publish_failed;
+
+  /// No description provided for @review_already.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already reviewed this trail.'**
+  String get review_already;
+
+  /// No description provided for @review_view_reviews.
+  ///
+  /// In en, this message translates to:
+  /// **'View reviews'**
+  String get review_view_reviews;
+
+  /// No description provided for @review_view_history.
+  ///
+  /// In en, this message translates to:
+  /// **'View history'**
+  String get review_view_history;
+
+  /// No description provided for @reviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviews;
+
+  /// No description provided for @reviews_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get reviews_none;
+
+  /// No description provided for @reviews_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete this trail to leave the first one.'**
+  String get reviews_empty_body;
+
+  /// No description provided for @reviews_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the reviews. Please try again.'**
+  String get reviews_error;
+
+  /// No description provided for @reviews_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Reviews can\'t be loaded.'**
+  String get reviews_offline;
+
+  /// No description provided for @review_yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review'**
+  String get review_yours;
+
+  /// No description provided for @review_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String review_count(int count);
+
+  /// No description provided for @reviews_average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average out of 5 · {reviews}'**
+  String reviews_average(String reviews);
+
+  /// No description provided for @rating_out_of_five.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} out of 5 stars'**
+  String rating_out_of_five(int rating);
 }
 
 class _AppLocalizationsDelegate

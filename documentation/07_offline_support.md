@@ -26,6 +26,7 @@ Every screen that fetches remote data first checks for internet connectivity. If
 | `pending_favorites` | Favorite changes waiting to be confirmed |
 | `pending_walks` | Finished walks waiting to be confirmed |
 | `cached_walk_history` | Completed walks last read, for the Profile totals |
+| `pending_reviews` | Trail reviews waiting to be confirmed |
 
 Only a successful `GET /user/zones/` replaces `cached_user_zones`. When that request
 doesn't succeed, even online, the zones list shows the saved ones.
@@ -66,7 +67,7 @@ Handled by `lib/views/helpers/walk_store.dart`.
    reports a connection. Nothing is sent while the app is closed.
 3. Each walk is one `POST /users/{id}/history/`. If an earlier attempt already created
    the record, the API answers 200 and the app sends the details again with `PATCH`.
-4. A rating or note given afterwards replaces the waiting walk, or queues it again, so
+4. A rating or comment published afterwards replaces the waiting walk, or queues it again, so
    it reaches the same record.
 5. A walk is removed when the API confirms it, unless it changed while being sent. It
    stays after a lost connection, a server error or an unexpected reply, and while the
@@ -78,7 +79,7 @@ A walk is only kept once it is finished, so one in progress is lost if the app c
 
 ### Telling the user
 
-After a walk ends, or gains a rating or note, `walk_save_notice.dart` shows a message if
+After a walk ends, or gains a rating or comment, `walk_save_notice.dart` shows a message if
 it is not saved.
 
 | Outcome | Message | Offers |
@@ -88,3 +89,20 @@ it is not saved.
 | Not stored on the phone | Stays until closed | Retry, while the walk is held in memory |
 
 The Profile notice lists each refused walk, to retry or to discard after confirming.
+
+---
+
+## Pending Reviews Sync
+
+Handled by `lib/views/helpers/review_store.dart`.
+
+1. A published review is first written to `pending_reviews` with the trail and `user_id`.
+2. It is sent at once, and otherwise when the app opens or is resumed, or the phone
+   reports a connection.
+3. It is removed when the API confirms it, or answers 409 `already_reviewed`, so it is
+   published once even if a reply is lost. A review being published from the completion
+   screen is not sent a second time by this sync.
+4. It stays after a lost connection, a server error or an unexpected reply, and while the
+   user has to sign in again.
+5. A review the API refuses is dropped. The completion screen says so if it is still open.
+6. Waiting reviews survive signing out, and only their own account sends them.

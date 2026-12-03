@@ -6,6 +6,7 @@ import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_wi
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
+import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/trail_history_store.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
@@ -178,7 +179,20 @@ class _WalkTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         title: Text(title),
-        subtitle: Text(details),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(details),
+            if (walk.rating case final rating?) ...[
+              const SizedBox(height: 4),
+              StarRatingWidget(rating: rating),
+            ],
+            if (walk.notes.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(walk.notes),
+            ],
+          ],
+        ),
         trailing: _StatusBadge(
           completed: walk.completed,
           label: walk.completed
