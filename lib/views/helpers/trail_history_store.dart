@@ -18,6 +18,8 @@ class TrailWalk {
     required this.completed,
     this.distanceKm,
     this.durationMin,
+    this.rating,
+    this.notes = '',
   });
 
   final Object? id;
@@ -27,10 +29,15 @@ class TrailWalk {
   final double? distanceKm;
   final int? durationMin;
 
+  /// The user's own rating, from 1 to 5, and comment.
+  final int? rating;
+  final String notes;
+
   /// Null when the record has no usable start time.
   static TrailWalk? fromRecord(Map record) {
     final visitedAt = DateTime.tryParse('${record['visited_at']}');
     if (visitedAt == null) return null;
+    final rating = int.tryParse('${record['rating']}');
     return TrailWalk(
       id: record['id'],
       trailId: record['trail'],
@@ -39,6 +46,8 @@ class TrailWalk {
       // The API may send decimals as strings.
       distanceKm: double.tryParse('${record['distance_actual_km']}'),
       durationMin: num.tryParse('${record['duration_actual_min']}')?.round(),
+      rating: rating != null && rating >= 1 && rating <= 5 ? rating : null,
+      notes: (record['notes'] as Object?)?.toString().trim() ?? '',
     );
   }
 }
@@ -113,9 +122,11 @@ class TrailHistoryStore {
         return HistoryResult(HistoryStatus.failed, saved);
       }
 
-      // Throws on anything else, such as a Wi-Fi sign-in page.
+      // Throws on anything else, such as a Wi-Fi sign-in page. The reply
+      // names no charset, and comments are UTF-8.
       final records = [
-        for (final record in jsonDecode(response.body) as List)
+        for (final record
+            in jsonDecode(utf8.decode(response.bodyBytes)) as List)
           Map<String, dynamic>.from(record as Map),
       ];
       final trails = await _trailNames(saved?.trails ?? const {}, records);

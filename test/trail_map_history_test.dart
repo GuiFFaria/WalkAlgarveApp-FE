@@ -106,6 +106,10 @@ Future<List<http.Request>> walkThen(
     if (request.url.host != 'api.test') {
       return http.Response.bytes(tile, 200);
     }
+    // The completion screen asks about an earlier review.
+    if (request.method == 'GET' && request.url.path.endsWith('/reviews/')) {
+      return http.Response('[]', 200);
+    }
     requests.add(request);
     return (api ?? confirm)(request);
   });
@@ -594,7 +598,8 @@ void main() {
         expect(find.text(en.walk_refused), findsOneWidget);
         await tester.tap(find.byTooltip(en.star_count(4)));
         await settle();
-        await tester.tap(find.text(en.save));
+        await settle();
+        await tester.tap(find.text(en.review_publish));
         await arrive(tester, settle);
         await tester.pumpAndSettle(const Duration(milliseconds: 100));
       },
@@ -603,7 +608,10 @@ void main() {
       askToFinish: false,
     );
 
-    expect(jsonDecode(requests.last.body)['rating'], 4);
+    final walk = requests.lastWhere(
+      (r) => r.url.path.endsWith('/history/') && r.method == 'POST',
+    );
+    expect(jsonDecode(walk.body)['rating'], 4);
     expect(find.byType(SnackBar), findsNothing);
 
     await tester.pumpWidget(const SizedBox());

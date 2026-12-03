@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -316,7 +315,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finish_trail_rating => 'Rate this trail';
 
   @override
-  String get finish_trail_notes_hint => 'Leave a note (optional)...';
+  String get review_comment_hint => 'Leave a comment (optional)...';
 
   @override
   String get finish => 'Finish';
@@ -350,9 +349,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get not_now => 'Not now';
-
-  @override
-  String get save => 'Save';
 
   @override
   String get total_distance => 'Distance walked';
@@ -436,4 +432,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get favorites_refresh_failed =>
       'Couldn\'t refresh your favorites. Showing saved data.';
+
+  @override
+  String get review_visibility_notice =>
+      'Your rating and comment are visible to other users.';
+
+  @override
+  String get review_publish => 'Publish review';
+
+  @override
+  String get review_published_title => 'Review published';
+
+  @override
+  String get review_published_body => 'Thank you for sharing your opinion.';
+
+  @override
+  String get review_waiting_title => 'Review saved';
+
+  @override
+  String get review_waiting_body =>
+      'It will be published later, once it can be sent.';
+
+  @override
+  String get review_publish_failed =>
+      'Couldn\'t publish your review. Please try again.';
+
+  @override
+  String get review_already => 'You have already reviewed this trail.';
+
+  @override
+  String get review_view_reviews => 'View reviews';
+
+  @override
+  String get review_view_history => 'View history';
+
+  @override
+  String get reviews => 'Reviews';
+
+  @override
+  String get reviews_none => 'No reviews yet';
+
+  @override
+  String get reviews_empty_body =>
+      'Complete this trail to leave the first one.';
+
+  @override
+  String get reviews_error => 'Couldn\'t load the reviews. Please try again.';
+
+  @override
+  String get reviews_offline => 'No connection. Reviews can\'t be loaded.';
+
+  @override
+  String get review_yours => 'Your review';
+
+  @override
+  String review_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviews_average(String reviews) {
+    return 'Average out of 5 · $reviews';
+  }
+
+  @override
+  String rating_out_of_five(int rating) {
+    return '$rating out of 5 stars';
+  }
 }

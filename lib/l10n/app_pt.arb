@@ -105,7 +105,7 @@
   "finish_trail_title": "Terminar Trilho?",
   "finish_trail_body": "Ainda não chegou ao fim. O percurso fica guardado no histórico como não terminado.",
   "finish_trail_rating": "Avaliar este trilho",
-  "finish_trail_notes_hint": "Deixe uma nota (opcional)...",
+  "review_comment_hint": "Deixe um comentário (opcional)...",
   "finish": "Terminar",
 
   "trail_completed_title": "Concluiu este trilho!",
@@ -116,7 +116,6 @@
   "star_count": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
   "@star_count": {"placeholders": {"count": {"type": "int"}}},
   "not_now": "Agora não",
-  "save": "Guardar",
 
   "total_distance": "Total caminhado",
   "total_time": "Tempo total",
@@ -145,5 +144,28 @@
   "favorites_empty": "Ainda não há favoritos. Toque no coração de um trilho para o guardar aqui.",
   "favorites_error": "Não foi possível carregar os favoritos. Tente novamente.",
   "favorites_offline_empty": "Sem ligação e ainda não há favoritos guardados neste telemóvel.",
-  "favorites_refresh_failed": "Não foi possível atualizar os favoritos. A mostrar dados guardados."
+  "favorites_refresh_failed": "Não foi possível atualizar os favoritos. A mostrar dados guardados.",
+
+  "review_visibility_notice": "A avaliação e o comentário ficam visíveis a outros utilizadores.",
+  "review_publish": "Publicar avaliação",
+  "review_published_title": "Avaliação publicada",
+  "review_published_body": "Obrigado por partilhar a sua opinião.",
+  "review_waiting_title": "Avaliação guardada",
+  "review_waiting_body": "Será publicada mais tarde, quando puder ser enviada.",
+  "review_publish_failed": "Não foi possível publicar a avaliação. Tente novamente.",
+  "review_already": "Já avaliou este trilho.",
+  "review_view_reviews": "Ver avaliações",
+  "review_view_history": "Ver histórico",
+  "reviews": "Avaliações",
+  "reviews_none": "Ainda não há avaliações",
+  "reviews_empty_body": "Conclua este trilho para deixar a primeira avaliação.",
+  "reviews_error": "Não foi possível carregar as avaliações. Tente novamente.",
+  "reviews_offline": "Sem ligação. Não é possível carregar as avaliações.",
+  "review_yours": "A sua avaliação",
+  "review_count": "{count, plural, =1{1 avaliação} other{{count} avaliações}}",
+  "@review_count": {"placeholders": {"count": {"type": "int"}}},
+  "reviews_average": "Média de 5 · {reviews}",
+  "@reviews_average": {"placeholders": {"reviews": {"type": "String"}}},
+  "rating_out_of_five": "{rating} de 5 estrelas",
+  "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}}
 }

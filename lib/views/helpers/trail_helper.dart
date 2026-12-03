@@ -49,6 +49,41 @@ class TrailHelper {
     return value is bool ? value : null;
   }
 
+  /// Null without reviews, or on a list saved before they existed.
+  static double? averageRating(Map<String, dynamic> trail) {
+    final value = _properties(trail)['average_rating'];
+    return value is num ? value.toDouble() : null;
+  }
+
+  static int? reviewCount(Map<String, dynamic> trail) {
+    final value = _properties(trail)['review_count'];
+    return value is int ? value : null;
+  }
+
+  /// Counts a review just published. An unknown summary is left alone.
+  static void addRating(Map<String, dynamic> trail, int rating) {
+    final properties = trail['properties'];
+    final count = reviewCount(trail);
+    final average = averageRating(trail);
+    if (properties is! Map || count == null) return;
+    if (count > 0 && average == null) return;
+    properties['review_count'] = count + 1;
+    properties['average_rating'] =
+        ((average ?? 0) * count + rating) / (count + 1);
+  }
+
+  static void setReviewSummary(
+    Map<String, dynamic> trail,
+    List<int> ratings,
+  ) {
+    final properties = trail['properties'];
+    if (properties is! Map) return;
+    properties['review_count'] = ratings.length;
+    properties['average_rating'] = ratings.isEmpty
+        ? null
+        : ratings.reduce((a, b) => a + b) / ratings.length;
+  }
+
   static bool isFavorite(Map<String, dynamic> trail) {
     final value = _properties(trail)['is_favorite'];
     if (value is num) return value != 0;

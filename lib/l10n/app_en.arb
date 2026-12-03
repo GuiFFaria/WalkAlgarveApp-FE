@@ -106,7 +106,7 @@
   "finish_trail_title": "Finish Trail?",
   "finish_trail_body": "You haven't reached the end yet. The walk is saved to your history as not completed.",
   "finish_trail_rating": "Rate this trail",
-  "finish_trail_notes_hint": "Leave a note (optional)...",
+  "review_comment_hint": "Leave a comment (optional)...",
   "finish": "Finish",
 
   "trail_completed_title": "You completed this trail!",
@@ -117,7 +117,6 @@
   "star_count": "{count, plural, =1{1 star} other{{count} stars}}",
   "@star_count": {"placeholders": {"count": {"type": "int"}}},
   "not_now": "Not now",
-  "save": "Save",
 
   "total_distance": "Distance walked",
   "total_time": "Total time",
@@ -146,5 +145,28 @@
   "favorites_empty": "No favorites yet. Tap the heart on a trail to keep it here.",
   "favorites_error": "Couldn't load your favorites. Please try again.",
   "favorites_offline_empty": "No connection, and no favorites are saved on this phone yet.",
-  "favorites_refresh_failed": "Couldn't refresh your favorites. Showing saved data."
+  "favorites_refresh_failed": "Couldn't refresh your favorites. Showing saved data.",
+
+  "review_visibility_notice": "Your rating and comment are visible to other users.",
+  "review_publish": "Publish review",
+  "review_published_title": "Review published",
+  "review_published_body": "Thank you for sharing your opinion.",
+  "review_waiting_title": "Review saved",
+  "review_waiting_body": "It will be published later, once it can be sent.",
+  "review_publish_failed": "Couldn't publish your review. Please try again.",
+  "review_already": "You have already reviewed this trail.",
+  "review_view_reviews": "View reviews",
+  "review_view_history": "View history",
+  "reviews": "Reviews",
+  "reviews_none": "No reviews yet",
+  "reviews_empty_body": "Complete this trail to leave the first one.",
+  "reviews_error": "Couldn't load the reviews. Please try again.",
+  "reviews_offline": "No connection. Reviews can't be loaded.",
+  "review_yours": "Your review",
+  "review_count": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@review_count": {"placeholders": {"count": {"type": "int"}}},
+  "reviews_average": "Average out of 5 · {reviews}",
+  "@reviews_average": {"placeholders": {"reviews": {"type": "String"}}},
+  "rating_out_of_five": "{rating} out of 5 stars",
+  "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}}
 }

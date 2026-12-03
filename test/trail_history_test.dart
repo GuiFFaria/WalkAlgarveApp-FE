@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
+import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/trail_history_store.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
@@ -160,6 +161,34 @@ void main() {
       expect(find.textContaining('1.3 km'), findsOneWidget);
     },
   );
+
+  testWidgets('shows the user\'s own rating and comment', (tester) async {
+    final rated = walk(1, 1, '2025-03-04T10:00:00Z')
+      ..['rating'] = 4
+      ..['notes'] = 'Falésias incríveis';
+
+    await show(
+      tester,
+      (request) async => request.url.path.endsWith('/history/')
+          // UTF-8 without a charset, as the API replies.
+          ? http.Response.bytes(
+              utf8.encode(jsonEncode([rated])),
+              200,
+              headers: {'content-type': 'application/json'},
+            )
+          : http.Response('[]', 200),
+    );
+
+    expect(find.byType(StarRatingWidget), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsNWidgets(4));
+    expect(find.text('Falésias incríveis'), findsOneWidget);
+  });
+
+  testWidgets('a walk without a rating shows no stars', (tester) async {
+    await show(tester, api(walks: [walk(1, 1, '2025-03-04T10:00:00Z')]));
+
+    expect(find.byType(StarRatingWidget), findsNothing);
+  });
 
   testWidgets('shows the start date in local time', (tester) async {
     await show(tester, api(walks: [walk(1, 1, '2025-03-04T23:30:00Z')]));

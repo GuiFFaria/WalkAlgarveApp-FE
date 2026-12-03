@@ -18,6 +18,7 @@ import 'package:walk_algarve_app/views/screens/trail_history/trail_history_scree
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 import 'connectivity_events.dart';
+import 'fake_reviews_api.dart';
 
 final pt = lookupAppLocalizations(const Locale('pt'));
 final en = lookupAppLocalizations(const Locale('en'));
@@ -257,6 +258,43 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('pending_walks'), '[]');
     });
+  });
+
+  testWidgets('a review waiting on the phone is sent on a new connection',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
+      'pending_reviews':
+          '[{"user_id": 7, "trail": 6, "rating": 4, "comment": ""}]',
+    });
+    var online = false;
+    final api = FakeReviewsApi();
+
+    Future<void> settle() async {
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+    }
+
+    await http.runWithClient(() async {
+      await openApp(tester);
+      await settle();
+      online = true;
+      connection(['wifi']);
+      await settle();
+      connection(['wifi']);
+      await settle();
+    }, () => MockClient((request) async {
+          if (!request.url.path.endsWith('/reviews/')) {
+            return http.Response('[]', 200);
+          }
+          if (!online) throw http.ClientException('offline');
+          return api.handle(request);
+        }));
+
+    expect(api.posted, hasLength(1));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('pending_reviews'), '[]');
   });
 
   testWidgets('opening Profile reads the walk totals again', (tester) async {

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -318,7 +317,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get finish_trail_rating => 'Avaliar este trilho';
 
   @override
-  String get finish_trail_notes_hint => 'Deixe uma nota (opcional)...';
+  String get review_comment_hint => 'Deixe um comentário (opcional)...';
 
   @override
   String get finish => 'Terminar';
@@ -352,9 +351,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get not_now => 'Agora não';
-
-  @override
-  String get save => 'Guardar';
 
   @override
   String get total_distance => 'Total caminhado';
@@ -440,4 +436,79 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get favorites_refresh_failed =>
       'Não foi possível atualizar os favoritos. A mostrar dados guardados.';
+
+  @override
+  String get review_visibility_notice =>
+      'A avaliação e o comentário ficam visíveis a outros utilizadores.';
+
+  @override
+  String get review_publish => 'Publicar avaliação';
+
+  @override
+  String get review_published_title => 'Avaliação publicada';
+
+  @override
+  String get review_published_body => 'Obrigado por partilhar a sua opinião.';
+
+  @override
+  String get review_waiting_title => 'Avaliação guardada';
+
+  @override
+  String get review_waiting_body =>
+      'Será publicada mais tarde, quando puder ser enviada.';
+
+  @override
+  String get review_publish_failed =>
+      'Não foi possível publicar a avaliação. Tente novamente.';
+
+  @override
+  String get review_already => 'Já avaliou este trilho.';
+
+  @override
+  String get review_view_reviews => 'Ver avaliações';
+
+  @override
+  String get review_view_history => 'Ver histórico';
+
+  @override
+  String get reviews => 'Avaliações';
+
+  @override
+  String get reviews_none => 'Ainda não há avaliações';
+
+  @override
+  String get reviews_empty_body =>
+      'Conclua este trilho para deixar a primeira avaliação.';
+
+  @override
+  String get reviews_error =>
+      'Não foi possível carregar as avaliações. Tente novamente.';
+
+  @override
+  String get reviews_offline =>
+      'Sem ligação. Não é possível carregar as avaliações.';
+
+  @override
+  String get review_yours => 'A sua avaliação';
+
+  @override
+  String review_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avaliações',
+      one: '1 avaliação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviews_average(String reviews) {
+    return 'Média de 5 · $reviews';
+  }
+
+  @override
+  String rating_out_of_five(int rating) {
+    return '$rating de 5 estrelas';
+  }
 }

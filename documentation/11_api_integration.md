@@ -15,6 +15,8 @@
 | GET | `/user/zones/` | Bearer | User-owned zones |
 | GET | `/trails/?zone={id}` | Optional | Trails in a zone |
 | POST | `/trails/` | Bearer | Toggle favorite |
+| GET | `/trails/{id}/reviews/` | Optional | Reviews of a trail |
+| POST | `/trails/{id}/reviews/` | Bearer | Publish a review |
 | GET | `/user/favorites/` | Bearer | Favorite trails, newest favorite first |
 | GET | `/users/{id}/history/` | Bearer | Walk history, for the Profile totals |
 | POST | `/users/{id}/history/` | Bearer | Save a finished walk |
