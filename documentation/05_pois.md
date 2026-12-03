@@ -9,8 +9,10 @@
 ## POI Markers
 
 - POIs are fetched as part of the trail GeoJSON data
-- Each POI is displayed as a labeled marker on the map (A, B, C, …)
+- Revealed POIs are displayed as labeled markers on the map (A, B, C, …)
 - POIs are sorted by distance from the trail's starting point
+- A walk starts with the first two markers. Reaching a point reveals the one after it,
+  and the points already revealed stay on the map
 
 ---
 
