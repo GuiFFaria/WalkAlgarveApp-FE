@@ -19,6 +19,7 @@
 - When the user's GPS position is within **25 meters** of a POI, that POI becomes "active"
 - The POI info popup slides up from the bottom of the screen automatically
 - Tapping a POI marker also opens the popup
+- An open popup stays on its point while in reach, even if other points are too
 - Leaving the radius closes it. A popup closed by hand stays closed until the user
   leaves that point's radius; tapping the marker reopens it
 

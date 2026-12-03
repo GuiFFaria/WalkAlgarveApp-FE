@@ -25,6 +25,11 @@ Map<String, dynamic> trailWithPois({double second = atSecond}) {
   return copy;
 }
 
+// With the second point about 18 m on, so both are in reach in between.
+const overlapping = -8.4102;
+const betweenThem = -8.4101;
+const onlySecondInReach = -8.41035;
+
 /// Opens the map, starts the walk on the first point and runs [act].
 Future<void> atTheFirstPoint(
   WidgetTester tester,
@@ -56,16 +61,14 @@ Future<void> close(WidgetTester tester, Future<void> Function() settle) async {
   await settle();
 }
 
-Future<void> tapFirstMarker(
+Future<void> tapMarker(
   WidgetTester tester,
   Future<void> Function() settle,
+  String letter,
 ) async {
-  final marker = find.descendant(
-    of: find.byType(FlutterMap),
-    matching: find.text('A'),
+  await tester.tap(
+    find.descendant(of: find.byType(FlutterMap), matching: find.text(letter)),
   );
-  // Off centre, as the user's own dot is drawn over the marker.
-  await tester.tapAt(tester.getCenter(marker) - const Offset(11, 0));
   await settle();
   await settle();
 }
@@ -141,7 +144,8 @@ void main() {
       await settle();
       await close(tester, settle);
 
-      await tapFirstMarker(tester, settle);
+      // The user's own dot is drawn over the marker's centre.
+      await tapMarker(tester, settle, 'A');
       await fix(settle, besideFirst);
 
       expect(inSheet('Lagoon'), findsOneWidget);
@@ -161,7 +165,56 @@ void main() {
       await close(tester, settle);
       await fix(settle, atFirst);
       expect(sheet, findsNothing);
-    }, of: trailWithPois(second: -8.4102));
+    }, of: trailWithPois(second: overlapping));
+  });
+
+  testWidgets('a point picked by its marker is kept while in reach', (
+    tester,
+  ) async {
+    // Tall enough for the markers to show above the sheet.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1200);
+    addTearDown(tester.view.reset);
+
+    await atTheFirstPoint(tester, (settle) async {
+      await fix(settle, betweenThem);
+      expect(inSheet('Lagoon'), findsOneWidget);
+
+      await tapMarker(tester, settle, 'B');
+      await tester.tap(inSheet(en.fauna));
+      await settle();
+      await fix(settle, betweenThem);
+
+      expect(inSheet('Cliffs'), findsOneWidget);
+      expect(inSheet(en.no_info), findsOneWidget);
+    }, of: trailWithPois(second: overlapping));
+  });
+
+  testWidgets('an open point is kept when an earlier one comes into reach', (
+    tester,
+  ) async {
+    await atTheFirstPoint(tester, (settle) async {
+      await fix(settle, away);
+      await fix(settle, onlySecondInReach);
+      await tester.tap(inSheet(en.messages));
+      await settle();
+      await tester.enterText(find.byType(EditableText), 'still typing');
+
+      await fix(settle, betweenThem);
+
+      expect(inSheet('Cliffs'), findsOneWidget);
+      expect(find.text('still typing'), findsOneWidget);
+    }, of: trailWithPois(second: overlapping));
+  });
+
+  testWidgets('the sheet moves on once its point is out of reach', (
+    tester,
+  ) async {
+    await atTheFirstPoint(tester, (settle) async {
+      await fix(settle, onlySecondInReach);
+
+      expect(inSheet('Cliffs'), findsOneWidget);
+    }, of: trailWithPois(second: overlapping));
   });
 
   testWidgets('another point starts on About without the messages', (

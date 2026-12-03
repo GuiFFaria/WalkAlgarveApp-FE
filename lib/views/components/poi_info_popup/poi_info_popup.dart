@@ -29,16 +29,23 @@ class PoiInfoPopup extends StatefulWidget {
 
 class _PoiInfoPopupState extends State<PoiInfoPopup> {
   static const _corners = BorderRadius.vertical(top: Radius.circular(24));
-  // Kept free for the tab's content and the message input.
-  static const _minBodyHeight = 120.0;
 
   _PoiTab _tab = _PoiTab.about;
   final TextEditingController _messageController = TextEditingController();
+  final FocusNode _messageFocus = FocusNode();
+  final GlobalKey _newestMessageKey = GlobalKey();
   final List<String> _messages = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _messageFocus.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
     _messageController.dispose();
+    _messageFocus.dispose();
     super.dispose();
   }
 
@@ -49,6 +56,21 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
       _messages.add(message);
       _messageController.clear();
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final newest = _newestMessageKey.currentContext;
+      if (newest == null) return;
+      Scrollable.ensureVisible(
+        newest,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  /// The height kept free below the header and tabs.
+  double _minBodyHeight(BuildContext context) {
+    // While typing, room for the input and a message, which grow with the text.
+    if (!_messageFocus.hasFocus) return 120;
+    return 100 + MediaQuery.textScalerOf(context).scale(40);
   }
 
   String _translated(String field, {String fallback = ''}) {
@@ -104,7 +126,10 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
         // Scrolls only when large text and the keyboard leave too little room.
         ConstrainedBox(
           constraints: BoxConstraints(
-            maxHeight: math.max(0, constraints.maxHeight - _minBodyHeight),
+            maxHeight: math.max(
+              0,
+              constraints.maxHeight - _minBodyHeight(context),
+            ),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -249,17 +274,24 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
         context,
         _translated('description', fallback: translations.no_description),
       ),
-      _PoiTab.fauna ||
-      _PoiTab.flora ||
-      _PoiTab.geology => _buildSection(context, _tabLabel(_tab, translations), [
-        // The tab names are also the API's field names.
-        _buildText(
-          context,
-          _translated(_tab.name, fallback: translations.no_info),
-        ),
-      ]),
+      _PoiTab.fauna || _PoiTab.flora || _PoiTab.geology => _buildSection(
+        context,
+        _tabLabel(_tab, translations),
+        [
+          // The tab names are also the API's field names.
+          _buildText(
+            context,
+            _translated(_tab.name, fallback: translations.no_info),
+          ),
+        ],
+      ),
       _PoiTab.messages => _buildSection(context, translations.user_messages, [
-        for (final message in _messages) _buildBubble(context, message),
+        for (final (i, message) in _messages.indexed)
+          _buildBubble(
+            context,
+            message,
+            key: i == _messages.length - 1 ? _newestMessageKey : null,
+          ),
       ]),
     };
   }
@@ -289,9 +321,10 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
     );
   }
 
-  Widget _buildBubble(BuildContext context, String message) {
+  Widget _buildBubble(BuildContext context, String message, {Key? key}) {
     final theme = Theme.of(context);
     return Container(
+      key: key,
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -312,6 +345,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
           Expanded(
             child: TextField(
               controller: _messageController,
+              focusNode: _messageFocus,
               decoration: InputDecoration(hintText: translations.leave_message),
             ),
           ),

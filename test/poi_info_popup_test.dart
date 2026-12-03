@@ -77,6 +77,16 @@ Future<void> send(WidgetTester tester, String message) async {
   await tester.pump();
 }
 
+/// Whether the whole of [text] shows within the area that scrolls it.
+void expectInView(WidgetTester tester, String text) {
+  final shown = tester.getRect(find.text(text));
+  final area = tester.getRect(
+    find.ancestor(of: find.text(text), matching: find.byType(Scrollable)).first,
+  );
+  expect(shown.top, greaterThanOrEqualTo(area.top), reason: text);
+  expect(shown.bottom, lessThanOrEqualTo(area.bottom), reason: text);
+}
+
 List<String> tabsOf(AppLocalizations t) => [
   t.about,
   t.fauna,
@@ -228,6 +238,17 @@ void main() {
     expect(find.text('Saw a heron'), findsOneWidget);
   });
 
+  testWidgets('a newly sent message is scrolled into view', (tester) async {
+    await pumpSheet(tester);
+    await openTab(tester, en.messages);
+
+    for (var i = 1; i <= 12; i++) {
+      await send(tester, 'Message $i');
+      await tester.pumpAndSettle();
+      expectInView(tester, 'Message $i');
+    }
+  });
+
   testWidgets('a long description scrolls', (tester) async {
     final long = List.filled(200, 'Long text about the place.').join(' ');
     await pumpSheet(
@@ -331,8 +352,11 @@ void main() {
         tester.getRect(find.byIcon(Icons.send)).bottom,
         lessThanOrEqualTo(visibleBottom),
       );
-      await send(tester, 'Second');
-      expect(find.text('Second'), findsOneWidget);
+      for (final message in ['Second', 'Third', 'Fourth', 'Fifth', 'Sixth']) {
+        await send(tester, message);
+        await tester.pumpAndSettle();
+        expectInView(tester, message);
+      }
       expect(tester.takeException(), isNull);
     });
   }

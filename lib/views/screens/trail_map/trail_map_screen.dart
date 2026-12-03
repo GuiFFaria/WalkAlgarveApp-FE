@@ -256,9 +256,12 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       if (poiId != null) _visitedPoiIds.add(poiId);
     }
 
+    // Switching away would lose what the user is doing on the open point.
+    if (_poiPopupVisible && near.contains(_activePoi)) return;
+
     final poi = near.where((p) => !_dismissedPois.contains(p)).firstOrNull;
     if (poi != null) {
-      if (_activePoi != poi) _openPoi(poi);
+      _openPoi(poi);
     } else if (_poiPopupVisible) {
       _hidePoi();
     }
@@ -433,11 +436,14 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       point: _userLocation!,
       width: 18,
       height: 18,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.red,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 1.5),
+      // Taps go through to a point's marker underneath.
+      child: IgnorePointer(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.red,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 1.5),
+          ),
         ),
       ),
     );
