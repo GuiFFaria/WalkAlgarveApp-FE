@@ -33,7 +33,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     with WidgetsBindingObserver {
   final MapController _mapController = MapController();
 
-  final int _currentPoiIndex = 0;
+  int _furthestPoiIndex = 0;
   bool _trailStarted = false;
 
   StreamSubscription<Position>? _positionStream;
@@ -250,6 +250,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   void _showNearbyPoi(LatLng user, List<dynamic> pois) {
     final near = pois.where((poi) => isUserNearPoi(user, poi)).toList();
     _dismissedPois.retainAll(near);
+    _revealUpTo(near, pois);
 
     if (near.isNotEmpty) {
       final poiId = near.first['id'];
@@ -264,6 +265,15 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       _openPoi(poi);
     } else if (_poiPopupVisible) {
       _hidePoi();
+    }
+  }
+
+  // The furthest point rather than the next one, so a missed point cannot stall it.
+  void _revealUpTo(List<dynamic> near, List<dynamic> pois) {
+    if (near.isEmpty) return;
+    final reached = pois.indexOf(near.last);
+    if (reached > _furthestPoiIndex) {
+      setState(() => _furthestPoiIndex = reached);
     }
   }
 
@@ -359,7 +369,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   Widget build(BuildContext context) {
     final path = extractPath(widget.trail);
     final pois = extractPois(widget.trail);
-    final visiblePois = (_currentPoiIndex + 2).clamp(0, pois.length);
+    final visiblePois = (_furthestPoiIndex + 2).clamp(0, pois.length);
 
     return PopScope(
       // Leaving a walk goes through the same question as finishing it early.
