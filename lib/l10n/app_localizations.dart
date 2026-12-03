@@ -434,6 +434,24 @@ abstract class AppLocalizations {
   /// **'Geology'**
   String get geology;
 
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messages;
+
+  /// No description provided for @send_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get send_message;
+
   /// No description provided for @user_messages.
   ///
   /// In en, this message translates to:
