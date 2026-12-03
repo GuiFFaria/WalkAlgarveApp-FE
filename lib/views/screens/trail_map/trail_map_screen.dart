@@ -42,6 +42,8 @@ class _TrailMapScreenState extends State<TrailMapScreen>
 
   dynamic _activePoi;
   bool _poiPopupVisible = false;
+  // Closed by hand: not reopened by itself while the user stays near.
+  final Set<dynamic> _dismissedPois = {};
 
   // Progress tracking
   DateTime? _trailStartedAt;
@@ -246,27 +248,40 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   }
 
   void _showNearbyPoi(LatLng user, List<dynamic> pois) {
-    for (final poi in pois) {
-      if (isUserNearPoi(user, poi)) {
-        final poiId = poi['id'];
-        if (poiId != null) _visitedPoiIds.add(poiId);
+    final near = pois.where((poi) => isUserNearPoi(user, poi)).toList();
+    _dismissedPois.retainAll(near);
 
-        if (_activePoi != poi) {
-          setState(() {
-            _activePoi = poi;
-            _poiPopupVisible = true;
-          });
-        }
-        return;
-      }
+    if (near.isNotEmpty) {
+      final poiId = near.first['id'];
+      if (poiId != null) _visitedPoiIds.add(poiId);
     }
 
-    if (_poiPopupVisible) {
-      setState(() {
-        _poiPopupVisible = false;
-        _activePoi = null;
-      });
+    final poi = near.where((p) => !_dismissedPois.contains(p)).firstOrNull;
+    if (poi != null) {
+      if (_activePoi != poi) _openPoi(poi);
+    } else if (_poiPopupVisible) {
+      _hidePoi();
     }
+  }
+
+  void _openPoi(dynamic poi) {
+    _dismissedPois.remove(poi);
+    setState(() {
+      _activePoi = poi;
+      _poiPopupVisible = true;
+    });
+  }
+
+  void _hidePoi() {
+    setState(() {
+      _poiPopupVisible = false;
+      _activePoi = null;
+    });
+  }
+
+  void _dismissPoi() {
+    _dismissedPois.add(_activePoi);
+    _hidePoi();
   }
 
   Future<void> _stopWalk() async {
@@ -356,7 +371,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
             _buildMap(path, pois, visiblePois),
             _buildHeader(widget.trail),
             if (_trailStarted) _buildFinishButton(),
-            _buildPoiPopup(),
+            _buildPoiPopup(pois),
           ],
         ),
       ),
@@ -406,12 +421,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
         width: 26,
         height: 26,
         child: GestureDetector(
-          onTap: clickable
-              ? () => setState(() {
-                    _activePoi = poi;
-                    _poiPopupVisible = true;
-                  })
-              : null,
+          onTap: clickable ? () => _openPoi(poi) : null,
           child: _poiMarker(poiLetter(i), clickable),
         ),
       );
@@ -433,25 +443,33 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     );
   }
 
-  Widget _buildPoiPopup() {
-    return AnimatedPositioned(
-      duration: const Duration(milliseconds: 520),
-      curve: Curves.easeOutCubic,
+  Widget _buildPoiPopup(List<dynamic> pois) {
+    // Bounds the sheet to what is left below the status bar.
+    return Positioned(
+      top: MediaQuery.paddingOf(context).top,
       left: 0,
       right: 0,
-      bottom: _poiPopupVisible ? 0 : -380,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 500),
-        opacity: _poiPopupVisible ? 1 : 0,
-        child: _activePoi == null
-            ? const SizedBox.shrink()
-            : PoiInfoPopup(
-                poi: _activePoi,
-                onClose: () => setState(() {
-                  _poiPopupVisible = false;
-                  _activePoi = null;
-                }),
-              ),
+      bottom: 0,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: AnimatedSlide(
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutCubic,
+          // A fraction of the sheet's own height, so hidden is fully off screen.
+          offset: _poiPopupVisible ? Offset.zero : const Offset(0, 1),
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 500),
+            opacity: _poiPopupVisible ? 1 : 0,
+            child: _activePoi == null
+                ? const SizedBox.shrink()
+                : PoiInfoPopup(
+                    key: ObjectKey(_activePoi),
+                    poi: _activePoi,
+                    letter: poiLetter(pois.indexOf(_activePoi)),
+                    onClose: _dismissPoi,
+                  ),
+          ),
+        ),
       ),
     );
   }

@@ -54,4 +54,4 @@ Used in the zones list. Shows photo, name, municipality and locked/unlocked labe
 
 ## POI Info Popup (`poi_info_popup.dart`)
 
-Bottom sheet with tabbed content (Fauna, Flora, Geology) and user messages.
+Bottom sheet with About, Fauna, Flora, Geology and Messages tabs.

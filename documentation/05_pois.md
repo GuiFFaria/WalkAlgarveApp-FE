@@ -19,19 +19,24 @@
 - When the user's GPS position is within **25 meters** of a POI, that POI becomes "active"
 - The POI info popup slides up from the bottom of the screen automatically
 - Tapping a POI marker also opens the popup
+- Leaving the radius closes it. A popup closed by hand stays closed until the user
+  leaves that point's radius; tapping the marker reopens it
 
 ---
 
 ## POI Info Popup
 
-A bottom sheet panel (`poi_info_popup.dart`) with three tabs:
+A bottom sheet (`poi_info_popup.dart`) headed by the point's marker letter, its name and a
+close button, with five tabs. It always opens on About.
 
 | Tab | Content |
 |---|---|
+| **About** | Description of the point |
 | **Fauna** | Animal species found near this POI |
 | **Flora** | Plant species found near this POI |
 | **Geology** | Geological features of the area |
+| **Messages** | Notes typed by the user, kept only while the sheet is open on that point |
 
-- **Messages page**: community-submitted notes or observations at this POI
-- **Page indicator dots** at the bottom showing current tab position
+- Name and content follow the app language (`properties.translations[]`); a tab without
+  content says so
 - Animated slide-up entrance from the bottom of the screen

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -179,6 +178,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get geology => 'Geology';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get messages => 'Messages';
+
+  @override
+  String get send_message => 'Send message';
 
   @override
   String get user_messages => 'User messages';
