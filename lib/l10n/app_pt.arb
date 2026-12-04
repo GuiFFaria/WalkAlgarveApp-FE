@@ -167,5 +167,8 @@
   "reviews_average": "Média de 5 · {reviews}",
   "@reviews_average": {"placeholders": {"reviews": {"type": "String"}}},
   "rating_out_of_five": "{rating} de 5 estrelas",
-  "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}}
+  "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}},
+  "profile_picture_upload_failed": "Não foi possível enviar a foto. Tente novamente.",
+  "profile_picture_offline": "Sem ligação. A foto não foi enviada.",
+  "profile_picture_unsupported": "Este formato de imagem não é suportado. Escolha uma foto JPEG, PNG ou WebP."
 }
