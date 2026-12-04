@@ -35,7 +35,10 @@
 
   "aboutZone": "Sobre esta zona",
   "viewTrails": "Ver trilhos",
-  "unlockZone": "Comprar zona",
+  "unlockZone": "Desbloquear zona",
+  "unlock_zone_title": "Desbloquear {zone}?",
+  "unlock_zone_body": "A zona é adicionada à sua conta. Por agora é gratuito.",
+  "unlock_zone_failed": "Não foi possível desbloquear a zona. Verifique a ligação.",
   "your_zones": "As suas zonas",
   "other_zones": "Outras zonas",
   "zone_unlocked": "Desbloqueada",
@@ -47,7 +50,6 @@
   "select_municipality": "Selecionar município",
   "show_all": "Mostrar todas",
   "no_description": "Sem descrição disponível.",
-  "redirecting_purchase": "A redirecionar para a compra...",
 
   "no_trails_available": "Nenhum trilho disponível.",
   "untitled_trail": "Trilho sem título",

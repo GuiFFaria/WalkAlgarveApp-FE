@@ -11,7 +11,10 @@ import 'package:walk_algarve_app/views/screens/zone_details/zone_details_screen.
 class ZoneCardWidget extends StatelessWidget {
   final Map<String, dynamic> zone;
 
-  const ZoneCardWidget(this.zone, {super.key});
+  /// Called when the zone is unlocked from its details.
+  final VoidCallback? onUnlocked;
+
+  const ZoneCardWidget(this.zone, {super.key, this.onUnlocked});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +32,10 @@ class ZoneCardWidget extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => ZoneDetailsScreen(zone: zone)),
+          MaterialPageRoute(
+            builder: (_) =>
+                ZoneDetailsScreen(zone: zone, onUnlocked: onUnlocked),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

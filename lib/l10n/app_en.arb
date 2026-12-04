@@ -35,7 +35,11 @@
 
   "aboutZone": "About this zone",
   "viewTrails": "View Trails",
-  "unlockZone": "Buy Zone",
+  "unlockZone": "Unlock zone",
+  "unlock_zone_title": "Unlock {zone}?",
+  "@unlock_zone_title": {"placeholders": {"zone": {"type": "String"}}},
+  "unlock_zone_body": "The zone is added to your account. It's free for now.",
+  "unlock_zone_failed": "Couldn't unlock the zone. Check your connection.",
   "your_zones": "Your zones",
   "other_zones": "Other zones",
   "zone_unlocked": "Unlocked",
@@ -47,7 +51,6 @@
   "select_municipality": "Select Municipality",
   "show_all": "Show All",
   "no_description": "No description available.",
-  "redirecting_purchase": "Redirecting to purchase...",
 
   "no_trails_available": "No trails available.",
   "untitled_trail": "Untitled Trail",

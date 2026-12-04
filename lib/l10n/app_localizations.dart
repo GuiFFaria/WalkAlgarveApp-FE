@@ -299,8 +299,26 @@ abstract class AppLocalizations {
   /// No description provided for @unlockZone.
   ///
   /// In en, this message translates to:
-  /// **'Buy Zone'**
+  /// **'Unlock zone'**
   String get unlockZone;
+
+  /// No description provided for @unlock_zone_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {zone}?'**
+  String unlock_zone_title(String zone);
+
+  /// No description provided for @unlock_zone_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The zone is added to your account. It\'s free for now.'**
+  String get unlock_zone_body;
+
+  /// No description provided for @unlock_zone_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t unlock the zone. Check your connection.'**
+  String get unlock_zone_failed;
 
   /// No description provided for @your_zones.
   ///
@@ -367,12 +385,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No description available.'**
   String get no_description;
-
-  /// No description provided for @redirecting_purchase.
-  ///
-  /// In en, this message translates to:
-  /// **'Redirecting to purchase...'**
-  String get redirecting_purchase;
 
   /// No description provided for @no_trails_available.
   ///

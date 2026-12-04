@@ -30,7 +30,13 @@ Displays all available zones (geographic regions of Algarve):
 - Localized name (the zone's own name when untranslated) and description
 - Municipality and locked/unlocked labels
 - **"View Trails" button** if the user owns the zone → navigates to Trails List
-- **"Buy Zone" button** otherwise → currently shows a placeholder snackbar
+- **"Unlock zone" button** otherwise → confirmation sheet, then
+  `POST /zones/{id}/unlock/` (free for now, no payment)
+- On success, including an already owned zone, the button becomes "View Trails",
+  the zone is saved as owned, the list moves it under "Your zones" and the profile
+  count is read again
+- A failed request (offline or server error) shows a message with "Retry"; an
+  expired session shows the session message without it
 
 ---
 
