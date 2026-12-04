@@ -105,7 +105,7 @@
   "favorite_added_offline": "Saved as favorite (offline)",
   "favorite_removed_offline": "Removed from favorites (offline)",
 
-  "finish_trail_button": "Finish Trail",
+  "finish_trail_button": "Finish trail",
   "finish_trail_title": "Finish Trail?",
   "finish_trail_body": "You haven't reached the end yet. The walk is saved to your history as not completed.",
   "finish_trail_rating": "Rate this trail",
@@ -174,5 +174,13 @@
   "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}},
   "profile_picture_upload_failed": "Couldn't upload the photo. Please try again.",
   "profile_picture_offline": "No connection. The photo wasn't uploaded.",
-  "profile_picture_unsupported": "This image format isn't supported. Choose a JPEG, PNG or WebP photo."
+  "profile_picture_unsupported": "This image format isn't supported. Choose a JPEG, PNG or WebP photo.",
+
+  "trail_progress": "Progress",
+  "trail_time": "Time",
+  "trail_progress_total": "of {distance}",
+  "@trail_progress_total": {"placeholders": {"distance": {"type": "String"}}},
+  "map_imagery_attribution": "Imagery: {sources}",
+  "@map_imagery_attribution": {"placeholders": {"sources": {"type": "String"}}},
+  "map_osm_attribution": "© OpenStreetMap contributors"
 }

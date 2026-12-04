@@ -37,6 +37,10 @@ API_BASE_URL=http://localhost:8000/api
 > `http://192.168.1.x:8000/api`). For the Android emulator specifically, use
 > `http://10.0.2.2:8000/api` (see `.env.example`).
 
+`ARCGIS_API_KEY` is optional: an [ArcGIS Location Platform](https://location.arcgis.com/)
+API key that turns on satellite imagery on the trail map. Without it, or if satellite tiles stop loading, the map uses
+OpenStreetMap. The key ships inside the app, so give it basemap access only.
+
 ### 2. Install dependencies
 
 ```bash
