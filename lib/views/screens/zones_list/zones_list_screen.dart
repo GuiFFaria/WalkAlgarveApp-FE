@@ -77,6 +77,7 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
 
       final prefs = await SharedPreferences.getInstance();
       final userId = signedInUserId(prefs);
+      final unlockMark = ProfileStats.unlockMark;
 
       /// Request ZONES
       final zonesResponse = await http.get(zonesUrl);
@@ -109,9 +110,11 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
       if (userZonesResponse.statusCode == 200) {
         final decodedUserZones = jsonDecode(userZonesResponse.body);
 
-        userZones = decodedUserZones["zones_owned"] != null
-            ? List<int>.from(decodedUserZones["zones_owned"])
-            : [];
+        userZones = List<int>.from(ProfileStats.withUnlocksSince(
+          unlockMark,
+          userId,
+          decodedUserZones["zones_owned"] ?? const [],
+        ));
 
         await ProfileStats.saveZones(userZones, userId);
         profileChanges.value++;
@@ -168,6 +171,14 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
 
     // A refresh keeps the filter, unless its municipality is gone.
     if (!municipios.contains(selectedMunicipio)) selectedMunicipio = null;
+  }
+
+  void markUnlocked(int zoneId) {
+    if (!mounted) return;
+    setState(() {
+      userZones = [...userZones, zoneId];
+      mergeZonesWithOwnership();
+    });
   }
 
   void openMunicipalityFilter() {
@@ -260,7 +271,11 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
               ),
             ),
             for (final zone in members)
-              ZoneCardWidget(zone, key: ValueKey(zone["id"])),
+              ZoneCardWidget(
+                zone,
+                key: ValueKey(zone["id"]),
+                onUnlocked: () => markUnlocked(zone["id"]),
+              ),
           ],
         ];
 

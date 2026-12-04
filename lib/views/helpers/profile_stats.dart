@@ -25,6 +25,27 @@ class ProfileStats {
   static const favoritesKey = 'cached_favorite_trails';
   static const zonesKey = 'cached_user_zones';
 
+  /// Unlocks confirmed while the app runs, as (account, zone).
+  static final _unlocks = <(Object?, Object?)>[];
+
+  /// Taken before asking for the owned zones, for [withUnlocksSince].
+  static int get unlockMark => _unlocks.length;
+
+  static void recordUnlock(Object? userId, Object? zoneId) =>
+      _unlocks.add((userId, zoneId));
+
+  /// [zones] plus what [userId] unlocked after [mark], which a reply to an
+  /// earlier request may lack.
+  static List<Object?> withUnlocksSince(
+    int mark,
+    Object? userId,
+    List<Object?> zones,
+  ) => {
+    ...zones,
+    for (final (account, zone) in _unlocks.skip(mark))
+      if (account == userId) zone,
+  }.toList();
+
   /// Favorites come from the trail list until the API has a list of its own.
   Future<int?> favorites({bool Function() isCurrent = _always}) async {
     final prefs = await SharedPreferences.getInstance();
@@ -65,13 +86,18 @@ class ProfileStats {
     final prefs = await SharedPreferences.getInstance();
     final userId = signedInUserId(prefs);
     var owned = cachedZones(prefs);
+    final mark = unlockMark;
 
     try {
       if (await ensureFreshToken()) {
         final response = await _get('/user/zones/');
         if (response.statusCode == 200) {
           final body = jsonDecode(response.body) as Map;
-          owned = List<Object?>.from(body['zones_owned'] ?? const []);
+          owned = withUnlocksSince(
+            mark,
+            userId,
+            List<Object?>.from(body['zones_owned'] ?? const []),
+          );
           if (isCurrent()) await saveZones(owned, userId);
         }
       }

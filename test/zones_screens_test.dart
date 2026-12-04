@@ -418,14 +418,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a locked zone offers to buy it', (tester) async {
+  testWidgets('a locked zone offers to unlock it', (tester) async {
     await show(tester, ZoneDetailsScreen(zone: ludo));
 
     expect(find.text(en.viewTrails), findsNothing);
-    await tester.tap(find.text(en.unlockZone));
-    await tester.pump();
-
-    expect(find.text(en.redirecting_purchase), findsOneWidget);
+    expect(find.text(en.unlockZone), findsOneWidget);
   });
 
   testWidgets('long names fit a small screen with large text', (tester) async {

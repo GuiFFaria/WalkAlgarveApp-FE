@@ -110,7 +110,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewTrails => 'View Trails';
 
   @override
-  String get unlockZone => 'Buy Zone';
+  String get unlockZone => 'Unlock zone';
+
+  @override
+  String unlock_zone_title(String zone) {
+    return 'Unlock $zone?';
+  }
+
+  @override
+  String get unlock_zone_body =>
+      'The zone is added to your account. It\'s free for now.';
+
+  @override
+  String get unlock_zone_failed =>
+      'Couldn\'t unlock the zone. Check your connection.';
 
   @override
   String get your_zones => 'Your zones';
@@ -145,9 +158,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no_description => 'No description available.';
-
-  @override
-  String get redirecting_purchase => 'Redirecting to purchase...';
 
   @override
   String get no_trails_available => 'No trails available.';

@@ -13,6 +13,7 @@
 | POST | `/auth/token/refresh/` | No | Refresh JWT |
 | GET | `/zones/` | No | All zones |
 | GET | `/user/zones/` | Bearer | User-owned zones |
+| POST | `/zones/{id}/unlock/` | Bearer | Grant a zone to the user |
 | GET | `/trails/?zone={id}` | Optional | Trails in a zone |
 | POST | `/trails/` | Bearer | Toggle favorite |
 | GET | `/trails/{id}/reviews/` | Optional | Reviews of a trail |
