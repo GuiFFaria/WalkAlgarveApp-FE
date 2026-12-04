@@ -671,7 +671,7 @@ abstract class AppLocalizations {
   /// No description provided for @finish_trail_button.
   ///
   /// In en, this message translates to:
-  /// **'Finish Trail'**
+  /// **'Finish trail'**
   String get finish_trail_button;
 
   /// No description provided for @finish_trail_title.
@@ -1021,6 +1021,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This image format isn\'t supported. Choose a JPEG, PNG or WebP photo.'**
   String get profile_picture_unsupported;
+
+  /// No description provided for @trail_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get trail_progress;
+
+  /// No description provided for @trail_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get trail_time;
+
+  /// No description provided for @trail_progress_total.
+  ///
+  /// In en, this message translates to:
+  /// **'of {distance}'**
+  String trail_progress_total(String distance);
+
+  /// No description provided for @map_imagery_attribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Imagery: {sources}'**
+  String map_imagery_attribution(String sources);
+
+  /// No description provided for @map_osm_attribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get map_osm_attribution;
 }
 
 class _AppLocalizationsDelegate

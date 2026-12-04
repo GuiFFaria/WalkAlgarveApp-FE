@@ -1,6 +1,6 @@
 # Trail Map & Navigation
 
-**File:** `lib/views/screens/trail_map_screen.dart`
+**File:** `lib/views/screens/trail_map/trail_map_screen.dart`
 
 The most complex screen in the app. Provides an interactive map for navigating a trail in real time.
 
@@ -8,8 +8,13 @@ The most complex screen in the app. Provides an interactive map for navigating a
 
 ## Map Setup
 
-- Uses `flutter_map` with OpenStreetMap tile layer
-- Trail path rendered as a **blue polyline** from GeoJSON coordinates
+- Uses `flutter_map`. With `ARCGIS_API_KEY` in `.env`, tiles are Esri World Imagery through
+  ArcGIS Location Platform; without it, OpenStreetMap. Each shows its attribution in one
+  line that expands on tap (`map_imagery.dart`): under the header before the walk, above the
+  Finish button while walking, and back under the header while a point is open. The key is bundled with the app, as `.env` is an asset. - If several satellite tiles fail at once while online, the map switches to OpenStreetMap for that visit (`tile_failures.dart`)
+- Trail path rendered as an **amber polyline** from GeoJSON coordinates
+- Points reached are teal markers, the next one is white
+- In the dark theme the tiles are dimmed
 - Initial camera position centered on the trail's bounding box
 
 ---
@@ -17,25 +22,24 @@ The most complex screen in the app. Provides an interactive map for navigating a
 ## User Location
 
 - Uses `geolocator` to track real-time GPS position
-- User represented as a **red dot** on the map
+- User represented as a **blue dot** with a halo on the map
 - Location updates trigger proximity checks against POIs
 
 ---
 
 ## Trail Start Confirmation
 
-- On first load, shows a confirmation dialog asking if the user wants to start the trail
+- On first load, a bottom sheet asks if the user wants to start the trail
 - If confirmed: starts location tracking
-- If declined: map is still viewable without active tracking
+- Back, or closing the sheet any other way, leaves the map without starting
 
 ---
 
-## Header Info Chips
+## Header Card
 
-Fixed header at the top of the map showing:
-- Distance, Duration, Trail Type, Difficulty
-
-A back button sits below the header.
+A card beside the back button:
+- Before the start: trail name, distance, duration, type and difficulty
+- While walking: distance covered out of the total, a progress bar and the time elapsed
 
 ---
 
@@ -59,7 +63,7 @@ saved privately in the walk's history record.
 
 ## Finishing a Walk Early
 
-The Finish Trail button opens a sheet to confirm. Confirming saves the walk as not
+The Finish trail button opens a sheet to confirm. Confirming saves the walk as not
 completed, without asking for a rating, and closes the map without waiting for the
 server. Going back, or closing the sheet, keeps the walk running. See Pending Walks Sync
 in `07_offline_support.md`.
@@ -69,5 +73,5 @@ in `07_offline_support.md`.
 ## Leaving the Map
 
 During a walk, the back button on the map and the phone's back button open the same
-sheet as Finish Trail. The iOS back swipe is turned off until the walk ends. Before the
+sheet as Finish trail. The iOS back swipe is turned off until the walk ends. Before the
 start, leaving asks nothing.

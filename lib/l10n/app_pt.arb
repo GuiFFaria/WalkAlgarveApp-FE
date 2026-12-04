@@ -103,7 +103,7 @@
   "favorite_added_offline": "Guardado como favorito (offline)",
   "favorite_removed_offline": "Removido dos favoritos (offline)",
 
-  "finish_trail_button": "Terminar Trilho",
+  "finish_trail_button": "Terminar trilho",
   "finish_trail_title": "Terminar Trilho?",
   "finish_trail_body": "Ainda não chegou ao fim. O percurso fica guardado no histórico como não terminado.",
   "finish_trail_rating": "Avaliar este trilho",
@@ -172,5 +172,11 @@
   "@rating_out_of_five": {"placeholders": {"rating": {"type": "int"}}},
   "profile_picture_upload_failed": "Não foi possível enviar a foto. Tente novamente.",
   "profile_picture_offline": "Sem ligação. A foto não foi enviada.",
-  "profile_picture_unsupported": "Este formato de imagem não é suportado. Escolha uma foto JPEG, PNG ou WebP."
+  "profile_picture_unsupported": "Este formato de imagem não é suportado. Escolha uma foto JPEG, PNG ou WebP.",
+
+  "trail_progress": "Progresso",
+  "trail_time": "Tempo",
+  "trail_progress_total": "de {distance}",
+  "map_imagery_attribution": "Imagem: {sources}",
+  "map_osm_attribution": "© Contribuidores do OpenStreetMap"
 }

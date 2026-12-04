@@ -312,7 +312,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favorite_removed_offline => 'Removed from favorites (offline)';
 
   @override
-  String get finish_trail_button => 'Finish Trail';
+  String get finish_trail_button => 'Finish trail';
 
   @override
   String get finish_trail_title => 'Finish Trail?';
@@ -527,4 +527,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profile_picture_unsupported =>
       'This image format isn\'t supported. Choose a JPEG, PNG or WebP photo.';
+
+  @override
+  String get trail_progress => 'Progress';
+
+  @override
+  String get trail_time => 'Time';
+
+  @override
+  String trail_progress_total(String distance) {
+    return 'of $distance';
+  }
+
+  @override
+  String map_imagery_attribution(String sources) {
+    return 'Imagery: $sources';
+  }
+
+  @override
+  String get map_osm_attribution => '© OpenStreetMap contributors';
 }

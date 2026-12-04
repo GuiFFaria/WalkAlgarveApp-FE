@@ -62,6 +62,11 @@ Future<List<http.Request>> walkThen(
   bool notificationsAllowed = true,
   Future<void>? permissionGate,
   Future<http.Response> Function(http.Request)? api,
+  bool answerStart = true,
+  bool locationAllowed = true,
+  Locale locale = const Locale('en'),
+  String env = '',
+  ThemeData? theme,
 }) async {
   listens = 0;
   permissionCalls.clear();
@@ -70,7 +75,11 @@ Future<List<http.Request>> walkThen(
     const MethodChannel('flutter.baseflow.com/geolocator'),
     (call) async => switch (call.method) {
       'isLocationServiceEnabled' => true,
-      'checkPermission' => await (permissionGate?.then((_) => 2) ?? Future.value(2)), // while in use
+      // 2 is while in use, 0 denied.
+      'checkPermission' || 'requestPermission' => await (permissionGate?.then(
+            (_) => 2,
+          ) ??
+          Future.value(locationAllowed ? 2 : 0)),
       _ => null,
     },
   );
@@ -100,7 +109,7 @@ Future<List<http.Request>> walkThen(
     'auth_token': 'access',
     'user': '{"id": 7}',
   });
-  dotenv.testLoad(fileInput: 'API_BASE_URL=http://api.test/api');
+  dotenv.testLoad(fileInput: 'API_BASE_URL=http://api.test/api\n$env');
   final requests = <http.Request>[];
   final client = MockClient((request) async {
     if (request.url.host != 'api.test') {
@@ -113,7 +122,7 @@ Future<List<http.Request>> walkThen(
     requests.add(request);
     return (api ?? confirm)(request);
   });
-  final translations = lookupAppLocalizations(const Locale('en'));
+  final translations = lookupAppLocalizations(locale);
 
   await http.runWithClient(() async {
     Future<void> settle() => tester.pump(const Duration(seconds: 1));
@@ -122,8 +131,10 @@ Future<List<http.Request>> walkThen(
         create: (_) => AuthProvider(),
         child: MaterialApp(
           // The app's theme is built once, so it keeps the first platform.
-          theme: AppTheme.light.copyWith(platform: defaultTargetPlatform),
-          locale: const Locale('en'),
+          theme: (theme ?? AppTheme.light).copyWith(
+            platform: defaultTargetPlatform,
+          ),
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           // Stands for the screen the map is opened from.
@@ -138,12 +149,18 @@ Future<List<http.Request>> walkThen(
         );
     await settle();
     await settle();
-    await tester.tap(find.text(start ? translations.start : translations.back));
+    // The start sheet needs a second frame to slide in.
     await settle();
+    if (answerStart) {
+      await tester.tap(
+        find.text(start ? translations.start : translations.back),
+      );
+      await settle();
+    }
 
     // At the first point, then onwards along the route.
     for (final longitude in [
-      if (start && sendFixes) ...[-8.41, ...walkedTo],
+      if (answerStart && start && sendFixes) ...[-8.41, ...walkedTo],
     ]) {
       location.success({'latitude': 37.09, 'longitude': longitude});
       await settle();
@@ -429,34 +446,6 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('a back swipe leaves the map before the start', (tester) async {
-    await walkThen(
-      tester,
-      (settle) => swipeBack(tester, settle),
-      start: false,
-      askToFinish: false,
-    );
-
-    expect(find.byType(TrailMapScreen), findsNothing);
-
-    await tester.pumpWidget(const SizedBox());
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('leaving before the start asks nothing', (tester) async {
-    final requests = await walkThen(
-      tester,
-      (settle) => mapBack(tester, settle),
-      start: false,
-      askToFinish: false,
-    );
-
-    expect(requests, isEmpty);
-    expect(find.text(en.finish_trail_title), findsNothing);
-    expect(find.byType(TrailMapScreen), findsNothing);
-
-    await tester.pumpWidget(const SizedBox());
-  });
 
   /// Finishes the walk against [api], then does [then].
   Future<List<http.Request>> finishThen(

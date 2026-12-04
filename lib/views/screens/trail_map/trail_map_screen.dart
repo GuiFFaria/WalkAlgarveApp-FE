@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -11,13 +12,21 @@ import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
 import 'arrival_detector.dart';
+import 'map_attribution.dart';
+import 'map_imagery.dart';
+import 'map_markers.dart';
+import 'map_style.dart';
+import 'start_trail_sheet.dart';
 import 'stop_walk_sheet.dart';
+import 'tile_failures.dart';
 import 'tracking_notification_permission.dart';
 import 'tracking_settings.dart';
+import 'trail_header_card.dart';
 import 'trail_map_screen.functions.dart';
 
 class TrailMapScreen extends StatefulWidget {
@@ -32,6 +41,8 @@ class TrailMapScreen extends StatefulWidget {
 class _TrailMapScreenState extends State<TrailMapScreen>
     with WidgetsBindingObserver {
   final MapController _mapController = MapController();
+  MapImagery _imagery = MapImagery.fromEnvironment();
+  final TileFailures _tileFailures = TileFailures();
 
   int _furthestPoiIndex = 0;
   bool _trailStarted = false;
@@ -74,7 +85,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       DebugLogger.error("TrailMap", "Sort POIs", e);
     }
 
-    _showStartPopup();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askToStart());
   }
 
   @override
@@ -102,48 +113,15 @@ class _TrailMapScreenState extends State<TrailMapScreen>
         state == AppLifecycleState.detached;
   }
 
-  void _showStartPopup() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final translations = AppLocalizations.of(context)!;
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  translations.start_trail_title,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                Text(translations.start_trail_body, textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(translations.back),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        Navigator.pop(context);
-                        await _startTrail();
-                      },
-                      child: Text(translations.start),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    });
+  Future<void> _askToStart() async {
+    if (!mounted) return;
+    final start = await confirmStartTrail(context);
+    if (!mounted) return;
+    if (start) {
+      await _startTrail();
+    } else if (ModalRoute.of(context)?.isCurrent ?? false) {
+      Navigator.pop(context);
+    }
   }
 
   Future<void> _startTrail() async {
@@ -371,55 +349,85 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     final pois = extractPois(widget.trail);
     final visiblePois = (_furthestPoiIndex + 2).clamp(0, pois.length);
 
-    return PopScope(
-      // Leaving a walk goes through the same question as finishing it early.
-      // This also turns the iOS back swipe off while walking.
-      canPop: !_trailStarted || _walkEnded,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _stopWalk();
-      },
-      child: Scaffold(
-        body: Stack(
-          children: [
-            _buildMap(path, pois, visiblePois),
-            _buildHeader(widget.trail),
-            if (_trailStarted) _buildFinishButton(),
-            _buildPoiPopup(pois),
-          ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // The map runs under the status bar, and imagery is dark.
+      value: _imagery.isSatellite
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: PopScope(
+        // Leaving a walk goes through the same question as finishing it early.
+        // This also turns the iOS back swipe off while walking.
+        canPop: !_trailStarted || _walkEnded,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _stopWalk();
+        },
+        child: Scaffold(
+          body: Stack(
+            children: [
+              _buildMap(path, pois, visiblePois),
+              _buildHeader(),
+              if (_trailStarted) _buildFinishButton(),
+              _buildPoiPopup(pois),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildMap(List<LatLng> path, List<dynamic> pois, int visiblePois) {
-    return Padding(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-      child: FlutterMap(
-        mapController: _mapController,
-        options: MapOptions(
-          initialCenter: path.isNotEmpty ? path.first : const LatLng(0, 0),
-          initialZoom: 17,
-          interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
-        ),
-        children: [
-          TileLayer(
-            urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-            userAgentPackageName: 'com.example.walk_algarve_app',
-          ),
-          PolylineLayer(
-            polylines: [
-              Polyline(points: path, strokeWidth: 5, color: const Color(0xFF4A90E2)),
-            ],
-          ),
-          MarkerLayer(
-            markers: [
-              ..._buildPoiMarkers(pois, visiblePois),
-              if (_userLocation != null) _buildUserMarker(),
-            ],
-          ),
-        ],
+    return FlutterMap(
+      mapController: _mapController,
+      options: MapOptions(
+        initialCenter: path.isNotEmpty ? path.first : const LatLng(0, 0),
+        initialZoom: 17,
+        interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
       ),
+      children: [
+        TileLayer(
+          urlTemplate: _imagery.tileUrl,
+          userAgentPackageName: 'com.example.walk_algarve_app',
+          errorTileCallback: _imagery.isSatellite
+              ? (_, error, _) => _onSatelliteTileError(error)
+              : null,
+        ),
+        if (Theme.of(context).brightness == Brightness.dark)
+          const IgnorePointer(
+            child: ColoredBox(color: Colors.black26, child: SizedBox.expand()),
+          ),
+        PolylineLayer(
+          polylines: [
+            Polyline(
+              points: path,
+              strokeWidth: 5,
+              color: routeColor,
+              borderStrokeWidth: 2,
+              borderColor: routeCasingColor,
+            ),
+          ],
+        ),
+        MarkerLayer(
+          markers: [
+            ..._buildPoiMarkers(pois, visiblePois),
+            if (_userLocation != null) _buildUserMarker(),
+          ],
+        ),
+      ],
     );
+  }
+
+  Future<void> _onSatelliteTileError(Object error) async {
+    if (!_tileFailures.add(DateTime.now())) return;
+    try {
+      // Offline, the other map would fail too and drop the tiles on screen.
+      if (!await ConnectivityHelper.hasConnection()) return;
+    } catch (e) {
+      DebugLogger.error("TrailMap", "Connectivity check", e);
+      return;
+    }
+    if (!mounted || !_imagery.isSatellite) return;
+    DebugLogger.warn("TrailMap", "Satellite imagery unavailable");
+    setState(() => _imagery = MapImagery.openStreetMap);
   }
 
   List<Marker> _buildPoiMarkers(List<dynamic> pois, int visiblePois) {
@@ -431,11 +439,14 @@ class _TrailMapScreenState extends State<TrailMapScreen>
 
       return Marker(
         point: point,
-        width: 26,
-        height: 26,
+        width: 32,
+        height: 32,
         child: GestureDetector(
           onTap: clickable ? () => _openPoi(poi) : null,
-          child: _poiMarker(poiLetter(i), clickable),
+          child: PoiMarker(
+            letter: poiLetter(i),
+            reached: i <= _furthestPoiIndex,
+          ),
         ),
       );
     });
@@ -444,18 +455,10 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   Marker _buildUserMarker() {
     return Marker(
       point: _userLocation!,
-      width: 18,
-      height: 18,
+      width: 36,
+      height: 36,
       // Taps go through to a point's marker underneath.
-      child: IgnorePointer(
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.red,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 1.5),
-          ),
-        ),
-      ),
+      child: const IgnorePointer(child: UserPositionMarker()),
     );
   }
 
@@ -496,221 +499,80 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   Widget _buildFinishButton() {
     final translations = AppLocalizations.of(context)!;
     return Positioned(
-      bottom: 32,
-      left: 24,
-      right: 24,
-      child: ElevatedButton.icon(
-        onPressed: _stopWalk,
-        icon: const Icon(Icons.flag_rounded),
-        label: Text(translations.finish_trail_button),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1BA6A1),
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: _buildAttribution(),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _stopWalk,
+              icon: const Icon(Icons.outlined_flag),
+              label: Text(translations.finish_trail_button),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _poiMarker(String text, bool active) {
-    return Container(
-      decoration: BoxDecoration(
-        color: active ? const Color(0xFF4A90E2) : Colors.grey.shade400,
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Text(
-          text,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-      ),
+  Widget _buildAttribution() {
+    return MapAttribution(
+      text: _imagery.attribution(AppLocalizations.of(context)!),
     );
   }
 
-  String _formatElapsed(Duration d) {
-    final h = d.inHours.toString().padLeft(2, '0');
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return d.inHours > 0 ? '$h:$m:$s' : '$m:$s';
-  }
-
-  Widget _buildHeader(dynamic trail) {
-    final totalKm = (trail['properties']['distance_km'] as num?)?.toDouble() ?? 0;
-
+  Widget _buildHeader() {
     return Positioned(
       top: 0,
       left: 0,
       right: 0,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SafeArea(
-            bottom: false,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(24),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: _trailStarted
-                  ? _buildProgressCard(totalKm)
-                  : _buildTrailInfo(trail),
-            ),
-          ),
-          SafeArea(
-            top: false,
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: SquareIconButtonWidget(
-                icon: Icons.chevron_left,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.maybePop(context),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTrailInfo(dynamic trail) {
-    return Column(
-      children: [
-        Text(
-          trail['properties']['name'],
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 16,
-          runSpacing: 8,
-          children: [
-            _buildInfoChip(Icons.route, "${trail['properties']['distance_km']} km"),
-            _buildInfoChip(Icons.timer, trail['properties']['duration_min'].toString()),
-            _buildInfoChip(Icons.refresh, trail['properties']['trail_type']),
-            _buildInfoChip(Icons.flag, trail['properties']['difficulty']),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProgressCard(double totalKm) {
-    final progress = totalKm > 0 ? (_distanceCoveredKm / totalKm).clamp(0.0, 1.0) : 0.0;
-
-    return Row(
-      children: [
-        Expanded(
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                'CURRENT PROGRESS',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: 4),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${_distanceCoveredKm.toStringAsFixed(1)}km',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1BA6A1),
-                    ),
+                  SquareIconButtonWidget(
+                    icon: Icons.chevron_left,
+                    tooltip:
+                        MaterialLocalizations.of(context).backButtonTooltip,
+                    onPressed: () => Navigator.maybePop(context),
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'of ${totalKm.toStringAsFixed(1)}km',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _trailStarted
+                        ? TrailProgressCard(
+                            trail: widget.trail,
+                            coveredKm: _distanceCoveredKm,
+                            elapsed: _elapsed,
+                          )
+                        : TrailInfoCard(trail: widget.trail),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  backgroundColor:
-                      Theme.of(context).colorScheme.surfaceContainerHighest,
-                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1BA6A1)),
-                ),
-              ),
+              // Walking moves it to the bottom, unless a point covers that.
+              if (!_trailStarted || _poiPopupVisible) ...[
+                const SizedBox(height: 12),
+                _buildAttribution(),
+              ],
             ],
           ),
         ),
-        const SizedBox(width: 24),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              'TIME ELAPSED',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _formatElapsed(_elapsed),
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF4A90E2),
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoChip(IconData icon, String text) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: const Color(0xFF4A90E2)),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 13,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
