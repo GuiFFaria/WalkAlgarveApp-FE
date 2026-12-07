@@ -524,6 +524,18 @@ abstract class AppLocalizations {
   /// **'Change language'**
   String get change_language;
 
+  /// No description provided for @language_portuguese.
+  ///
+  /// In en, this message translates to:
+  /// **'Português'**
+  String get language_portuguese;
+
+  /// No description provided for @language_english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get language_english;
+
   /// No description provided for @change_password.
   ///
   /// In en, this message translates to:

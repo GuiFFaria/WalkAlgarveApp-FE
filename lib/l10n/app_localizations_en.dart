@@ -233,6 +233,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get change_language => 'Change language';
 
   @override
+  String get language_portuguese => 'Português';
+
+  @override
+  String get language_english => 'English';
+
+  @override
   String get change_password => 'Change password';
 
   @override

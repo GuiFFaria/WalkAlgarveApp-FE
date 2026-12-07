@@ -22,6 +22,7 @@ import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 
+import 'language_sheet.dart';
 import 'unsaved_walk_card.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -422,9 +423,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _ProfileOption(
               icon: Icons.language,
               label: translations.change_language,
-              onTap: () {
-                // TODO: navegar para página de idioma
-              },
+              onTap: () => showLanguageSheet(context),
             ),
             _ProfileOption(
               icon: Icons.lock,
