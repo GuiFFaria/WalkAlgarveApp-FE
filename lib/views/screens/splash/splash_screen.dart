@@ -8,7 +8,10 @@ import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.lookup = InternetAddress.lookup});
+
+  /// Replaced in tests, which run without internet.
+  final Future<List<InternetAddress>> Function(String host) lookup;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -27,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
     bool isOnline = true;
     try {
-      final result = await InternetAddress.lookup('example.com');
+      final result = await widget.lookup('example.com');
       if (result.isEmpty || result[0].rawAddress.isEmpty) {
         isOnline = false;
       }

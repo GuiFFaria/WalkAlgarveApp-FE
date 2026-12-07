@@ -239,4 +239,12 @@ void main() {
     expect(api.requests, hasLength(2));
     expect(await queue(), isEmpty);
   });
+
+  test('sync with nothing waiting sends nothing', () async {
+    final api = Api();
+
+    await against(api.handle, store.sync);
+
+    expect(api.requests, isEmpty);
+  });
 }

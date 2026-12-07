@@ -463,4 +463,46 @@ void main() {
       expect(tester.takeException(), isNull);
     }, () => MockClient((_) async => http.Response(jsonEncode([long]), 200)));
   });
+
+  group('the saved trail list', () {
+    void saveTrails() => SharedPreferences.setMockInitialValues({
+          'auth_token': valid,
+          'cached_trails_zone_3': jsonEncode([trail()]),
+        });
+
+    testWidgets('is written after a successful reading', (tester) async {
+      await openList(tester, [trail()], then: () async {});
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(jsonDecode(prefs.getString('cached_trails_zone_3')!), [trail()]);
+    });
+
+    final failures = <String, Future<http.Response> Function(http.Request)>{
+      'the server fails': (_) async => http.Response('', 500),
+      'the connection drops': (_) async =>
+          throw http.ClientException('lost'),
+      'the reply is not a list': (_) async => http.Response('{}', 200),
+    };
+    failures.forEach((situation, api) {
+      testWidgets('is shown when $situation', (tester) async {
+        saveTrails();
+
+        await openList(tester, [], api: api, then: () async {
+          expect(find.text('Seven Valleys'), findsOneWidget);
+          expect(find.text(en.offline_saved_data), findsOneWidget);
+        });
+      });
+    });
+
+    testWidgets('offline with nothing saved says there are no trails',
+        (tester) async {
+      connectivity('none');
+
+      final requests = await openList(tester, [], then: () async {
+        expect(find.text(en.no_trails_available), findsOneWidget);
+      });
+
+      expect(requests, isEmpty);
+    });
+  });
 }
