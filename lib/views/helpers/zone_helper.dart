@@ -12,7 +12,9 @@ class ZoneHelper {
     required String fallback,
   }) {
     final translated = _translation(zone, locale, 'description');
-    return translated.isNotEmpty ? translated : fallback;
+    if (translated.isNotEmpty) return translated;
+    final base = zone['description']?.toString() ?? '';
+    return base.isNotEmpty ? base : fallback;
   }
 
   static String municipality(Map<String, dynamic> zone) {
@@ -33,6 +35,16 @@ class ZoneHelper {
     String field,
   ) {
     final language = locale == 'pt' ? 'pt' : 'en';
-    return zone['translations']?[language]?[field]?.toString() ?? '';
+    // Either a list of entries with a `language` key or an object keyed by it.
+    final translations = zone['translations'];
+    final entry = switch (translations) {
+      List() => translations
+          .whereType<Map>()
+          .where((t) => t['language'] == language)
+          .firstOrNull,
+      Map() => translations[language],
+      _ => null,
+    };
+    return entry is Map ? entry[field]?.toString() ?? '' : '';
   }
 }
