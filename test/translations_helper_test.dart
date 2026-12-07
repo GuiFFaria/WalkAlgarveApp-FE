@@ -44,6 +44,18 @@ void main() {
     expect(nameOf(item, 'pt'), 'Base name');
   });
 
+  test('skips a malformed translation entry', () {
+    final item = trail('''
+      {
+        "name": "Base name",
+        "translations": ["pt", {"language": "en", "name": "English name"}]
+      }
+    ''');
+
+    expect(nameOf(item, 'en'), 'English name');
+    expect(nameOf(item, 'pt'), 'Base name');
+  });
+
   test('returns the fallback when no value exists', () {
     final item = trail('{"translations": []}');
 

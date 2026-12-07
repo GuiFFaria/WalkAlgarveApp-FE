@@ -99,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
       print("❌ Exception during login: $e");
       print(stack);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${translations.login_failed}: $e')),
+        SnackBar(content: Text(translations.login_failed)),
       );
     } finally {
       setState(() {

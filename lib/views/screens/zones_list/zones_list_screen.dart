@@ -122,6 +122,11 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
         restoreUserZones(prefs);
       }
 
+      if (zonesResponse.statusCode != 200) {
+        await loadZonesFromCache();
+        return;
+      }
+
       mergeZonesWithOwnership();
       isOffline = false;
     } catch (e) {

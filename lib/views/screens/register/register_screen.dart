@@ -38,7 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final username = _usernameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
-    final confirmPassword = _confirmPasswordController.text;
+    final confirmPassword = _confirmPasswordController.text.trim();
     final String baseUrl = dotenv.env['API_BASE_URL']!;
 
     if (username.isEmpty ||
@@ -108,7 +108,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (e) {
       print("❌ Exception during registration: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${translations.register_failed}: $e')),
+        SnackBar(content: Text(translations.register_failed)),
       );
     } finally {
       setState(() => _isLoading = false);
