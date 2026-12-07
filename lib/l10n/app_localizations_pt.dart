@@ -662,4 +662,54 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get map_data_credits => 'Dados do mapa';
+
+  @override
+  String get offline_map_download => 'Descarregar mapa';
+
+  @override
+  String get offline_map_hint =>
+      'Mostra o mapa sem ligação, até cerca de 250 m do trilho.';
+
+  @override
+  String offline_map_downloading(int percent) {
+    return 'A descarregar o mapa: $percent%';
+  }
+
+  @override
+  String offline_map_ready(String size) {
+    return 'Mapa disponível offline · $size';
+  }
+
+  @override
+  String get offline_map_offline =>
+      'Ligue-se à internet para descarregar o mapa.';
+
+  @override
+  String get offline_map_storage =>
+      'Não foi possível guardar o mapa. Verifique o espaço livre no telemóvel.';
+
+  @override
+  String get offline_map_failed =>
+      'Não foi possível descarregar o mapa. Tente mais tarde.';
+
+  @override
+  String get offline_maps_empty_title => 'Sem mapas offline';
+
+  @override
+  String get offline_maps_empty_body =>
+      'Abra um trilho e descarregue o mapa para o ver sem ligação.';
+
+  @override
+  String get offline_map_delete => 'Apagar mapa';
+
+  @override
+  String get offline_map_delete_title => 'Apagar este mapa?';
+
+  @override
+  String offline_map_delete_body(String trail) {
+    return '$trail voltará a precisar de ligação para mostrar o mapa.';
+  }
+
+  @override
+  String get delete => 'Apagar';
 }

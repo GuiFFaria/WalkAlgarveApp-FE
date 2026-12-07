@@ -12,8 +12,11 @@ import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/context/offline_maps.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
+import 'package:walk_algarve_app/views/helpers/offline_maps/offline_tile_provider.dart';
+import 'package:walk_algarve_app/views/helpers/offline_maps/tile_grid.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_target.dart';
@@ -44,7 +47,13 @@ class TrailMapScreen extends StatefulWidget {
 class _TrailMapScreenState extends State<TrailMapScreen>
     with WidgetsBindingObserver {
   final MapController _mapController = MapController();
-  MapImagery _imagery = MapImagery.fromEnvironment();
+  late final OfflineMap? _offline = _findOfflineMap();
+  late final OfflineTileProvider? _offlineTiles = _offline == null
+      ? null
+      : OfflineTileProvider(_offline.directory);
+  late MapImagery _imagery = _offline == null
+      ? MapImagery.fromEnvironment()
+      : MapImagery.dgt;
   final TileFailures _tileFailures = TileFailures();
 
   int _furthestPoiIndex = 0;
@@ -79,6 +88,11 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   Walk? _completedInBackground;
   Timer? _elapsedTimer;
   Duration _elapsed = Duration.zero;
+
+  OfflineMap? _findOfflineMap() {
+    final id = widget.trail['id'];
+    return id is int ? OfflineMaps.instance.find(id) : null;
+  }
 
   @override
   void initState() {
@@ -434,7 +448,14 @@ class _TrailMapScreenState extends State<TrailMapScreen>
         TileLayer(
           urlTemplate: _imagery.tileUrl,
           userAgentPackageName: 'com.example.walk_algarve_app',
-          errorTileCallback: _imagery.isSatellite
+          tileProvider: _offlineTiles,
+          // Closer than the download goes, its tiles are enlarged.
+          maxNativeZoom: _offline == null ? 19 : offlineMaxZoom,
+          // Lets a tile missed without signal be asked for again.
+          evictErrorTileStrategy: _offline == null
+              ? EvictErrorTileStrategy.none
+              : EvictErrorTileStrategy.notVisibleRespectMargin,
+          errorTileCallback: _imagery.hasFallback
               ? (_, error, _) => _onSatelliteTileError(error)
               : null,
         ),
@@ -472,7 +493,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       DebugLogger.error("TrailMap", "Connectivity check", e);
       return;
     }
-    if (!mounted || !_imagery.isSatellite) return;
+    if (!mounted || !_imagery.hasFallback) return;
     DebugLogger.warn("TrailMap", "Satellite imagery unavailable");
     setState(() => _imagery = MapImagery.openStreetMap);
   }

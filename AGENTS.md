@@ -59,3 +59,7 @@ flutter build ios --release
   renewed token (`sendAuthorized`), then shows the `session_expired` message without a
   Retry button; `FavoritesScreen` does the same. `favorites_store`, `walk_store` and `trails_list_screen` share this
   limitation. A full sign-out redirect is a separate ticket.
+- **Offline maps state is a singleton.** `standards/tech/flutter-dart.md` puts app-wide
+  state in a `provider` `ChangeNotifier`. `OfflineMaps` (`views/context/offline_maps.dart`)
+  is a `ChangeNotifier` read through `OfflineMaps.instance` and `ListenableBuilder`, so the
+  screens that use it need no provider above them.

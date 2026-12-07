@@ -12,6 +12,8 @@ The most complex screen in the app. Provides an interactive map for navigating a
   ArcGIS Location Platform; without it, OpenStreetMap. Each shows its attribution in one
   line that expands on tap (`map_imagery.dart`): under the header before the walk, above the
   Finish button while walking, and back under the header while a point is open. The key is bundled with the app, as `.env` is an asset. - If several satellite tiles fail at once while online, the map switches to OpenStreetMap for that visit (`tile_failures.dart`)
+- A trail with a downloaded map uses DGT imagery instead (see Offline Maps in
+  `07_offline_support.md`)
 - Trail path rendered as an **amber polyline** from GeoJSON coordinates
 - Points reached are teal markers, the next one is white
 - In the dark theme the tiles are dimmed

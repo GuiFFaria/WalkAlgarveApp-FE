@@ -19,6 +19,7 @@ import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/change_password/change_password_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
+import 'package:walk_algarve_app/views/screens/offline_maps/offline_maps_screen.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 
@@ -436,7 +437,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _ProfileOption(
               icon: Icons.download,
               label: translations.manage_offline_maps,
-              onTap: () {},
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const OfflineMapsScreen()),
+              ),
             ),
             _ProfileOption(
               icon: Icons.history,

@@ -1177,6 +1177,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map data'**
   String get map_data_credits;
+
+  /// No description provided for @offline_map_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download map'**
+  String get offline_map_download;
+
+  /// No description provided for @offline_map_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the map without a connection, up to about 250 m from the trail.'**
+  String get offline_map_hint;
+
+  /// No description provided for @offline_map_downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading map: {percent}%'**
+  String offline_map_downloading(int percent);
+
+  /// No description provided for @offline_map_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Map available offline · {size}'**
+  String offline_map_ready(String size);
+
+  /// No description provided for @offline_map_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to download the map.'**
+  String get offline_map_offline;
+
+  /// No description provided for @offline_map_storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the map. Check the free space on your phone.'**
+  String get offline_map_storage;
+
+  /// No description provided for @offline_map_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the map. Try again later.'**
+  String get offline_map_failed;
+
+  /// No description provided for @offline_maps_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No offline maps'**
+  String get offline_maps_empty_title;
+
+  /// No description provided for @offline_maps_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a trail and download its map to see it without a connection.'**
+  String get offline_maps_empty_body;
+
+  /// No description provided for @offline_map_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete map'**
+  String get offline_map_delete;
+
+  /// No description provided for @offline_map_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this map?'**
+  String get offline_map_delete_title;
+
+  /// No description provided for @offline_map_delete_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{trail} will need a connection to show the map again.'**
+  String offline_map_delete_body(String trail);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
+import 'package:walk_algarve_app/views/context/offline_maps.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/screens/profile/language_sheet.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/map_imagery.dart';
@@ -95,9 +96,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   icon: Icons.map_outlined,
                   title: translations.map_data_credits,
-                  subtitle: MapImagery.fromEnvironment().attribution(
-                    translations,
-                  ),
+                  subtitle: [
+                    MapImagery.fromEnvironment().attribution(translations),
+                    if (OfflineMaps.instance.all().isNotEmpty)
+                      MapImagery.dgt.attribution(translations),
+                  ].join('\n'),
                 ),
               ],
             ),
