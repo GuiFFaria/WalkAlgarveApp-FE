@@ -60,7 +60,7 @@ Three more statistics still use hardcoded values:
 |---|---|
 | Change Language | TODO |
 | Change Password | TODO |
-| Manage Offline Maps | TODO |
+| Manage Offline Maps | Lists downloaded maps and deletes them |
 | Trail History | TODO |
 
 ---

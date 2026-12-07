@@ -656,4 +656,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get map_data_credits => 'Map data';
+
+  @override
+  String get offline_map_download => 'Download map';
+
+  @override
+  String get offline_map_hint =>
+      'Shows the map without a connection, up to about 250 m from the trail.';
+
+  @override
+  String offline_map_downloading(int percent) {
+    return 'Downloading map: $percent%';
+  }
+
+  @override
+  String offline_map_ready(String size) {
+    return 'Map available offline · $size';
+  }
+
+  @override
+  String get offline_map_offline =>
+      'Connect to the internet to download the map.';
+
+  @override
+  String get offline_map_storage =>
+      'Couldn\'t save the map. Check the free space on your phone.';
+
+  @override
+  String get offline_map_failed =>
+      'Couldn\'t download the map. Try again later.';
+
+  @override
+  String get offline_maps_empty_title => 'No offline maps';
+
+  @override
+  String get offline_maps_empty_body =>
+      'Open a trail and download its map to see it without a connection.';
+
+  @override
+  String get offline_map_delete => 'Delete map';
+
+  @override
+  String get offline_map_delete_title => 'Delete this map?';
+
+  @override
+  String offline_map_delete_body(String trail) {
+    return '$trail will need a connection to show the map again.';
+  }
+
+  @override
+  String get delete => 'Delete';
 }

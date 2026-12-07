@@ -208,5 +208,21 @@
   "permission_notifications": "Notifications",
   "settings_cannot_open": "Couldn't open the settings. Change this in your device or browser settings.",
   "app_version": "Version",
-  "map_data_credits": "Map data"
+  "map_data_credits": "Map data",
+  "offline_map_download": "Download map",
+  "offline_map_hint": "Shows the map without a connection, up to about 250 m from the trail.",
+  "offline_map_downloading": "Downloading map: {percent}%",
+  "@offline_map_downloading": {"placeholders": {"percent": {"type": "int"}}},
+  "offline_map_ready": "Map available offline · {size}",
+  "@offline_map_ready": {"placeholders": {"size": {"type": "String"}}},
+  "offline_map_offline": "Connect to the internet to download the map.",
+  "offline_map_storage": "Couldn't save the map. Check the free space on your phone.",
+  "offline_map_failed": "Couldn't download the map. Try again later.",
+  "offline_maps_empty_title": "No offline maps",
+  "offline_maps_empty_body": "Open a trail and download its map to see it without a connection.",
+  "offline_map_delete": "Delete map",
+  "offline_map_delete_title": "Delete this map?",
+  "offline_map_delete_body": "{trail} will need a connection to show the map again.",
+  "@offline_map_delete_body": {"placeholders": {"trail": {"type": "String"}}},
+  "delete": "Delete"
 }

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
+import 'package:walk_algarve_app/views/context/offline_maps.dart';
 import 'package:walk_algarve_app/views/screens/splash/splash_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
@@ -14,6 +15,7 @@ Future<void> main() async {
   print("🔄 Loading .env file...");
   await dotenv.load(fileName: ".env");
   print("✅ .env loaded successfully!");
+  await OfflineMaps.instance.init();
 
   runApp(
     MultiProvider(

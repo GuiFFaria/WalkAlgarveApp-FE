@@ -1,6 +1,6 @@
 # Offline Support & Caching
 
-**Mechanism:** `SharedPreferences` + `connectivity_plus`
+**Mechanism:** `SharedPreferences` + `connectivity_plus`, and files for map tiles
 
 ---
 
@@ -107,3 +107,34 @@ Handled by `lib/views/helpers/review_store.dart`.
    user has to sign in again.
 5. A review the API refuses is dropped. The completion screen says so if it is still open.
 6. Waiting reviews survive signing out, and only their own account sends them.
+
+---
+
+## Offline Maps
+
+Handled by `lib/views/context/offline_maps.dart`.
+
+- A trail's map is downloaded from its details screen, and listed and deleted in
+  Profile > Manage offline maps.
+- Imagery is DGT Ortofotos 2025 (CC BY 4.0, mainland Portugal only), from its WMS. Esri and
+  OpenStreetMap do not allow keeping their tiles, so they are never downloaded.
+- Zooms 12 to 18, within 250 m of the path (`helpers/offline_maps/tile_grid.dart`).
+- Files are kept in `offline_maps/{trail id}/` in the application support folder, with a
+  `manifest.json`. A download is written to `{trail id}.partial` and renamed once complete.
+  A failed or cancelled one is removed, and so is one the app was closed during, at the
+  next start.
+- Each tile is tried up to three times. Anything but a JPEG fails the download.
+- A download goes on after leaving the screen, but not while the app is suspended.
+- A downloaded trail uses the DGT imagery online and offline. Tiles outside the download
+  come from DGT when online and are blank offline. It never switches to OpenStreetMap.
+- Downloads belong to the phone and survive signing out.
+
+Known limits:
+- If a trail's path changes, its download is not refreshed; delete and download it again.
+- The files are not excluded from iCloud or Android backups.
+
+### Before release
+
+- Ask DGT whether the app may download tiles in bulk from its WMS. It publishes no rate
+  limit or statement about this. If it may not, the tiles have to be built from DGT's
+  files and hosted by the project.

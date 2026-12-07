@@ -200,5 +200,21 @@
   "permission_notifications": "Notificações",
   "settings_cannot_open": "Não foi possível abrir as definições. Altere isto nas definições do dispositivo ou do navegador.",
   "app_version": "Versão",
-  "map_data_credits": "Dados do mapa"
+  "map_data_credits": "Dados do mapa",
+  "offline_map_download": "Descarregar mapa",
+  "offline_map_hint": "Mostra o mapa sem ligação, até cerca de 250 m do trilho.",
+  "offline_map_downloading": "A descarregar o mapa: {percent}%",
+  "@offline_map_downloading": {"placeholders": {"percent": {"type": "int"}}},
+  "offline_map_ready": "Mapa disponível offline · {size}",
+  "@offline_map_ready": {"placeholders": {"size": {"type": "String"}}},
+  "offline_map_offline": "Ligue-se à internet para descarregar o mapa.",
+  "offline_map_storage": "Não foi possível guardar o mapa. Verifique o espaço livre no telemóvel.",
+  "offline_map_failed": "Não foi possível descarregar o mapa. Tente mais tarde.",
+  "offline_maps_empty_title": "Sem mapas offline",
+  "offline_maps_empty_body": "Abra um trilho e descarregue o mapa para o ver sem ligação.",
+  "offline_map_delete": "Apagar mapa",
+  "offline_map_delete_title": "Apagar este mapa?",
+  "offline_map_delete_body": "{trail} voltará a precisar de ligação para mostrar o mapa.",
+  "@offline_map_delete_body": {"placeholders": {"trail": {"type": "String"}}},
+  "delete": "Apagar"
 }
