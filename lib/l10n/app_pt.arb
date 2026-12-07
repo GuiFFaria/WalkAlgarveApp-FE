@@ -194,5 +194,11 @@
   "compass_dial_label": "Rumo {degrees} graus, {direction}.",
   "compass_dial_point_label": "O ponto {letter} está a {bearing} graus.",
   "compass_direction_name": "{point, select, n{Norte} nne{Norte-nordeste} ne{Nordeste} ene{Este-nordeste} e{Este} ese{Este-sudeste} se{Sudeste} sse{Sul-sudeste} s{Sul} ssw{Sul-sudoeste} sw{Sudoeste} wsw{Oeste-sudoeste} w{Oeste} wnw{Oeste-noroeste} nw{Noroeste} nnw{Norte-noroeste} other{}}",
-  "compass_direction_short": "{point, select, n{N} nne{NNE} ne{NE} ene{ENE} e{E} ese{ESE} se{SE} sse{SSE} s{S} ssw{SSO} sw{SO} wsw{OSO} w{O} wnw{ONO} nw{NO} nnw{NNO} other{}}"
+  "compass_direction_short": "{point, select, n{N} nne{NNE} ne{NE} ene{ENE} e{E} ese{ESE} se{SE} sse{SSE} s{S} ssw{SSO} sw{SO} wsw{OSO} w{O} wnw{ONO} nw{NO} nnw{NNO} other{}}",
+  "permissions": "Permissões",
+  "permission_location": "Localização",
+  "permission_notifications": "Notificações",
+  "settings_cannot_open": "Não foi possível abrir as definições. Altere isto nas definições do dispositivo ou do navegador.",
+  "app_version": "Versão",
+  "map_data_credits": "Dados do mapa"
 }

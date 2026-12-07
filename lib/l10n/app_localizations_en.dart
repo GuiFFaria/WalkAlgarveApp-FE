@@ -637,4 +637,23 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get permissions => 'Permissions';
+
+  @override
+  String get permission_location => 'Location';
+
+  @override
+  String get permission_notifications => 'Notifications';
+
+  @override
+  String get settings_cannot_open =>
+      'Couldn\'t open the settings. Change this in your device or browser settings.';
+
+  @override
+  String get app_version => 'Version';
+
+  @override
+  String get map_data_credits => 'Map data';
 }
