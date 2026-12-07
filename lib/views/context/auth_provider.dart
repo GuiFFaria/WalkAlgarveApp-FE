@@ -13,6 +13,9 @@ enum _Renewal { renewed, rejected, unavailable }
 class AuthProvider extends ChangeNotifier {
   String? _token;
   String? _refreshToken;
+  int _expiryHolds = 0;
+  bool _expiryWaiting = false;
+  bool _sessionExpired = false;
 
   String? get token => _token;
   bool get isLoggedIn => _token != null && _token!.isNotEmpty;
@@ -28,7 +31,7 @@ class AuthProvider extends ChangeNotifier {
       print("✅ Access token found: ${_token!.substring(0, 15)}...");
       if (_isTokenExpired(_token!)) {
         print("⚠️ Access token expired. Attempting refresh...");
-        await _refreshAccessToken();
+        await tryRefreshAccessToken();
       } else {
         print("🟢 Access token is still valid.");
       }
@@ -41,6 +44,7 @@ class AuthProvider extends ChangeNotifier {
 
   /// 🔹 Guarda tokens após login
   Future<void> setToken(String accessToken, {String? refreshToken}) async {
+    _expiryWaiting = false;
     _token = accessToken;
     _refreshToken = refreshToken ?? _refreshToken;
 
@@ -58,6 +62,7 @@ class AuthProvider extends ChangeNotifier {
 
   /// 🔹 Remove tokens e dados da conta (logout)
   Future<void> logout() async {
+    _expiryWaiting = false;
     _token = null;
     _refreshToken = null;
     final prefs = await SharedPreferences.getInstance();
@@ -110,12 +115,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  /// 🔹 Atualiza o access token usando o refresh token
-  /// A session that only couldn't be renewed, as when offline, is kept.
-  Future<void> _refreshAccessToken() async {
-    if (await _renew() == _Renewal.rejected) await logout();
-  }
-
   /// Renews an access token that has expired or is about to, and says whether
   /// there is one to use. For calls the API answers without a 401.
   Future<bool> ensureFreshToken() async {
@@ -126,10 +125,41 @@ class AuthProvider extends ChangeNotifier {
     return tryRefreshAccessToken();
   }
 
-  /// Renews the access token without signing out on failure, for callers that
-  /// must not interrupt the user, such as a walk in progress.
-  Future<bool> tryRefreshAccessToken() async =>
-      await _renew() == _Renewal.renewed;
+  /// Renews the access token. A rejected session is ended, while one that only
+  /// couldn't be renewed, as when offline, is kept.
+  Future<bool> tryRefreshAccessToken() async {
+    final renewal = await _renew();
+    if (renewal == _Renewal.rejected) await _expire();
+    return renewal == _Renewal.renewed;
+  }
+
+  /// Puts off signing out an expired session until [releaseExpiry], so a walk
+  /// in progress is not interrupted.
+  void holdExpiry() => _expiryHolds++;
+
+  Future<void> releaseExpiry() async {
+    _expiryHolds--;
+    if (_expiryWaiting) await _expire();
+  }
+
+  /// True once after an expired session was signed out.
+  bool takeSessionExpired() {
+    final expired = _sessionExpired;
+    _sessionExpired = false;
+    return expired;
+  }
+
+  Future<void> _expire() async {
+    if (_token == null) return;
+    if (_expiryHolds > 0) {
+      _expiryWaiting = true;
+      return;
+    }
+    // logout clears the token at once, so another rejection stops above.
+    await logout();
+    _sessionExpired = true;
+    notifyListeners();
+  }
 
   Future<_Renewal> _renew() async {
     // Login writes the refresh token straight to storage, so read it from there.

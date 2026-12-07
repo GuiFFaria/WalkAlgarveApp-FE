@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
@@ -49,10 +51,13 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
   /// The sending of the walk with its rating, once started.
   Future<void>? _walkSent;
   bool _openingHistory = false;
+  // Held here too, so an expired session doesn't take the review away.
+  late final AuthProvider _auth;
 
   @override
   void initState() {
     super.initState();
+    _auth = context.read<AuthProvider>()..holdExpiry();
     _checkConnection();
     _checkEarlierReview();
   }
@@ -60,6 +65,7 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
   @override
   void dispose() {
     _comment.dispose();
+    _auth.releaseExpiry();
     super.dispose();
   }
 

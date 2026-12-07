@@ -53,12 +53,11 @@ flutter build ios --release
 
 ## Approved deviations
 
-- **401/403 handling is screen-local.** `standards/tech/flutter-dart.md` says an
-  authenticated 401/403 should go through the `auth_provider.dart` sign-out/redirect
-  path, but no shared one exists yet. `TrailHistoryScreen` retries a 401 once with a
-  renewed token (`sendAuthorized`), then shows the `session_expired` message without a
-  Retry button; `FavoritesScreen` does the same. `favorites_store`, `walk_store` and `trails_list_screen` share this
-  limitation. A full sign-out redirect is a separate ticket.
+- **403 is not a sign-out.** `standards/tech/flutter-dart.md` routes 401 and 403 to
+  sign-out. Here only a rejected token renewal does: `AuthProvider` signs out and `main.dart`
+  opens login, once no walk or completion screen holds it (`holdExpiry`). Screens keep their
+  `session_expired` message for a refused call that did not end the session, and for the time
+  sign-out is held.
 - **Offline maps state is a singleton.** `standards/tech/flutter-dart.md` puts app-wide
   state in a `provider` `ChangeNotifier`. `OfflineMaps` (`views/context/offline_maps.dart`)
   is a `ChangeNotifier` read through `OfflineMaps.instance` and `ListenableBuilder`, so the
