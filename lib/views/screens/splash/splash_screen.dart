@@ -40,6 +40,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
     await Future.delayed(const Duration(milliseconds: 800));
 
+    // An expired session has already sent the user to login.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+
     if (authProvider.isLoggedIn) {
       print("User is logged in, navigating to HomeScreen");
       Navigator.pushReplacement(
@@ -47,7 +50,7 @@ class _SplashScreenState extends State<SplashScreen> {
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
     } else {
-      if (!isOnline && mounted) {
+      if (!isOnline) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.no_connection_login),

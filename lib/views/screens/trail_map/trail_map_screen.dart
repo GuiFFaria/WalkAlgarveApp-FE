@@ -63,6 +63,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   // Every point reached, as the furthest alone does not tell a missed one.
   final Set<dynamic> _reachedPois = {};
   bool _trailStarted = false;
+  late final AuthProvider _auth = context.read<AuthProvider>();
 
   StreamSubscription<Position>? _positionStream;
   LatLng? _userLocation;
@@ -116,6 +117,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     _positionStream?.cancel();
     _elapsedTimer?.cancel();
     _compassTarget.dispose();
+    if (_trailStarted) _auth.releaseExpiry();
     DebugLogger.info("TrailMap", "Location stream cancelado");
     super.dispose();
   }
@@ -148,6 +150,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   }
 
   Future<void> _startTrail() async {
+    _auth.holdExpiry();
     setState(() {
       _trailStarted = true;
       _trailStartedAt = DateTime.now();
