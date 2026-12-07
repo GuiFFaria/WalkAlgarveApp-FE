@@ -16,10 +16,10 @@ class TranslationHelper {
       final translations = properties['translations'];
 
       if (translations is List && translations.isNotEmpty) {
-        final match = translations.firstWhere(
-          (t) => t['language'] == locale,
-          orElse: () => null,
-        );
+        final match = translations
+            .whereType<Map>()
+            .where((t) => t['language'] == locale)
+            .firstOrNull;
 
         if (match != null &&
             match[field] != null &&

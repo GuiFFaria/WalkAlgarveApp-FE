@@ -197,6 +197,29 @@ void main() {
     });
   });
 
+  testWidgets('spaces around both passwords are ignored', (tester) async {
+    connect(tester, online: true);
+    Object? sent;
+    await http.runWithClient(
+      () async {
+        await open(tester, const RegisterScreen());
+        await fillRegister(
+          tester,
+          password: ' secret123 ',
+          confirmation: ' secret123 ',
+        );
+        await submit(tester);
+      },
+      () => MockClient((request) async {
+        sent = jsonDecode(request.body)['password'];
+        return http.Response('{}', 201);
+      }),
+    );
+
+    expect(sent, 'secret123');
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
   group('registration reply', () {
     Future<void> register(
       WidgetTester tester,
@@ -244,7 +267,7 @@ void main() {
         (_) async => throw http.ClientException('unreachable'),
       );
 
-      expect(find.textContaining(en.register_failed), findsOneWidget);
+      expect(find.text(en.register_failed), findsOneWidget);
       expect(
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNotNull,
@@ -306,7 +329,7 @@ void main() {
         () => MockClient((_) async => throw http.ClientException('offline')),
       );
 
-      expect(find.textContaining(en.login_failed), findsOneWidget);
+      expect(find.text(en.login_failed), findsOneWidget);
       expect(
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNotNull,

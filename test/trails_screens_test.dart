@@ -500,6 +500,7 @@ void main() {
 
       final requests = await openList(tester, [], then: () async {
         expect(find.text(en.no_trails_available), findsOneWidget);
+        expect(find.text(en.offline_saved_data), findsOneWidget);
       });
 
       expect(requests, isEmpty);

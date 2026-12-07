@@ -115,6 +115,7 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
       await _showTrails(jsonDecode(cached) as List, offline: true);
     } else {
       trails = [];
+      isOffline = true;
     }
   }
 

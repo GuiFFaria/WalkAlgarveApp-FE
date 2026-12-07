@@ -251,6 +251,36 @@ void main() {
     });
   });
 
+  testWidgets('saved zones are shown when the zones request fails',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'user': '{"id": 7}',
+      'auth_token': valid,
+      'cached_zones': jsonEncode([ludo]),
+    });
+    tallScreen(tester);
+
+    await http.runWithClient(() async {
+      await show(tester, const ZonesListScreen());
+      expect(find.text(en.offline_zones), findsOneWidget);
+      expect(find.text('Ludo'), findsOneWidget);
+      expect(find.text(en.your_zones), findsOneWidget);
+    },
+        () => MockClient((request) async =>
+            request.url.path.endsWith('/user/zones/')
+                ? http.Response('{"zones_owned": [1]}', 200)
+                : http.Response('{}', 500)));
+  });
+
+  testWidgets('a failed zones request with nothing saved shows the banner',
+      (tester) async {
+    await http.runWithClient(() async {
+      await show(tester, const ZonesListScreen());
+      expect(find.text(en.offline_zones), findsOneWidget);
+      expect(find.text(en.no_zones_available), findsOneWidget);
+    }, () => MockClient((_) async => http.Response('{}', 500)));
+  });
+
   testWidgets('an empty list says there are no zones', (tester) async {
     await openZones(tester, [], then: () async {
       expect(find.text(en.no_zones_available), findsOneWidget);
