@@ -233,6 +233,19 @@ void main() {
     }
   }
 
+  for (final (locale, name) in [('en', 'Hiker'), ('pt', 'Caminhante')]) {
+    testWidgets('a hidden author is named in $locale', (tester) async {
+      api.messages[1] = [
+        {...message(1, 'Olá', author: 'Hidden'), 'author_hidden': true},
+      ];
+
+      await openMessages(tester, locale: locale);
+
+      expect(find.text(name), findsOneWidget);
+      expect(find.text('Hidden'), findsNothing);
+    });
+  }
+
   testWidgets('a spinner shows while reading', (tester) async {
     final held = api.holdGet[1] = Completer<void>();
     await openMessages(tester, held: true);

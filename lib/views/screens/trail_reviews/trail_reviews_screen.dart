@@ -196,7 +196,12 @@ class _ReviewCard extends StatelessWidget {
                     foreground: colors.onPrimaryContainer,
                   )
                 else
-                  Text(review.author, style: theme.textTheme.titleMedium),
+                  Text(
+                    review.authorHidden
+                        ? translations.hidden_author
+                        : review.author,
+                    style: theme.textTheme.titleMedium,
+                  ),
                 Text(
                   DateFormat.yMMMd(locale).format(review.createdAt.toLocal()),
                   style: theme.textTheme.bodySmall,

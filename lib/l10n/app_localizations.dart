@@ -584,11 +584,41 @@ abstract class AppLocalizations {
   /// **'You are offline. Connect to the internet to change your password.'**
   String get change_password_offline;
 
-  /// No description provided for @change_password_rate_limited.
+  /// No description provided for @rate_limited.
   ///
   /// In en, this message translates to:
   /// **'Too many attempts. Please try again in a minute.'**
-  String get change_password_rate_limited;
+  String get rate_limited;
+
+  /// No description provided for @invalid_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get invalid_credentials;
+
+  /// No description provided for @email_taken.
+  ///
+  /// In en, this message translates to:
+  /// **'That email is already registered.'**
+  String get email_taken;
+
+  /// No description provided for @username_taken.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is already taken.'**
+  String get username_taken;
+
+  /// No description provided for @weak_password.
+  ///
+  /// In en, this message translates to:
+  /// **'That password is too weak. Choose a stronger one.'**
+  String get weak_password;
+
+  /// No description provided for @hidden_author.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiker'**
+  String get hidden_author;
 
   /// No description provided for @manage_offline_maps.
   ///

@@ -277,8 +277,7 @@ void main() {
   ) async {
     await run(
       tester,
-      (r) async =>
-          http.Response('{"detail": "Current password is incorrect."}', 400),
+      (r) async => http.Response('{"code": "wrong_current_password"}', 400),
       () async {
         await fillAndSubmit(tester, en);
 
@@ -294,10 +293,7 @@ void main() {
     (tester) async {
       await run(
         tester,
-        (r) async => http.Response(
-          '{"detail": "New password must be different from the current password."}',
-          400,
-        ),
+        (r) async => http.Response('{"code": "password_unchanged"}', 400),
         () async {
           await fillAndSubmit(tester, pt);
 
@@ -308,17 +304,17 @@ void main() {
     },
   );
 
-  testWidgets('a validator message from the API gets the generic error', (
-    tester,
-  ) async {
+  testWidgets('a weak password gets one general sentence', (tester) async {
     await run(
       tester,
-      (r) async =>
-          http.Response('{"detail": "This password is too common."}', 400),
+      (r) async => http.Response(
+        '{"detail": "This password is too common.", "code": "weak_password"}',
+        400,
+      ),
       () async {
         await fillAndSubmit(tester, en);
 
-        expect(find.text(en.change_password_failed), findsOneWidget);
+        expect(find.text(en.weak_password), findsOneWidget);
         expect(find.textContaining('too common'), findsNothing);
         expect(find.text('new-pass-1'), findsNWidgets(2));
       },
@@ -337,10 +333,11 @@ void main() {
     testWidgets(
       'a $status rate-limit refusal gets its own message and keeps the session',
       (tester) async {
-        await run(tester, (r) async => http.Response('{}', status), () async {
+        const body = '{"code": "rate_limited"}';
+        await run(tester, (r) async => http.Response(body, status), () async {
           await fillAndSubmit(tester, en);
 
-          expect(find.text(en.change_password_rate_limited), findsOneWidget);
+          expect(find.text(en.rate_limited), findsOneWidget);
           expect(find.text(en.change_password_failed), findsNothing);
           expect(find.byType(TextField), findsNWidgets(3));
           expect(find.text('old-pass'), findsOneWidget);
@@ -351,10 +348,11 @@ void main() {
   }
 
   testWidgets('the rate-limit message is shown in Portuguese', (tester) async {
-    await run(tester, (r) async => http.Response('{}', 403), () async {
+    const body = '{"code": "rate_limited"}';
+    await run(tester, (r) async => http.Response(body, 403), () async {
       await fillAndSubmit(tester, pt);
 
-      expect(find.text(pt.change_password_rate_limited), findsOneWidget);
+      expect(find.text(pt.rate_limited), findsOneWidget);
     }, locale: const Locale('pt'));
   });
 

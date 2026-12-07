@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/api_error_message.dart';
 import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'dart:convert';
 import 'package:provider/provider.dart';
@@ -88,9 +89,11 @@ class _LoginScreenState extends State<LoginScreen> {
           (route) => false,
         );
       } else {
-        final data = jsonDecode(response.body);
-        String errorMessage = data['detail'] ?? translations.login_failed;
-        print("❌ Login error: $errorMessage");
+        final errorMessage = apiErrorMessage(
+          translations,
+          response,
+          fallback: translations.login_failed,
+        );
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(errorMessage)));

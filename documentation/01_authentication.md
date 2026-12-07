@@ -26,7 +26,8 @@ On app launch, the splash screen validates the stored authentication token befor
 - Calls `POST /auth/login/` with credentials
 - On success: stores the user, and the access and refresh tokens through
   `AuthProvider.setToken`
-- On failure: displays error message from API response
+- On failure: shows localized text chosen from the reply's `code`, or the screen's
+  generic failure message; server text is not shown
 - Shows loading spinner during request
 
 ---
