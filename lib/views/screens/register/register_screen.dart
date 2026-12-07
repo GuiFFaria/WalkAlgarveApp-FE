@@ -6,6 +6,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
+import 'package:walk_algarve_app/views/helpers/api_error_message.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 
@@ -94,16 +95,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           MaterialPageRoute(builder: (context) => const LoginScreen()),
         );
       } else {
-        final data = jsonDecode(response.body);
-        String errorMessage =
-            data['detail'] ??
-            data['message'] ??
-            data['error'] ??
-            translations.register_failed;
+        final errorMessage = apiErrorMessage(
+          translations,
+          response,
+          fallback: translations.register_failed,
+        );
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(errorMessage)));
-        print("❌ Registration error: $errorMessage");
       }
     } catch (e) {
       print("❌ Exception during registration: $e");

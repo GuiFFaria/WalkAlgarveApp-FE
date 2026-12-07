@@ -13,6 +13,7 @@ class TrailReview {
   const TrailReview({
     required this.id,
     required this.author,
+    this.authorHidden = false,
     required this.rating,
     required this.comment,
     required this.createdAt,
@@ -21,6 +22,7 @@ class TrailReview {
 
   final int id;
   final String author;
+  final bool authorHidden;
   final int rating;
   final String comment;
   final DateTime createdAt;
@@ -30,6 +32,7 @@ class TrailReview {
   factory TrailReview.fromJson(Map json) => TrailReview(
     id: json['id'] as int,
     author: json['author'] as String,
+    authorHidden: json['author_hidden'] == true,
     rating: json['rating'] as int,
     comment: json['comment'] as String? ?? '',
     createdAt: DateTime.parse(json['created_at'] as String),

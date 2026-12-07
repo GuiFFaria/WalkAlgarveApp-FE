@@ -8,6 +8,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/api_error_message.dart';
 import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 
@@ -37,26 +38,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  /// The API words its errors in English only, so known ones are matched here.
-  String _failureMessage(AppLocalizations t, http.Response response) {
-    // The API's rate limit answers 403 (429 covered for a proxy in front).
-    if (response.statusCode == 403 || response.statusCode == 429) {
-      return t.change_password_rate_limited;
-    }
-    if (response.statusCode != 400) return t.change_password_failed;
-    try {
-      final detail = jsonDecode(response.body)['detail'];
-      if (detail == 'Current password is incorrect.') {
-        return t.change_password_wrong_current;
-      }
-      if (detail ==
-          'New password must be different from the current password.') {
-        return t.change_password_same_as_current;
-      }
-    } catch (_) {}
-    return t.change_password_failed;
   }
 
   Future<void> _submit() async {
@@ -118,7 +99,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       // a transient error, and this screen must not end a session over it.
       _say(t.session_expired);
     } else {
-      _say(_failureMessage(t, response));
+      _say(apiErrorMessage(t, response, fallback: t.change_password_failed));
     }
   }
 

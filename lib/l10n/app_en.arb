@@ -88,7 +88,12 @@
   "change_password_wrong_current": "Your current password is incorrect.",
   "change_password_same_as_current": "The new password must be different from the current one.",
   "change_password_offline": "You are offline. Connect to the internet to change your password.",
-  "change_password_rate_limited": "Too many attempts. Please try again in a minute.",
+  "rate_limited": "Too many attempts. Please try again in a minute.",
+  "invalid_credentials": "Incorrect email or password.",
+  "email_taken": "That email is already registered.",
+  "username_taken": "That username is already taken.",
+  "weak_password": "That password is too weak. Choose a stronger one.",
+  "hidden_author": "Hiker",
   "manage_offline_maps": "Manage offline maps",
   "trail_history_option": "Trail history",
 

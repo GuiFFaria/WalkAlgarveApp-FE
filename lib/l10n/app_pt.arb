@@ -87,7 +87,12 @@
   "change_password_wrong_current": "A palavra-passe atual está incorreta.",
   "change_password_same_as_current": "A nova palavra-passe tem de ser diferente da atual.",
   "change_password_offline": "Está sem ligação. Ligue-se à internet para alterar a palavra-passe.",
-  "change_password_rate_limited": "Demasiadas tentativas. Tente novamente dentro de um minuto.",
+  "rate_limited": "Demasiadas tentativas. Tente novamente dentro de um minuto.",
+  "invalid_credentials": "Email ou palavra-passe incorretos.",
+  "email_taken": "Esse email já está registado.",
+  "username_taken": "Esse nome de utilizador já está a ser usado.",
+  "weak_password": "A palavra-passe é demasiado fraca. Escolha uma mais forte.",
+  "hidden_author": "Caminhante",
   "manage_offline_maps": "Gerir mapas offline",
   "trail_history_option": "Histórico de trilhos",
 

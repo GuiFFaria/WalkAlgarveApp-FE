@@ -12,12 +12,14 @@ class PoiMessage {
   const PoiMessage({
     required this.id,
     required this.author,
+    this.authorHidden = false,
     required this.text,
     required this.createdAt,
   });
 
   final int id;
   final String author;
+  final bool authorHidden;
   final String text;
   final DateTime createdAt;
 
@@ -25,6 +27,7 @@ class PoiMessage {
   factory PoiMessage.fromJson(Map json) => PoiMessage(
     id: json['id'] as int,
     author: json['author'] as String,
+    authorHidden: json['author_hidden'] == true,
     text: json['text'] as String,
     createdAt: DateTime.parse(json['created_at'] as String),
   );

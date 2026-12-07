@@ -461,7 +461,9 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
             spacing: 8,
             children: [
               Text(
-                message.author,
+                message.authorHidden
+                    ? AppLocalizations.of(context)!.hidden_author
+                    : message.author,
                 style: details?.copyWith(fontWeight: FontWeight.bold),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

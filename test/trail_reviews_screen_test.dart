@@ -183,6 +183,22 @@ void main() {
     );
   });
 
+  for (final (language, name) in [('en', 'Hiker'), ('pt', 'Caminhante')]) {
+    testWidgets('a hidden author is named in $language', (tester) async {
+      await show(
+        tester,
+        TrailReviewsScreen(trail: trail()),
+        language: language,
+        api: (_) async => reply([
+          {...review(1, author: 'Hidden'), 'author_hidden': true},
+        ]),
+      );
+
+      expect(find.text(name), findsOneWidget);
+      expect(find.text('Hidden'), findsNothing);
+    });
+  }
+
   testWidgets('a cut off list keeps the average of the trail', (tester) async {
     await show(
       tester,

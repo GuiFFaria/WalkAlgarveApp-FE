@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -267,8 +268,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are offline. Connect to the internet to change your password.';
 
   @override
-  String get change_password_rate_limited =>
-      'Too many attempts. Please try again in a minute.';
+  String get rate_limited => 'Too many attempts. Please try again in a minute.';
+
+  @override
+  String get invalid_credentials => 'Incorrect email or password.';
+
+  @override
+  String get email_taken => 'That email is already registered.';
+
+  @override
+  String get username_taken => 'That username is already taken.';
+
+  @override
+  String get weak_password =>
+      'That password is too weak. Choose a stronger one.';
+
+  @override
+  String get hidden_author => 'Hiker';
 
   @override
   String get manage_offline_maps => 'Manage offline maps';

@@ -245,10 +245,12 @@ void main() {
     });
 
     final refusals = {
-      '{"detail": "Account refused"}': 'Account refused',
-      '{"message": "Email taken"}': 'Email taken',
-      '{"error": "Username taken"}': 'Username taken',
+      '{"detail": "Account refused"}': en.register_failed,
+      '{"message": "Email taken"}': en.register_failed,
+      '{"error": "Username taken"}': en.register_failed,
       '{"email": ["Already used."]}': en.register_failed,
+      '{"code": "email_taken"}': en.email_taken,
+      '{"code": "username_taken"}': en.username_taken,
     };
     refusals.forEach((body, message) {
       testWidgets('a refusal $body is reported', (tester) async {
@@ -257,6 +259,30 @@ void main() {
         expect(find.text(message), findsOneWidget);
         expect(find.byType(RegisterScreen), findsOneWidget);
       });
+    });
+
+    testWidgets('a refusal is reported in Portuguese', (tester) async {
+      connect(tester, online: true);
+      await http.runWithClient(
+        () async {
+          await open(tester, const RegisterScreen(), language: 'pt');
+          await fillRegister(
+            tester,
+            password: 'secret123',
+            confirmation: 'secret123',
+          );
+          await submit(tester);
+        },
+        () => MockClient(
+          (_) async => http.Response(
+            '{"detail": "Email already registered.", "code": "email_taken"}',
+            400,
+          ),
+        ),
+      );
+
+      expect(find.text(pt.email_taken), findsOneWidget);
+      expect(find.textContaining('already registered'), findsNothing);
     });
 
     testWidgets('a failed request is reported and can be retried', (
@@ -336,18 +362,34 @@ void main() {
       );
     });
 
-    testWidgets('reports wrong credentials in a snackbar', (tester) async {
-      await signIn(tester, http.Response('{"detail": "Bad credentials"}', 401));
+    testWidgets('reports wrong credentials in Portuguese', (tester) async {
+      connect(tester, online: true);
+      await http.runWithClient(
+        () async {
+          await open(tester, const LoginScreen(), language: 'pt');
+          final fields = find.byType(TextField);
+          await tester.enterText(fields.at(0), 'hiker@example.com');
+          await tester.enterText(fields.at(1), 'wrong');
+          await submit(tester);
+        },
+        () => MockClient(
+          (_) async => http.Response(
+            '{"detail": "Invalid email or password.", '
+            '"code": "invalid_credentials"}',
+            401,
+          ),
+        ),
+      );
 
-      expect(find.text('Bad credentials'), findsOneWidget);
+      expect(find.text(pt.invalid_credentials), findsOneWidget);
+      expect(find.textContaining('Invalid email'), findsNothing);
     });
 
-    testWidgets('shows a long server error in full', (tester) async {
-      final long = 'The server could not sign you in. ' * 6;
-      await signIn(tester, http.Response('{"detail": "$long"}', 400));
+    testWidgets('never shows the server text', (tester) async {
+      await signIn(tester, http.Response('{"detail": "Server words"}', 400));
 
-      expect(find.text(long), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      expect(find.text(en.login_failed), findsOneWidget);
+      expect(find.text('Server words'), findsNothing);
     });
 
     testWidgets('keeps the empty-field snackbar', (tester) async {
