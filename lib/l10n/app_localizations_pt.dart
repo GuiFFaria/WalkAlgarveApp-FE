@@ -643,4 +643,23 @@ class AppLocalizationsPt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get permissions => 'Permissões';
+
+  @override
+  String get permission_location => 'Localização';
+
+  @override
+  String get permission_notifications => 'Notificações';
+
+  @override
+  String get settings_cannot_open =>
+      'Não foi possível abrir as definições. Altere isto nas definições do dispositivo ou do navegador.';
+
+  @override
+  String get app_version => 'Versão';
+
+  @override
+  String get map_data_credits => 'Dados do mapa';
 }

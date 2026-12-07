@@ -202,5 +202,11 @@
   "compass_direction_name": "{point, select, n{North} nne{North-northeast} ne{Northeast} ene{East-northeast} e{East} ese{East-southeast} se{Southeast} sse{South-southeast} s{South} ssw{South-southwest} sw{Southwest} wsw{West-southwest} w{West} wnw{West-northwest} nw{Northwest} nnw{North-northwest} other{}}",
   "@compass_direction_name": {"placeholders": {"point": {"type": "String"}}},
   "compass_direction_short": "{point, select, n{N} nne{NNE} ne{NE} ene{ENE} e{E} ese{ESE} se{SE} sse{SSE} s{S} ssw{SSW} sw{SW} wsw{WSW} w{W} wnw{WNW} nw{NW} nnw{NNW} other{}}",
-  "@compass_direction_short": {"placeholders": {"point": {"type": "String"}}}
+  "@compass_direction_short": {"placeholders": {"point": {"type": "String"}}},
+  "permissions": "Permissions",
+  "permission_location": "Location",
+  "permission_notifications": "Notifications",
+  "settings_cannot_open": "Couldn't open the settings. Change this in your device or browser settings.",
+  "app_version": "Version",
+  "map_data_credits": "Map data"
 }

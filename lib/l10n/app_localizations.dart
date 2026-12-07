@@ -1141,6 +1141,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{point, select, n{N} nne{NNE} ne{NE} ene{ENE} e{E} ese{ESE} se{SE} sse{SSE} s{S} ssw{SSW} sw{SW} wsw{WSW} w{W} wnw{WNW} nw{NW} nnw{NNW} other{}}'**
   String compass_direction_short(String point);
+
+  /// No description provided for @permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get permissions;
+
+  /// No description provided for @permission_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get permission_location;
+
+  /// No description provided for @permission_notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permission_notifications;
+
+  /// No description provided for @settings_cannot_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the settings. Change this in your device or browser settings.'**
+  String get settings_cannot_open;
+
+  /// No description provided for @app_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get app_version;
+
+  /// No description provided for @map_data_credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Map data'**
+  String get map_data_credits;
 }
 
 class _AppLocalizationsDelegate
