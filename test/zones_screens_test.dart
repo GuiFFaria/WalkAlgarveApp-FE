@@ -448,4 +448,14 @@ void main() {
       expect(tester.takeException(), isNull);
     }, () => api([long], []));
   });
+
+  testWidgets('offline with nothing saved says there are no zones',
+      (tester) async {
+    connectivity('none');
+
+    await openZones(tester, [], then: () async {
+      expect(find.text(en.no_zones_available), findsOneWidget);
+      expect(find.text(en.offline_zones), findsOneWidget);
+    });
+  });
 }

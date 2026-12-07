@@ -53,4 +53,8 @@ void main() {
   test('returns the fallback when the item has no properties', () {
     expect(nameOf(<String, dynamic>{}, 'pt'), 'Untitled');
   });
+
+  test('returns an empty string when no fallback is given', () {
+    expect(TranslationHelper.getValue(trail('{}'), 'pt', 'name'), '');
+  });
 }

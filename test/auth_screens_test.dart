@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -9,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/context/locale_provider.dart';
+import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'package:walk_algarve_app/views/screens/landing/landingpage_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/register/register_screen.dart';
@@ -36,8 +41,11 @@ Future<void> open(
 }) async {
   mockConnectivityEvents();
   await tester.pumpWidget(
-    ChangeNotifierProvider(
-      create: (_) => AuthProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
+      ],
       child: MaterialApp(
         theme: theme ?? AppTheme.light,
         locale: Locale(language),
@@ -65,6 +73,26 @@ Future<void> fillRegister(
 Future<void> submit(WidgetTester tester) async {
   await tester.ensureVisible(find.byType(FilledButton));
   await tester.tap(find.byType(FilledButton));
+  await tester.pumpAndSettle();
+}
+
+Future<List<InternetAddress>> reachable(String host) async => [
+  InternetAddress.loopbackIPv4,
+];
+
+Future<List<InternetAddress>> unreachable(String host) async =>
+    throw const SocketException('offline');
+
+Future<void> openSplash(
+  WidgetTester tester, {
+  Future<List<InternetAddress>> Function(String) lookup = reachable,
+}) async {
+  await open(tester, SplashScreen(lookup: lookup));
+  expect(
+    find.text(lookupAppLocalizations(const Locale('en')).loading),
+    findsOneWidget,
+  );
+  await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
 }
 
@@ -169,6 +197,61 @@ void main() {
     });
   });
 
+  group('registration reply', () {
+    Future<void> register(
+      WidgetTester tester,
+      Future<http.Response> Function(http.Request) api,
+    ) async {
+      connect(tester, online: true);
+      await http.runWithClient(() async {
+        await open(tester, const RegisterScreen());
+        await fillRegister(
+          tester,
+          password: 'secret123',
+          confirmation: 'secret123',
+        );
+        await submit(tester);
+      }, () => MockClient(api));
+    }
+
+    testWidgets('a created account goes to Login', (tester) async {
+      await register(tester, (_) async => http.Response('{}', 201));
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text(en.register_success), findsOneWidget);
+    });
+
+    final refusals = {
+      '{"detail": "Account refused"}': 'Account refused',
+      '{"message": "Email taken"}': 'Email taken',
+      '{"error": "Username taken"}': 'Username taken',
+      '{"email": ["Already used."]}': en.register_failed,
+    };
+    refusals.forEach((body, message) {
+      testWidgets('a refusal $body is reported', (tester) async {
+        await register(tester, (_) async => http.Response(body, 400));
+
+        expect(find.text(message), findsOneWidget);
+        expect(find.byType(RegisterScreen), findsOneWidget);
+      });
+    });
+
+    testWidgets('a failed request is reported and can be retried', (
+      tester,
+    ) async {
+      await register(
+        tester,
+        (_) async => throw http.ClientException('unreachable'),
+      );
+
+      expect(find.textContaining(en.register_failed), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNotNull,
+      );
+    });
+  });
+
   group('login', () {
     Future<void> signIn(WidgetTester tester, http.Response reply) async {
       connect(tester, online: true);
@@ -180,6 +263,55 @@ void main() {
         await submit(tester);
       }, () => MockClient((_) async => reply));
     }
+
+    testWidgets('a successful sign in saves the session and opens Home', (
+      tester,
+    ) async {
+      await signIn(
+        tester,
+        http.Response(
+          '{"access": "access", "refresh": "refresh", "user": {"id": 7}}',
+          200,
+        ),
+      );
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('auth_token'), 'access');
+      expect(prefs.getString('refresh_token'), 'refresh');
+      expect(prefs.getString('user'), '{"id":7}');
+    });
+
+    testWidgets('a reply without a token signs nobody in', (tester) async {
+      await signIn(tester, http.Response('{}', 200));
+
+      expect(find.textContaining(en.login_failed), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), isEmpty);
+    });
+
+    testWidgets('a failed request is reported and can be retried', (
+      tester,
+    ) async {
+      connect(tester, online: true);
+      await http.runWithClient(
+        () async {
+          await open(tester, const LoginScreen());
+          final fields = find.byType(TextField);
+          await tester.enterText(fields.at(0), 'hiker@example.com');
+          await tester.enterText(fields.at(1), 'secret123');
+          await submit(tester);
+        },
+        () => MockClient((_) async => throw http.ClientException('offline')),
+      );
+
+      expect(find.textContaining(en.login_failed), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNotNull,
+      );
+    });
 
     testWidgets('reports wrong credentials in a snackbar', (tester) async {
       await signIn(tester, http.Response('{"detail": "Bad credentials"}', 401));
@@ -253,27 +385,40 @@ void main() {
   group('splash', () {
     testWidgets('sends a signed-out user to Welcome', (tester) async {
       connect(tester, online: true);
-      await tester.runAsync(() async {
-        await open(tester, const SplashScreen());
-        expect(find.text(en.loading), findsOneWidget);
-        await Future<void>.delayed(const Duration(seconds: 2));
-      });
-      await tester.pumpAndSettle();
+      await openSplash(tester);
 
       expect(find.byType(LandingpageScreen), findsOneWidget);
+      expect(find.text(en.no_connection_login), findsNothing);
     });
 
-    testWidgets('launching offline while signed out still reaches Welcome', (
+    testWidgets('launching offline while signed out says so on Welcome', (
       tester,
     ) async {
       connect(tester, online: false);
-      await tester.runAsync(() async {
-        await open(tester, const SplashScreen());
-        await Future<void>.delayed(const Duration(seconds: 2));
-      });
-      await tester.pumpAndSettle();
+      await openSplash(tester, lookup: unreachable);
 
       expect(find.byType(LandingpageScreen), findsOneWidget);
+      expect(find.text(en.no_connection_login), findsOneWidget);
+    });
+
+    testWidgets('sends a signed-in user to Home', (tester) async {
+      connect(tester, online: false);
+      final expiry =
+          DateTime.now()
+              .add(const Duration(hours: 1))
+              .millisecondsSinceEpoch ~/
+          1000;
+      final payload = base64Url.encode(utf8.encode('{"exp": $expiry}'));
+      SharedPreferences.setMockInitialValues({
+        'auth_token': 'header.$payload.signature',
+      });
+
+      await http.runWithClient(
+        () => openSplash(tester, lookup: unreachable),
+        () => MockClient((_) async => throw http.ClientException('offline')),
+      );
+
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 }
