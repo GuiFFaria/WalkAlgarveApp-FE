@@ -182,5 +182,23 @@
   "@trail_progress_total": {"placeholders": {"distance": {"type": "String"}}},
   "map_imagery_attribution": "Imagery: {sources}",
   "@map_imagery_attribution": {"placeholders": {"sources": {"type": "String"}}},
-  "map_osm_attribution": "© OpenStreetMap contributors"
+  "map_osm_attribution": "© OpenStreetMap contributors",
+
+  "compass_title": "Compass",
+  "compass_open": "Open compass",
+  "compass_reading": "Reading the compass",
+  "compass_unavailable": "Couldn't read the compass on this phone.",
+  "compass_needs_location": "The compass needs your location.",
+  "compass_next_point": "Next point",
+  "compass_straight_line": "straight line",
+  "compass_your_coordinates": "Your coordinates",
+  "compass_no_location": "Location not available yet",
+  "compass_dial_label": "Heading {degrees} degrees, {direction}.",
+  "@compass_dial_label": {"placeholders": {"degrees": {"type": "int"}, "direction": {"type": "String"}}},
+  "compass_dial_point_label": "Point {letter} is at {bearing} degrees.",
+  "@compass_dial_point_label": {"placeholders": {"letter": {"type": "String"}, "bearing": {"type": "int"}}},
+  "compass_direction_name": "{point, select, n{North} nne{North-northeast} ne{Northeast} ene{East-northeast} e{East} ese{East-southeast} se{Southeast} sse{South-southeast} s{South} ssw{South-southwest} sw{Southwest} wsw{West-southwest} w{West} wnw{West-northwest} nw{Northwest} nnw{North-northwest} other{}}",
+  "@compass_direction_name": {"placeholders": {"point": {"type": "String"}}},
+  "compass_direction_short": "{point, select, n{N} nne{NNE} ne{NE} ene{ENE} e{E} ese{ESE} se{SE} sse{SSE} s{S} ssw{SSW} sw{SW} wsw{WSW} w{W} wnw{WNW} nw{NW} nnw{NNW} other{}}",
+  "@compass_direction_short": {"placeholders": {"point": {"type": "String"}}}
 }

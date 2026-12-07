@@ -15,8 +15,11 @@ import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
+import 'package:walk_algarve_app/views/screens/compass/compass_target.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
 import 'arrival_detector.dart';
+import 'compass_button.dart';
 import 'map_attribution.dart';
 import 'map_imagery.dart';
 import 'map_markers.dart';
@@ -45,6 +48,11 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   final TileFailures _tileFailures = TileFailures();
 
   int _furthestPoiIndex = 0;
+  // Followed by the compass, which has no location stream of its own.
+  final _compassTarget = ValueNotifier(const CompassTarget());
+  bool _compassOpen = false;
+  // Every point reached, as the furthest alone does not tell a missed one.
+  final Set<dynamic> _reachedPois = {};
   bool _trailStarted = false;
 
   StreamSubscription<Position>? _positionStream;
@@ -93,6 +101,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     WidgetsBinding.instance.removeObserver(this);
     _positionStream?.cancel();
     _elapsedTimer?.cancel();
+    _compassTarget.dispose();
     DebugLogger.info("TrailMap", "Location stream cancelado");
     super.dispose();
   }
@@ -207,6 +216,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
         });
 
         _showNearbyPoi(user, pois);
+        _updateCompass(pois);
 
         // Checked last, so a point at the end counts as visited.
         // A clock that is behind must not end a walk before it started.
@@ -235,6 +245,14 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       if (poiId != null) _visitedPoiIds.add(poiId);
     }
 
+    // A point reached under the compass could be left behind unseen.
+    final newlyReached = near.where(_reachedPois.add).toList();
+    if (_compassOpen && newlyReached.isNotEmpty) {
+      _closeCompass();
+      _openPoi(newlyReached.last);
+      return;
+    }
+
     // Switching away would lose what the user is doing on the open point.
     if (_poiPopupVisible && near.contains(_activePoi)) return;
 
@@ -253,6 +271,35 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     if (reached > _furthestPoiIndex) {
       setState(() => _furthestPoiIndex = reached);
     }
+  }
+
+  void _updateCompass(List<dynamic> pois) {
+    // The last point revealed on the map, or the first before any is reached.
+    _compassTarget.value = compassTargetFor(
+      current: _compassTarget.value,
+      position: _userLocation,
+      pois: pois,
+      firstIndex: _reachedPois.isEmpty ? 0 : _furthestPoiIndex + 1,
+      letterOf: poiLetter,
+    );
+  }
+
+  void _openCompass(List<dynamic> pois) {
+    // A second tap during the transition must not open another one.
+    if (_walkEnded || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    _updateCompass(pois);
+    _compassOpen = true;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CompassScreen(target: _compassTarget),
+      ),
+    ).whenComplete(() => _compassOpen = false);
+  }
+
+  void _closeCompass() {
+    final map = ModalRoute.of(context);
+    Navigator.of(context).popUntil((route) => route == map);
   }
 
   void _openPoi(dynamic poi) {
@@ -304,7 +351,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     if (map == null || !map.isActive) return;
 
     Navigator.of(context)
-      // Closes the stop question, if it is open.
+      // Closes the stop question or the compass, if either is open.
       ..popUntil((route) => route == map)
       ..pushReplacement(
         MaterialPageRoute(
@@ -366,7 +413,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
             children: [
               _buildMap(path, pois, visiblePois),
               _buildHeader(),
-              if (_trailStarted) _buildFinishButton(),
+              _buildBottomControls(pois),
               _buildPoiPopup(pois),
             ],
           ),
@@ -496,7 +543,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     );
   }
 
-  Widget _buildFinishButton() {
+  Widget _buildBottomControls(List<dynamic> pois) {
     final translations = AppLocalizations.of(context)!;
     return Positioned(
       bottom: 0,
@@ -511,14 +558,24 @@ class _TrailMapScreenState extends State<TrailMapScreen>
           children: [
             Align(
               alignment: Alignment.centerRight,
-              child: _buildAttribution(),
+              child: CompassButton(
+                tooltip: translations.compass_open,
+                onPressed: () => _openCompass(pois),
+              ),
             ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: _stopWalk,
-              icon: const Icon(Icons.outlined_flag),
-              label: Text(translations.finish_trail_button),
-            ),
+            if (_trailStarted) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: _buildAttribution(),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _stopWalk,
+                icon: const Icon(Icons.outlined_flag),
+                label: Text(translations.finish_trail_button),
+              ),
+            ],
           ],
         ),
       ),

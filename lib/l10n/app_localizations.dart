@@ -1051,6 +1051,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'© OpenStreetMap contributors'**
   String get map_osm_attribution;
+
+  /// No description provided for @compass_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass'**
+  String get compass_title;
+
+  /// No description provided for @compass_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open compass'**
+  String get compass_open;
+
+  /// No description provided for @compass_reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the compass'**
+  String get compass_reading;
+
+  /// No description provided for @compass_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the compass on this phone.'**
+  String get compass_unavailable;
+
+  /// No description provided for @compass_needs_location.
+  ///
+  /// In en, this message translates to:
+  /// **'The compass needs your location.'**
+  String get compass_needs_location;
+
+  /// No description provided for @compass_next_point.
+  ///
+  /// In en, this message translates to:
+  /// **'Next point'**
+  String get compass_next_point;
+
+  /// No description provided for @compass_straight_line.
+  ///
+  /// In en, this message translates to:
+  /// **'straight line'**
+  String get compass_straight_line;
+
+  /// No description provided for @compass_your_coordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coordinates'**
+  String get compass_your_coordinates;
+
+  /// No description provided for @compass_no_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not available yet'**
+  String get compass_no_location;
+
+  /// No description provided for @compass_dial_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading {degrees} degrees, {direction}.'**
+  String compass_dial_label(int degrees, String direction);
+
+  /// No description provided for @compass_dial_point_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Point {letter} is at {bearing} degrees.'**
+  String compass_dial_point_label(String letter, int bearing);
+
+  /// No description provided for @compass_direction_name.
+  ///
+  /// In en, this message translates to:
+  /// **'{point, select, n{North} nne{North-northeast} ne{Northeast} ene{East-northeast} e{East} ese{East-southeast} se{Southeast} sse{South-southeast} s{South} ssw{South-southwest} sw{Southwest} wsw{West-southwest} w{West} wnw{West-northwest} nw{Northwest} nnw{North-northwest} other{}}'**
+  String compass_direction_name(String point);
+
+  /// No description provided for @compass_direction_short.
+  ///
+  /// In en, this message translates to:
+  /// **'{point, select, n{N} nne{NNE} ne{NE} ene{ENE} e{E} ese{ESE} se{SE} sse{SSE} s{S} ssw{SSW} sw{SW} wsw{WSW} w{W} wnw{WNW} nw{NW} nnw{NNW} other{}}'**
+  String compass_direction_short(String point);
 }
 
 class _AppLocalizationsDelegate
