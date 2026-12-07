@@ -78,6 +78,8 @@
 
   "completed": "Completed",
   "change_language": "Change language",
+  "language_portuguese": "Português",
+  "language_english": "English",
   "change_password": "Change password",
   "current_password_label": "Current password",
   "new_password_label": "New password",

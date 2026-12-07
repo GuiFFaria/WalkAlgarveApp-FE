@@ -235,6 +235,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get change_language => 'Alterar idioma';
 
   @override
+  String get language_portuguese => 'Português';
+
+  @override
+  String get language_english => 'English';
+
+  @override
   String get change_password => 'Alterar palavra-passe';
 
   @override

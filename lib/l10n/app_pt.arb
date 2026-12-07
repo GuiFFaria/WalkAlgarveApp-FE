@@ -77,6 +77,8 @@
 
   "completed": "Concluídos",
   "change_language": "Alterar idioma",
+  "language_portuguese": "Português",
+  "language_english": "English",
   "change_password": "Alterar palavra-passe",
   "current_password_label": "Palavra-passe atual",
   "new_password_label": "Nova palavra-passe",
