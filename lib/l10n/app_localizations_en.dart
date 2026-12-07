@@ -546,4 +546,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get map_osm_attribution => '© OpenStreetMap contributors';
+
+  @override
+  String get compass_title => 'Compass';
+
+  @override
+  String get compass_open => 'Open compass';
+
+  @override
+  String get compass_reading => 'Reading the compass';
+
+  @override
+  String get compass_unavailable => 'Couldn\'t read the compass on this phone.';
+
+  @override
+  String get compass_needs_location => 'The compass needs your location.';
+
+  @override
+  String get compass_next_point => 'Next point';
+
+  @override
+  String get compass_straight_line => 'straight line';
+
+  @override
+  String get compass_your_coordinates => 'Your coordinates';
+
+  @override
+  String get compass_no_location => 'Location not available yet';
+
+  @override
+  String compass_dial_label(int degrees, String direction) {
+    return 'Heading $degrees degrees, $direction.';
+  }
+
+  @override
+  String compass_dial_point_label(String letter, int bearing) {
+    return 'Point $letter is at $bearing degrees.';
+  }
+
+  @override
+  String compass_direction_name(String point) {
+    String _temp0 = intl.Intl.selectLogic(point, {
+      'n': 'North',
+      'nne': 'North-northeast',
+      'ne': 'Northeast',
+      'ene': 'East-northeast',
+      'e': 'East',
+      'ese': 'East-southeast',
+      'se': 'Southeast',
+      'sse': 'South-southeast',
+      's': 'South',
+      'ssw': 'South-southwest',
+      'sw': 'Southwest',
+      'wsw': 'West-southwest',
+      'w': 'West',
+      'wnw': 'West-northwest',
+      'nw': 'Northwest',
+      'nnw': 'North-northwest',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String compass_direction_short(String point) {
+    String _temp0 = intl.Intl.selectLogic(point, {
+      'n': 'N',
+      'nne': 'NNE',
+      'ne': 'NE',
+      'ene': 'ENE',
+      'e': 'E',
+      'ese': 'ESE',
+      'se': 'SE',
+      'sse': 'SSE',
+      's': 'S',
+      'ssw': 'SSW',
+      'sw': 'SW',
+      'wsw': 'WSW',
+      'w': 'W',
+      'wnw': 'WNW',
+      'nw': 'NW',
+      'nnw': 'NNW',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

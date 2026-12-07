@@ -551,4 +551,90 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get map_osm_attribution => '© Contribuidores do OpenStreetMap';
+
+  @override
+  String get compass_title => 'Bússola';
+
+  @override
+  String get compass_open => 'Abrir bússola';
+
+  @override
+  String get compass_reading => 'A ler a bússola';
+
+  @override
+  String get compass_unavailable =>
+      'Não foi possível ler a bússola neste telemóvel.';
+
+  @override
+  String get compass_needs_location => 'A bússola precisa da sua localização.';
+
+  @override
+  String get compass_next_point => 'Próximo ponto';
+
+  @override
+  String get compass_straight_line => 'em linha reta';
+
+  @override
+  String get compass_your_coordinates => 'As suas coordenadas';
+
+  @override
+  String get compass_no_location => 'Localização ainda não disponível';
+
+  @override
+  String compass_dial_label(int degrees, String direction) {
+    return 'Rumo $degrees graus, $direction.';
+  }
+
+  @override
+  String compass_dial_point_label(String letter, int bearing) {
+    return 'O ponto $letter está a $bearing graus.';
+  }
+
+  @override
+  String compass_direction_name(String point) {
+    String _temp0 = intl.Intl.selectLogic(point, {
+      'n': 'Norte',
+      'nne': 'Norte-nordeste',
+      'ne': 'Nordeste',
+      'ene': 'Este-nordeste',
+      'e': 'Este',
+      'ese': 'Este-sudeste',
+      'se': 'Sudeste',
+      'sse': 'Sul-sudeste',
+      's': 'Sul',
+      'ssw': 'Sul-sudoeste',
+      'sw': 'Sudoeste',
+      'wsw': 'Oeste-sudoeste',
+      'w': 'Oeste',
+      'wnw': 'Oeste-noroeste',
+      'nw': 'Noroeste',
+      'nnw': 'Norte-noroeste',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String compass_direction_short(String point) {
+    String _temp0 = intl.Intl.selectLogic(point, {
+      'n': 'N',
+      'nne': 'NNE',
+      'ne': 'NE',
+      'ene': 'ENE',
+      'e': 'E',
+      'ese': 'ESE',
+      'se': 'SE',
+      'sse': 'SSE',
+      's': 'S',
+      'ssw': 'SSO',
+      'sw': 'SO',
+      'wsw': 'OSO',
+      'w': 'O',
+      'wnw': 'ONO',
+      'nw': 'NO',
+      'nnw': 'NNO',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }
