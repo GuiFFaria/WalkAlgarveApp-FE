@@ -826,4 +826,143 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clear_search_and_filters => 'Limpar pesquisa e filtros';
+
+  @override
+  String get condition_title => 'Estado do trilho';
+
+  @override
+  String get condition_good => 'Bom estado';
+
+  @override
+  String get condition_muddy => 'Lamacento';
+
+  @override
+  String get condition_overgrown => 'Vegetação densa';
+
+  @override
+  String get condition_obstacle => 'Obstáculo no caminho';
+
+  @override
+  String get condition_other => 'Outro';
+
+  @override
+  String get condition_still_there => 'Ainda está';
+
+  @override
+  String get condition_resolved => 'Resolvido';
+
+  @override
+  String condition_age(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Há $days dias',
+      one: 'Ontem',
+      zero: 'Hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String condition_confirmations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count caminhantes confirmam',
+      one: '1 caminhante confirma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String condition_see_all(int count) {
+    return 'Ver todos os relatos ($count)';
+  }
+
+  @override
+  String get condition_report => 'Reportar estado';
+
+  @override
+  String get condition_reports => 'Relatos';
+
+  @override
+  String get condition_last_days => 'Últimos 30 dias';
+
+  @override
+  String get condition_none => 'Sem relatos recentes';
+
+  @override
+  String get condition_none_body =>
+      'Se percorreu este trilho há pouco, conte como o encontrou.';
+
+  @override
+  String get condition_yours => 'O seu relato';
+
+  @override
+  String get condition_flag => 'Denunciar relato';
+
+  @override
+  String get condition_flagged => 'Denunciado';
+
+  @override
+  String get condition_flag_confirm => 'Denuncie relatos falsos ou ofensivos.';
+
+  @override
+  String get condition_flag_action => 'Denunciar';
+
+  @override
+  String get condition_question => 'Como está o trilho?';
+
+  @override
+  String get condition_note => 'Nota (opcional)';
+
+  @override
+  String get condition_note_hint => 'O que encontrou e onde?';
+
+  @override
+  String get condition_visibility =>
+      'O seu relato fica visível para outros utilizadores durante 30 dias.';
+
+  @override
+  String get condition_publish => 'Publicar relato';
+
+  @override
+  String get condition_published => 'Relato publicado.';
+
+  @override
+  String get condition_answer_sent => 'Obrigado pela resposta.';
+
+  @override
+  String get condition_offline =>
+      'Sem ligação. É preciso ligação para reportar ou responder.';
+
+  @override
+  String get condition_needs_connection => 'É preciso ligação à internet.';
+
+  @override
+  String get condition_load_failed => 'Não foi possível carregar os relatos.';
+
+  @override
+  String get condition_no_recent_walk =>
+      'Só quem percorreu este trilho nos últimos 7 dias o pode reportar. Se está a percorrê-lo, termine primeiro a caminhada.';
+
+  @override
+  String get condition_report_flagged =>
+      'O seu relato deste trilho foi denunciado. Ainda não pode publicar outro.';
+
+  @override
+  String get condition_own_report =>
+      'Não pode responder ao seu próprio relato.';
+
+  @override
+  String get condition_already_voted => 'Já respondeu a este relato.';
+
+  @override
+  String get condition_already_flagged => 'Já denunciou este relato.';
+
+  @override
+  String get condition_gone => 'Este relato já não está ativo.';
+
+  @override
+  String get condition_send_failed => 'Não foi possível enviar. Tente de novo.';
 }

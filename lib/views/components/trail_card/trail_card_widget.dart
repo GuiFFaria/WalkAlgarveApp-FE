@@ -7,6 +7,7 @@ import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeh
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
 import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/views/screens/trail_conditions/condition_text.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_details_screen.dart';
 
 class TrailCardWidget extends StatelessWidget {
@@ -22,6 +23,9 @@ class TrailCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
+    // Rebuilds on return, as a screen above may have changed the condition.
+    ModalRoute.isCurrentOf(context);
+    final condition = TrailHelper.activeCondition(trail);
     final isFavorite = TrailHelper.isFavorite(trail);
     final locale = context.watch<LocaleProvider>().locale.languageCode;
     final theme = Theme.of(context);
@@ -76,6 +80,15 @@ class TrailCardWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: theme.textTheme.titleLarge),
+                      if (condition != null) ...[
+                        const SizedBox(height: 8),
+                        InfoChipWidget(
+                          icon: Icons.warning_amber,
+                          label: conditionTagLabel(translations, condition),
+                          background: colors.secondaryContainer,
+                          foreground: colors.onSecondaryContainer,
+                        ),
+                      ],
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,

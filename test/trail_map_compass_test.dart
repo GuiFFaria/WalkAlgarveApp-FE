@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:walk_algarve_app/views/screens/trail_conditions/trail_conditions_screen.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
@@ -65,6 +66,23 @@ Future<void> walking(
 }
 
 void main() {
+  testWidgets('the map leads to the condition reports and back to the walk', (
+    tester,
+  ) async {
+    await walking(tester, (settle) async {
+      await tester.tap(find.byTooltip(en.condition_reports));
+      await settle();
+      await settle();
+      expect(find.byType(TrailConditionsScreen), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await settle();
+      await settle();
+      expect(find.byType(TrailConditionsScreen), findsNothing);
+      expect(find.text(en.finish_trail_button), findsOneWidget);
+    });
+  });
+
   testWidgets('the map button opens the compass on the next point', (
     tester,
   ) async {

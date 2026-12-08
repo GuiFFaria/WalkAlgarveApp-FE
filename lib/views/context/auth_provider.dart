@@ -7,6 +7,7 @@ import 'package:walk_algarve_app/views/helpers/favorite_trails_store.dart';
 import 'package:walk_algarve_app/views/helpers/profile_picture_store.dart';
 import 'package:walk_algarve_app/views/helpers/trail_cache.dart';
 import 'package:walk_algarve_app/views/helpers/trail_history_store.dart';
+import 'package:walk_algarve_app/views/helpers/condition_store.dart';
 
 enum _Renewal { renewed, rejected, unavailable }
 
@@ -76,6 +77,7 @@ class AuthProvider extends ChangeNotifier {
     await prefs.remove(ProfilePictureStore.cacheKey);
     await prefs.remove(TrailHistoryStore.cacheKey);
     await TrailCache.clear();
+    await ConditionStore.clear();
     print("🚪 Logged out, tokens cleared.");
     notifyListeners();
   }
