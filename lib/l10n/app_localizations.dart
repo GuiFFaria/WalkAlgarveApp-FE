@@ -1285,6 +1285,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
+
+  /// No description provided for @search_trails.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trails'**
+  String get search_trails;
+
+  /// No description provided for @clear_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clear_search;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @filter_difficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get filter_difficulty;
+
+  /// No description provided for @filter_max_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum distance · {value}'**
+  String filter_max_distance(String value);
+
+  /// No description provided for @filter_max_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum duration · {value}'**
+  String filter_max_duration(String value);
+
+  /// No description provided for @filter_no_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'no limit'**
+  String get filter_no_limit;
+
+  /// No description provided for @filter_up_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {value}'**
+  String filter_up_to(String value);
+
+  /// No description provided for @filter_route_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Route type'**
+  String get filter_route_type;
+
+  /// No description provided for @filter_all_routes.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filter_all_routes;
+
+  /// No description provided for @filter_circular.
+  ///
+  /// In en, this message translates to:
+  /// **'Circular'**
+  String get filter_circular;
+
+  /// No description provided for @filter_linear.
+  ///
+  /// In en, this message translates to:
+  /// **'Linear'**
+  String get filter_linear;
+
+  /// No description provided for @filter_bikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Bikes'**
+  String get filter_bikes;
+
+  /// No description provided for @filter_bikes_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Only trails that allow them'**
+  String get filter_bikes_only;
+
+  /// No description provided for @sort_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sort_by;
+
+  /// No description provided for @sort_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get sort_distance;
+
+  /// No description provided for @sort_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get sort_duration;
+
+  /// No description provided for @sort_difficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get sort_difficulty;
+
+  /// No description provided for @sort_rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get sort_rating;
+
+  /// No description provided for @clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clear_filters;
+
+  /// No description provided for @show_trails.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 trail} other{Show {count} trails}}'**
+  String show_trails(int count);
+
+  /// No description provided for @trails_sorted_by.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trail} other{{count} trails}} · sorted by {sort}'**
+  String trails_sorted_by(int count, String sort);
+
+  /// No description provided for @no_trails_found.
+  ///
+  /// In en, this message translates to:
+  /// **'No trails found'**
+  String get no_trails_found;
+
+  /// No description provided for @no_trails_found_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or remove some filters.'**
+  String get no_trails_found_body;
+
+  /// No description provided for @clear_search_and_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get clear_search_and_filters;
 }
 
 class _AppLocalizationsDelegate

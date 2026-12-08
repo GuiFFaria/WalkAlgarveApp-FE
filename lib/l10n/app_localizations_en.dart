@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -722,4 +721,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get search_trails => 'Search trails';
+
+  @override
+  String get clear_search => 'Clear search';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get filter_difficulty => 'Difficulty';
+
+  @override
+  String filter_max_distance(String value) {
+    return 'Maximum distance · $value';
+  }
+
+  @override
+  String filter_max_duration(String value) {
+    return 'Maximum duration · $value';
+  }
+
+  @override
+  String get filter_no_limit => 'no limit';
+
+  @override
+  String filter_up_to(String value) {
+    return 'Up to $value';
+  }
+
+  @override
+  String get filter_route_type => 'Route type';
+
+  @override
+  String get filter_all_routes => 'All';
+
+  @override
+  String get filter_circular => 'Circular';
+
+  @override
+  String get filter_linear => 'Linear';
+
+  @override
+  String get filter_bikes => 'Bikes';
+
+  @override
+  String get filter_bikes_only => 'Only trails that allow them';
+
+  @override
+  String get sort_by => 'Sort by';
+
+  @override
+  String get sort_distance => 'Distance';
+
+  @override
+  String get sort_duration => 'Duration';
+
+  @override
+  String get sort_difficulty => 'Difficulty';
+
+  @override
+  String get sort_rating => 'Rating';
+
+  @override
+  String get clear_filters => 'Clear filters';
+
+  @override
+  String show_trails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count trails',
+      one: 'Show 1 trail',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trails_sorted_by(int count, String sort) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trails',
+      one: '1 trail',
+    );
+    return '$_temp0 · sorted by $sort';
+  }
+
+  @override
+  String get no_trails_found => 'No trails found';
+
+  @override
+  String get no_trails_found_body => 'Try another name or remove some filters.';
+
+  @override
+  String get clear_search_and_filters => 'Clear search and filters';
 }
