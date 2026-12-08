@@ -21,6 +21,18 @@ class TrailHelper {
     return value == null ? null : '$value h';
   }
 
+  static double? distanceKm(Map<String, dynamic> trail) =>
+      _value(_properties(trail)['distance_km']);
+
+  static double? durationHours(Map<String, dynamic> trail) =>
+      _value(_properties(trail)['duration_min']);
+
+  /// The difficulties the app knows, easiest first.
+  static const difficulties = ['easy', 'moderate', 'hard'];
+
+  static String? difficultyKey(Map<String, dynamic> trail) =>
+      _text(_properties(trail)['difficulty'])?.toLowerCase();
+
   static String? type(Map<String, dynamic> trail) {
     final value = _text(_properties(trail)['trail_type']);
     if (value == null) return null;
@@ -105,8 +117,11 @@ class TrailHelper {
     return text.isEmpty ? null : text;
   }
 
+  static double? _value(Object? value) =>
+      double.tryParse(value?.toString() ?? '');
+
   static String? _number(Object? value, String locale) {
-    final number = num.tryParse(value?.toString() ?? '');
+    final number = _value(value);
     return number == null ? null : NumberFormat('0.##', locale).format(number);
   }
 }

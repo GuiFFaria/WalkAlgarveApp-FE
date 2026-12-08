@@ -19,6 +19,13 @@ Displays all trails belonging to a specific zone:
 - Pull-to-refresh support
 - Offline fallback with cached data and an offline banner
 - Header with a back button, the zone's name and the language switch
+- Search by name in the current language, ignoring case and accents
+- Filter icon in the header, with the number of active filters, opening a bottom sheet:
+  difficulty, maximum distance and duration, circular or linear, bikes, and the sort
+  order (distance by default; duration, difficulty or rating). Trails without the value
+  go last, and are hidden by a filter on it
+- Search, filters and sorting work on the loaded or saved list, last until the screen is
+  closed and never change what is saved
 
 ---
 

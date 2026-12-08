@@ -32,6 +32,7 @@ String token(Duration expiresIn) {
 final valid = token(const Duration(hours: 1));
 
 Map<String, dynamic> trail({
+  int id = 1,
   String name = 'Seven Valleys',
   Map<String, dynamic> facts = const {
     'distance_km': 12.0,
@@ -43,7 +44,7 @@ Map<String, dynamic> trail({
   bool favorite = false,
 }) =>
     {
-      'id': 1,
+      'id': id,
       'properties': {
         'name': name,
         'description': 'A walk along the cliffs.',
@@ -108,10 +109,41 @@ Future<List<http.Request>> openList(
             if (api != null) return api(request);
             return request.method == 'POST'
                 ? http.Response('{"is_favorite": true}', postStatus)
-                : http.Response(jsonEncode(trails), 200);
+                : http.Response(jsonEncode(trails), 200, headers: {
+                    'content-type': 'application/json; charset=utf-8',
+                  });
           }));
   return requests;
 }
+
+List<Map<String, dynamic>> twoTrails() => [
+      trail(),
+      trail(id: 2, name: 'São Brás Loop', facts: {
+        'distance_km': 4.0,
+        'duration_min': 2,
+        'trail_type': 'CIRCULAR',
+        'difficulty': 'Easy',
+        'is_bike_friendly': false,
+      }),
+    ];
+
+Future<void> tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Opens the sheet, taps the options and applies them.
+Future<void> choose(WidgetTester tester, List<String> options) async {
+  await tap(tester, find.byTooltip(en.filters));
+  for (final option in options) {
+    await tap(tester, find.widgetWithText(ChoiceChip, option));
+  }
+  await tap(tester, find.byType(FilledButton));
+}
+
+Finder chip(String label) => find.widgetWithText(InputChip, label);
 
 void main() {
   setUp(() {
@@ -409,7 +441,7 @@ void main() {
 
   testWidgets('pull to refresh asks for the trails again', (tester) async {
     final requests = await openList(tester, [trail()], then: () async {
-      await tester.fling(find.byType(ListView), const Offset(0, 500), 1000);
+      await tester.fling(find.byType(CustomScrollView), const Offset(0, 500), 1000);
       await tester.pumpAndSettle();
     });
 
@@ -504,6 +536,200 @@ void main() {
       });
 
       expect(requests, isEmpty);
+    });
+  });
+
+  group('searching and filtering', () {
+    testWidgets('typing a name narrows the list without accents',
+        (tester) async {
+      await openList(tester, twoTrails(), then: () async {
+        await tester.enterText(find.byType(TextField), 'sao bras');
+        await tester.pumpAndSettle();
+
+        expect(find.text('São Brás Loop'), findsOneWidget);
+        expect(find.text('Seven Valleys'), findsNothing);
+
+        await tap(tester, find.byTooltip(en.clear_search));
+        expect(find.text('Seven Valleys'), findsOneWidget);
+      });
+    });
+
+    testWidgets('trails start sorted by distance', (tester) async {
+      await openList(tester, twoTrails(), then: () async {
+        expect(find.text(en.trails_sorted_by(2, 'distance')), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text('São Brás Loop')).dy,
+          lessThan(tester.getTopLeft(find.text('Seven Valleys')).dy),
+        );
+      });
+    });
+
+    testWidgets('filters show as chips, are counted and can be removed',
+        (tester) async {
+      await openList(tester, twoTrails(), then: () async {
+        await choose(tester, [en.difficulty_easy, en.filter_circular]);
+
+        expect(find.text('Seven Valleys'), findsNothing);
+        expect(chip(en.difficulty_easy), findsOneWidget);
+        expect(chip(en.filter_circular), findsOneWidget);
+        expect(find.descendant(
+            of: find.byType(Badge), matching: find.text('2')), findsOneWidget);
+
+        tester.widget<InputChip>(chip(en.difficulty_easy)).onDeleted!();
+        await tester.pumpAndSettle();
+        tester.widget<InputChip>(chip(en.filter_circular)).onDeleted!();
+        await tester.pumpAndSettle();
+
+        expect(find.text('Seven Valleys'), findsOneWidget);
+        expect(find.byType(InputChip), findsNothing);
+      });
+    });
+
+    testWidgets('the sheet applies only on its button and can clear all',
+        (tester) async {
+      await openList(tester, twoTrails(), then: () async {
+        await tap(tester, find.byTooltip(en.filters));
+        await tap(tester,
+            find.widgetWithText(ChoiceChip, en.filter_bikes_only));
+        expect(find.text(en.show_trails(1)), findsOneWidget);
+
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+        expect(find.byType(InputChip), findsNothing);
+
+        await choose(tester, [en.filter_bikes_only, en.difficulty_moderate]);
+        expect(find.byType(InputChip), findsNWidgets(2));
+
+        await tap(tester, find.byTooltip(en.filters));
+        await tap(tester, find.text(en.clear_filters));
+        await tap(tester, find.byType(FilledButton));
+        expect(find.byType(InputChip), findsNothing);
+        expect(find.text('São Brás Loop'), findsOneWidget);
+      });
+    });
+
+    testWidgets('a slider sets a maximum distance', (tester) async {
+      await openList(tester, twoTrails(), then: () async {
+        await tap(tester, find.byTooltip(en.filters));
+        final distance = find.byType(Slider).first;
+        tester.widget<Slider>(distance).onChanged!(5);
+        await tester.pumpAndSettle();
+        await tap(tester, find.byType(FilledButton));
+
+        expect(chip(en.filter_up_to('5 km')), findsOneWidget);
+        expect(find.text('Seven Valleys'), findsNothing);
+      });
+    });
+
+    testWidgets('no match offers to clear the search and filters',
+        (tester) async {
+      await openList(tester, twoTrails(), then: () async {
+        await choose(tester, [en.filter_circular]);
+        await tester.enterText(find.byType(TextField), 'valleys');
+        await tester.pumpAndSettle();
+        expect(find.text(en.no_trails_found), findsOneWidget);
+
+        await tap(tester, find.text(en.clear_search_and_filters));
+
+        expect(find.text('Seven Valleys'), findsOneWidget);
+        expect(find.text('São Brás Loop'), findsOneWidget);
+        expect(find.byType(InputChip), findsNothing);
+        expect(find.text('valleys'), findsNothing);
+      });
+    });
+
+    testWidgets('pulling to refresh keeps the search and filters',
+        (tester) async {
+      final requests = await openList(tester, twoTrails(), then: () async {
+        await choose(tester, [en.filter_circular]);
+        await tester.enterText(find.byType(TextField), 'loop');
+        await tester.pumpAndSettle();
+
+        await tester.fling(
+            find.text('São Brás Loop'), const Offset(0, 500), 1000);
+        await tester.pumpAndSettle();
+
+        expect(chip(en.filter_circular), findsOneWidget);
+        expect(find.text('loop'), findsOneWidget);
+        expect(find.text('Seven Valleys'), findsNothing);
+      });
+
+      expect(requests.where((r) => r.method == 'GET'), hasLength(2));
+    });
+
+    testWidgets('a favorite changed while filtered keeps the hidden trails',
+        (tester) async {
+      connectivity('none');
+      SharedPreferences.setMockInitialValues({
+        'auth_token': valid,
+        'cached_trails_zone_3': jsonEncode(twoTrails()),
+      });
+
+      await openList(tester, [], then: () async {
+        await choose(tester, [en.filter_circular]);
+        expect(find.text('Seven Valleys'), findsNothing);
+
+        await tap(tester, find.byTooltip(en.favorite_add));
+      });
+
+      final prefs = await SharedPreferences.getInstance();
+      final saved = jsonDecode(prefs.getString('cached_trails_zone_3')!);
+      expect((saved as List).map((t) => t['id']), [1, 2]);
+    });
+
+    testWidgets('the sheet is in Portuguese on a short screen',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await http.runWithClient(() async {
+        await show(tester, const TrailsListScreen(zone: zone), language: 'pt');
+        await tap(tester, find.byTooltip(pt.filters));
+
+        expect(find.text(pt.filter_route_type), findsOneWidget);
+        expect(find.text(pt.show_trails(2)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }, () => MockClient((_) async =>
+          http.Response.bytes(utf8.encode(jsonEncode(twoTrails())), 200,
+              headers: {'content-type': 'application/json; charset=utf-8'})));
+    });
+
+    testWidgets('many filters and the keyboard fit a small screen',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      connectivity('none');
+      SharedPreferences.setMockInitialValues({
+        'auth_token': valid,
+        'cached_trails_zone_3': jsonEncode(twoTrails()),
+      });
+
+      await http.runWithClient(() async {
+        await show(tester, const TrailsListScreen(zone: zone), language: 'pt');
+        await tap(tester, find.byTooltip(pt.filters));
+        for (final option in [
+          pt.difficulty_easy,
+          pt.difficulty_moderate,
+          pt.difficulty_hard,
+          pt.filter_circular,
+          pt.filter_bikes_only,
+        ]) {
+          await tap(tester, find.widgetWithText(ChoiceChip, option));
+        }
+        await tap(tester, find.byType(FilledButton));
+        tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        // Below the chips, so it has to be scrolled to.
+        await tester.drag(
+            find.byType(CustomScrollView), const Offset(0, -600));
+        await tester.pumpAndSettle();
+        await tap(tester, find.text(pt.clear_search_and_filters));
+        expect(find.byType(InputChip), findsNothing);
+      }, () => MockClient((_) async => http.Response('[]', 200)));
     });
   });
 }

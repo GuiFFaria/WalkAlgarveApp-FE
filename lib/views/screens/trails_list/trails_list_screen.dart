@@ -18,6 +18,9 @@ import 'package:walk_algarve_app/views/components/screen_header/screen_header_wi
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/trail_card/trail_card_widget.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/trail_filter.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/trail_filter_chips.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/trail_filter_sheet.dart';
 
 class TrailsListScreen extends StatefulWidget {
   final Map<String, dynamic> zone;
@@ -33,6 +36,10 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
   bool isLoading = true;
   bool isOffline = false;
 
+  // Never applied to [trails] itself, which is what gets cached.
+  TrailFilter filter = const TrailFilter();
+  final _search = TextEditingController();
+
   late final AuthProvider _auth;
   late final FavoritesStore _favorites;
 
@@ -46,6 +53,34 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
     _auth = context.read<AuthProvider>();
     _favorites = FavoritesStore(refreshToken: _auth.tryRefreshAccessToken);
     loadTrails();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> _matching(TrailFilter filter, String locale) =>
+      filterTrails(trails, filter, query: _search.text, locale: locale);
+
+  Future<void> openFilters(String locale) async {
+    FocusScope.of(context).unfocus();
+    final chosen = await showTrailFilterSheet(
+      context,
+      filter: filter,
+      trails: trails,
+      locale: locale,
+      count: (draft) => _matching(draft, locale).length,
+    );
+    if (chosen != null && mounted) setState(() => filter = chosen);
+  }
+
+  void clearSearchAndFilters() {
+    setState(() {
+      _search.clear();
+      filter = TrailFilter(sort: filter.sort);
+    });
   }
 
   /// 🌐 Carrega trilhos (API se online, cache se offline)
@@ -219,16 +254,30 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
               subtitle: translations.zone_subtitle(
                 ZoneHelper.name(widget.zone, locale),
               ),
-              actions: const [LanguageSwitchWidget()],
+              actions: [
+                const LanguageSwitchWidget(),
+                if (!isLoading && trails.isNotEmpty)
+                  Badge.count(
+                    count: filter.activeCount,
+                    isLabelVisible: filter.activeCount > 0,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    textColor: Theme.of(context).colorScheme.onPrimary,
+                    child: SquareIconButtonWidget(
+                      icon: Icons.filter_list,
+                      tooltip: translations.filters,
+                      onPressed: () => openFilters(locale),
+                    ),
+                  ),
+              ],
             ),
-            Expanded(child: _buildBody(context)),
+            Expanded(child: _buildBody(context, locale)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
+  Widget _buildBody(BuildContext context, String locale) {
     final translations = AppLocalizations.of(context)!;
 
     if (isLoading) {
@@ -258,19 +307,98 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: loadTrails,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-        children: [
-          if (isOffline) banner,
-          for (final trail in trails)
-            TrailCardWidget(
-              trail,
-              key: ValueKey(trail["id"]),
-              onFavoritePressed: () => toggleFavorite(trail),
+    final matches = _matching(filter, locale);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: _buildSearchField(translations),
+        ),
+        // Only the search stays put: with the keyboard open, a small screen
+        // has no room to pin the chips too.
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: loadTrails,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                  sliver: SliverList.list(
+                    children: [
+                      if (filter.activeCount > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: TrailFilterChips(
+                            filter: filter,
+                            locale: locale,
+                            onChanged: (changed) =>
+                                setState(() => filter = changed),
+                          ),
+                        ),
+                      if (isOffline) banner,
+                      if (matches.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            translations.trails_sorted_by(
+                              matches.length,
+                              trailSortLabel(filter.sort, translations)
+                                  .toLowerCase(),
+                            ),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      for (final trail in matches)
+                        TrailCardWidget(
+                          trail,
+                          key: ValueKey(trail["id"]),
+                          onFavoritePressed: () => toggleFavorite(trail),
+                        ),
+                    ],
+                  ),
+                ),
+                if (matches.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyStateWidget(
+                      icon: Icons.search_off,
+                      title: translations.no_trails_found,
+                      body: translations.no_trails_found_body,
+                      action: FilledButton(
+                        onPressed: clearSearchAndFilters,
+                        child: Text(translations.clear_search_and_filters),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-        ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchField(AppLocalizations translations) {
+    return TextField(
+      controller: _search,
+      textInputAction: TextInputAction.search,
+      onChanged: (_) => setState(() {}),
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      decoration: InputDecoration(
+        hintText: translations.search_trails,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _search.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: translations.clear_search,
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(_search.clear),
+              ),
       ),
     );
   }

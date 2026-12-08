@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -729,4 +728,102 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get delete => 'Apagar';
+
+  @override
+  String get search_trails => 'Pesquisar trilhos';
+
+  @override
+  String get clear_search => 'Limpar pesquisa';
+
+  @override
+  String get filters => 'Filtros';
+
+  @override
+  String get filter_difficulty => 'Dificuldade';
+
+  @override
+  String filter_max_distance(String value) {
+    return 'Distância máxima · $value';
+  }
+
+  @override
+  String filter_max_duration(String value) {
+    return 'Duração máxima · $value';
+  }
+
+  @override
+  String get filter_no_limit => 'sem limite';
+
+  @override
+  String filter_up_to(String value) {
+    return 'Até $value';
+  }
+
+  @override
+  String get filter_route_type => 'Tipo de percurso';
+
+  @override
+  String get filter_all_routes => 'Todos';
+
+  @override
+  String get filter_circular => 'Circular';
+
+  @override
+  String get filter_linear => 'Linear';
+
+  @override
+  String get filter_bikes => 'Bicicletas';
+
+  @override
+  String get filter_bikes_only => 'Só trilhos que aceitam';
+
+  @override
+  String get sort_by => 'Ordenar por';
+
+  @override
+  String get sort_distance => 'Distância';
+
+  @override
+  String get sort_duration => 'Duração';
+
+  @override
+  String get sort_difficulty => 'Dificuldade';
+
+  @override
+  String get sort_rating => 'Avaliação';
+
+  @override
+  String get clear_filters => 'Limpar filtros';
+
+  @override
+  String show_trails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count trilhos',
+      one: 'Ver 1 trilho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trails_sorted_by(int count, String sort) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trilhos',
+      one: '1 trilho',
+    );
+    return '$_temp0 · ordenado por $sort';
+  }
+
+  @override
+  String get no_trails_found => 'Nenhum trilho encontrado';
+
+  @override
+  String get no_trails_found_body =>
+      'Experimente outro nome ou retire alguns filtros.';
+
+  @override
+  String get clear_search_and_filters => 'Limpar pesquisa e filtros';
 }
