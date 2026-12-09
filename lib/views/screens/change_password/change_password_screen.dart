@@ -1,7 +1,5 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
@@ -10,7 +8,7 @@ import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_fiel
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/utils/api_error_message.dart';
-import 'package:walk_algarve_app/services/authorized_request.dart';
+import 'package:walk_algarve_app/data/auth_api.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -66,19 +64,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (!mounted) return;
 
     final auth = context.read<AuthProvider>();
-    final url = Uri.parse(
-      '${dotenv.env['API_BASE_URL']}/auth/change-password/',
-    );
     setState(() => _isLoading = true);
 
     http.Response? response;
     try {
-      response = await sendAuthorized(
-        (headers) => http.post(
-          url,
-          headers: headers,
-          body: jsonEncode({'current_password': current, 'new_password': next}),
-        ),
+      response = await changePasswordRequest(
+        current,
+        next,
         auth.tryRefreshAccessToken,
       );
     } catch (_) {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
+import 'package:walk_algarve_app/data/auth_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
@@ -32,7 +31,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final translations = AppLocalizations.of(context)!;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    String baseUrl = dotenv.env['API_BASE_URL']!;
 
     if (email.isEmpty || password.isEmpty) {
       showAppSnackBar(context, translations.fill_all_fields);
@@ -44,14 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      final url = Uri.parse("$baseUrl/auth/login/");
-      print("🌍 Sending login request to: $url");
-
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email, 'password': password}),
-      );
+      final response = await loginRequest(email, password);
 
       print("📡 Response status: ${response.statusCode}");
       print("📦 Response body: ${response.body}");

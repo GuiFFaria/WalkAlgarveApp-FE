@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
+import 'package:walk_algarve_app/data/auth_api.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
@@ -42,7 +40,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
-    final String baseUrl = dotenv.env['API_BASE_URL']!;
 
     if (username.isEmpty ||
         email.isEmpty ||
@@ -69,18 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      final url = Uri.parse('$baseUrl/auth/register/');
-      print("📡 Attempting registration at: $url");
-
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'username': username,
-          'email': email,
-          'password': password,
-        }),
-      );
+      final response = await registerRequest(username, email, password);
 
       print("📦 Response status: ${response.statusCode}");
       print("📦 Response body: ${response.body}");

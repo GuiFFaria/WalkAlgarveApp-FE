@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
+import 'package:walk_algarve_app/data/trails_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
@@ -106,16 +105,7 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
   /// 🛰️ Busca trilhos da API
   Future<void> fetchTrailsFromApi({bool keepSavedFavorites = false}) async {
     try {
-      final baseUrl = dotenv.env['API_BASE_URL']!;
-      final url = Uri.parse("$baseUrl/trails/?zone=$zoneId");
-
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
-
-      final response = await http.get(
-        url,
-        headers: token != null ? {'Authorization': 'Bearer $token'} : {},
-      );
+      final response = await fetchTrailsOfZone(zoneId);
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
