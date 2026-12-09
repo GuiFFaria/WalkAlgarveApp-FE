@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/condition_store.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
+import 'package:walk_algarve_app/data/condition_store.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_text.dart';
 
 /// One trail's reports, as shown by a screen.

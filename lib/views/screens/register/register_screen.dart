@@ -7,9 +7,9 @@ import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.da
 import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
-import 'package:walk_algarve_app/views/helpers/api_error_message.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
+import 'package:walk_algarve_app/utils/api_error_message.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {

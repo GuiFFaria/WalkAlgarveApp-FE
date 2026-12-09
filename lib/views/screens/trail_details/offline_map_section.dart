@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
-import 'package:walk_algarve_app/views/helpers/offline_maps/map_size.dart';
+import 'package:walk_algarve_app/services/offline_maps/map_size.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/trail_map_screen.functions.dart';
 
 /// Downloads the trail's map, and says whether it is on the phone.

@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
-import 'package:walk_algarve_app/views/helpers/offline_maps/tile_grid.dart';
+import 'package:walk_algarve_app/services/offline_maps/tile_grid.dart';
 
 import 'offline_maps_support.dart';
 

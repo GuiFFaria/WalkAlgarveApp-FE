@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
 
 /// How a badge is named and drawn, shared by the list and the celebration.
 extension BadgeStyle on BadgeStatus {

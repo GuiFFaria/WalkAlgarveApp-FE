@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dart';
-import 'package:walk_algarve_app/views/helpers/zone_helper.dart';
+import 'package:walk_algarve_app/utils/zone_helper.dart';
 
 /// A zone's municipality and whether the user owns it.
 class ZoneTagsWidget extends StatelessWidget {

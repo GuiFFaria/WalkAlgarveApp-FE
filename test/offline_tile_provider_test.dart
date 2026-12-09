@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk_algarve_app/views/helpers/offline_maps/offline_tile_provider.dart';
+import 'package:walk_algarve_app/services/offline_maps/offline_tile_provider.dart';
 
 void main() {
   late Directory folder;

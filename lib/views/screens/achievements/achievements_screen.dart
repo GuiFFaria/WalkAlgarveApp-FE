@@ -6,9 +6,9 @@ import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_wi
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
-import 'package:walk_algarve_app/views/helpers/achievements_store.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
+import 'package:walk_algarve_app/data/achievements_store.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
 import 'package:walk_algarve_app/views/screens/achievements/badge_celebration.dart';
 import 'package:walk_algarve_app/views/screens/achievements/badges_section.dart';
 import 'package:walk_algarve_app/views/screens/achievements/passport_section.dart';

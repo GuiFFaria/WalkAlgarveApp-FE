@@ -4,10 +4,10 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'package:walk_algarve_app/views/helpers/walk_format.dart';
-import 'package:walk_algarve_app/views/helpers/weekly_summary.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
+import 'package:walk_algarve_app/utils/walk_format.dart';
+import 'package:walk_algarve_app/models/weekly_summary.dart';
 import 'package:walk_algarve_app/views/screens/achievements/badge_style.dart';
 
 /// Where a tapped notification leads.

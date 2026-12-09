@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
 
 /// The trails the user has completed, one stamp each, in the order earned.
 class PassportSection extends StatelessWidget {

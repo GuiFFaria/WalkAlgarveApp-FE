@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:walk_algarve_app/views/helpers/offline_maps/tile_grid.dart';
+import 'package:walk_algarve_app/services/offline_maps/tile_grid.dart';
 
 void main() {
   const start = LatLng(37.09, -8.42);

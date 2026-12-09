@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
 
 const connectivityChannel =
     MethodChannel('dev.fluttercommunity.plus/connectivity');

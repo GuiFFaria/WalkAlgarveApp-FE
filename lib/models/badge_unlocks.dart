@@ -1,4 +1,4 @@
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
 
 /// What a reading of the badges adds to those already seen.
 class BadgeDiff {

@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
-import 'package:walk_algarve_app/views/helpers/local_notifications_gateway.dart';
-import 'package:walk_algarve_app/views/helpers/notifications_service.dart';
-import 'package:walk_algarve_app/views/helpers/weekly_summary.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
+import 'package:walk_algarve_app/services/local_notifications_gateway.dart';
+import 'package:walk_algarve_app/services/notifications_service.dart';
+import 'package:walk_algarve_app/models/weekly_summary.dart';
 
 import 'notifications_support.dart';
 

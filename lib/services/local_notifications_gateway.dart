@@ -1,7 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/timezone.dart' as tz;
-import 'package:walk_algarve_app/views/helpers/notifications_service.dart';
+import 'package:walk_algarve_app/services/notifications_service.dart';
 
 /// The device's notifications, through flutter_local_notifications.
 class LocalNotificationsGateway implements NotificationsGateway {

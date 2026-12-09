@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/achievements_store.dart';
+import 'package:walk_algarve_app/data/achievements_store.dart';
 
 import 'achievements_support.dart';
 

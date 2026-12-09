@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/poi_messages_store.dart';
+import 'package:walk_algarve_app/data/poi_messages_store.dart';
 
 /// An error line that screen readers announce when it appears.
 class PoiErrorText extends StatelessWidget {

@@ -6,12 +6,12 @@ import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
-import 'package:walk_algarve_app/views/helpers/code_point_limit.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
-import 'package:walk_algarve_app/views/helpers/review_store.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/utils/code_point_limit.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
+import 'package:walk_algarve_app/data/review_store.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_reviews/trail_reviews_screen.dart';
 

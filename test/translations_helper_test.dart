@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 
 // Decoded from JSON so the types match what the API responses produce.
 Map<String, dynamic> trail(String properties) =>

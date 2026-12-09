@@ -10,8 +10,8 @@ import 'package:walk_algarve_app/views/components/load_failure/load_failure_widg
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
-import 'package:walk_algarve_app/views/helpers/achievements_store.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
+import 'package:walk_algarve_app/data/achievements_store.dart';
 
 /// Every points entry of the user, newest first, read a page at a time.
 class PointsHistoryScreen extends StatefulWidget {

@@ -9,9 +9,9 @@ import 'package:walk_algarve_app/views/components/square_icon_button/square_icon
 import 'package:walk_algarve_app/views/components/zone_tags/zone_tags_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
-import 'package:walk_algarve_app/views/helpers/zone_helper.dart';
-import 'package:walk_algarve_app/views/helpers/zone_unlock.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/utils/zone_helper.dart';
+import 'package:walk_algarve_app/data/zone_unlock.dart';
 import 'package:walk_algarve_app/views/screens/trails_list/trails_list_screen.dart';
 import 'package:walk_algarve_app/views/screens/zone_details/unlock_zone_sheet.dart';
 

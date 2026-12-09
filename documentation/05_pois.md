@@ -2,7 +2,7 @@
 
 **Files:**
 - `lib/views/screens/trail_map_screen.dart`
-- `lib/views/components/poi_info_popup.dart`
+- `lib/views/screens/trail_map/poi_info_popup.dart`
 
 ---
 
@@ -40,7 +40,7 @@ close button, with five tabs. It always opens on About.
 | **Geology** | Geological features of the area |
 | **Messages** | Messages saved on the server for this point, newest first, and an input to add one |
 
-- Messages (`views/helpers/poi_messages_store.dart`, `GET`/`POST /pois/{id}/messages/`)
+- Messages (`data/poi_messages_store.dart`, `GET`/`POST /pois/{id}/messages/`)
   are read when the tab is opened and are not cached or queued: both need a connection.
   A message has up to 500 characters, and the typed text stays if sending fails
 - Name and content follow the app language (`properties.translations[]`); a tab without

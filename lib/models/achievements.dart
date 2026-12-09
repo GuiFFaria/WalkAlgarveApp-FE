@@ -1,4 +1,4 @@
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 
 enum BadgeTrack { distance, trails, reports }
 

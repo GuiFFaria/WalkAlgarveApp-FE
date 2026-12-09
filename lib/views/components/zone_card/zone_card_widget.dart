@@ -6,8 +6,8 @@ import 'package:walk_algarve_app/views/components/centered_spinner/centered_spin
 import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeholder_widget.dart';
 import 'package:walk_algarve_app/views/components/zone_tags/zone_tags_widget.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
-import 'package:walk_algarve_app/views/helpers/zone_helper.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/utils/zone_helper.dart';
 import 'package:walk_algarve_app/views/screens/zone_details/zone_details_screen.dart';
 
 class ZoneCardWidget extends StatelessWidget {

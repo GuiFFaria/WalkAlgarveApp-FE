@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 

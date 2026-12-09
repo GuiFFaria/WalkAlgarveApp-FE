@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
-import 'package:walk_algarve_app/views/helpers/walk_format.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
+import 'package:walk_algarve_app/utils/walk_format.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
 
 /// The check mark, the heading and the name of the trail that was walked.
 class CompletionTitle extends StatelessWidget {

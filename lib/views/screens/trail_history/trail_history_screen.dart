@@ -9,8 +9,8 @@ import 'package:walk_algarve_app/views/components/load_failure/load_failure_widg
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/trail_history_store.dart';
-import 'package:walk_algarve_app/views/helpers/walk_format.dart';
+import 'package:walk_algarve_app/data/trail_history_store.dart';
+import 'package:walk_algarve_app/utils/walk_format.dart';
 
 /// Every walk the user has made, newest first, finished or not.
 class TrailHistoryScreen extends StatefulWidget {

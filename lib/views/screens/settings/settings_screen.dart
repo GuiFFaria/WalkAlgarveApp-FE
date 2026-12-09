@@ -7,7 +7,7 @@ import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.da
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/context/notifications_provider.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/views/screens/profile/language_sheet.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/map_imagery.dart';
 

@@ -6,7 +6,7 @@ import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_wi
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/condition_store.dart';
+import 'package:walk_algarve_app/data/condition_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_card.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/conditions_controller.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/report_condition_screen.dart';

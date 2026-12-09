@@ -57,7 +57,7 @@ Full-screen detail view for a selected trail:
 
 ## Reviews
 
-Handled by `lib/views/helpers/review_store.dart`. Each user has one public review per
+Handled by `lib/data/review_store.dart`. Each user has one public review per
 trail: a rating of 1 to 5 and an optional comment of up to 500 characters. It can't be
 edited or deleted.
 

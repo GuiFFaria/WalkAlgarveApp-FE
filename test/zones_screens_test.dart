@@ -14,7 +14,7 @@ import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_
 import 'package:walk_algarve_app/views/components/zone_card/zone_card_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
+import 'package:walk_algarve_app/data/profile_changes.dart';
 import 'package:walk_algarve_app/views/screens/zone_details/zone_details_screen.dart';
 import 'package:walk_algarve_app/views/screens/zones_list/zones_list_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';

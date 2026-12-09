@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/walk_format.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/utils/walk_format.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
 
 /// A walk the API turned down, with what the user can do about it.
 class UnsavedWalkCard extends StatelessWidget {

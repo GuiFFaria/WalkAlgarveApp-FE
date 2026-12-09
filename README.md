@@ -101,11 +101,15 @@ Open `ios/Runner.xcworkspace` in Xcode to archive and distribute.
 ```
 lib/
 ├── main.dart                  # Entry point, MultiProvider setup
+├── data/                      # API stores and their local caches
+├── models/                     # Pure domain logic (achievements, badge unlocks)
+├── services/                    # Connectivity, logging, notifications, offline tiles
+├── utils/                        # Stateless helpers (formatting, routes, translations)
 ├── views/
 │   ├── context/               # App-wide state (auth_provider, locale_provider)
-│   ├── screens/                # One folder per screen
+│   ├── screens/                # One folder per screen, with its screen-only widgets
 │   ├── components/             # Reusable widgets, one folder per component
-│   └── helpers/                 # Stateless helpers (formatting, translations, debug)
+│   └── theme/                   # App theme
 └── l10n/                        # Localization (en, pt)
 ```
 

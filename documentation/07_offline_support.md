@@ -40,7 +40,7 @@ button, or at startup when the API rejects the session. Being offline never sign
 
 ## Pending Favorites Sync
 
-Handled by `lib/views/helpers/favorites_store.dart`.
+Handled by `lib/data/favorites_store.dart`.
 
 1. Every change is first written to `pending_favorites` as
    `{"trail_id", "favorite", "user_id"}`; only the latest choice per trail is kept.
@@ -60,7 +60,7 @@ Changes queued by earlier versions have no `favorite` or `user_id`; each is sent
 
 ## Pending Walks Sync
 
-Handled by `lib/views/helpers/walk_store.dart`.
+Handled by `lib/data/walk_store.dart`.
 
 1. A finished walk is first written to `pending_walks`, with its start and end times, a
    `client_uuid` and the `user_id`.
@@ -95,7 +95,7 @@ The Profile notice lists each refused walk, to retry or to discard after confirm
 
 ## Pending Reviews Sync
 
-Handled by `lib/views/helpers/review_store.dart`.
+Handled by `lib/data/review_store.dart`.
 
 1. A published review is first written to `pending_reviews` with the trail and `user_id`.
 2. It is sent at once, and otherwise when the app opens or is resumed, or the phone
@@ -118,7 +118,7 @@ Handled by `lib/views/context/offline_maps.dart`.
   Profile > Manage offline maps.
 - Imagery is DGT Ortofotos 2025 (CC BY 4.0, mainland Portugal only), from its WMS. Esri and
   OpenStreetMap do not allow keeping their tiles, so they are never downloaded.
-- Zooms 12 to 18, within 250 m of the path (`helpers/offline_maps/tile_grid.dart`).
+- Zooms 12 to 18, within 250 m of the path (`services/offline_maps/tile_grid.dart`).
 - Files are kept in `offline_maps/{trail id}/` in the application support folder, with a
   `manifest.json`. A download is written to `{trail id}.partial` and renamed once complete.
   A failed or cancelled one is removed, and so is one the app was closed during, at the

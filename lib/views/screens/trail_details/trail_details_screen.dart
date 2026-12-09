@@ -7,9 +7,9 @@ import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dar
 import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeholder_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/conditions_section.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/offline_map_section.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_fact_tiles.dart';

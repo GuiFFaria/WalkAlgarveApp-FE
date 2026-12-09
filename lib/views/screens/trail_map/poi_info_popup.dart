@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
-import 'package:walk_algarve_app/views/helpers/code_point_limit.dart';
-import 'package:walk_algarve_app/views/helpers/poi_messages_store.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/code_point_limit.dart';
+import 'package:walk_algarve_app/data/poi_messages_store.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 
 import 'poi_popup_parts.dart';
 

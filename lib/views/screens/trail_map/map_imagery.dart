@@ -1,6 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/offline_maps/tile_grid.dart';
+import 'package:walk_algarve_app/services/offline_maps/tile_grid.dart';
 
 /// The map's background tiles and the credit their provider requires.
 class MapImagery {

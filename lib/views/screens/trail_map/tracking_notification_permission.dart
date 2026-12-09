@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
 
 /// Asks to show the notification of the Android foreground service.
 ///

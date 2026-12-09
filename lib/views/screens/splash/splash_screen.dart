@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/app_routes.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
 import 'package:walk_algarve_app/views/screens/landing/landingpage_screen.dart';
 import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
