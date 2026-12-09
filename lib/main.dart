@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/context/achievements_provider.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
@@ -23,6 +24,17 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => LocaleProvider()), // ✅ novo
+        ChangeNotifierProvider(
+          // Eager, so a walk saved while no screen shows the points still counts.
+          lazy: false,
+          create: (context) {
+            final auth = context.read<AuthProvider>();
+            return AchievementsProvider(
+              refreshToken: auth.tryRefreshAccessToken,
+              account: auth,
+            );
+          },
+        ),
       ],
       child: const MyApp(),
     ),
