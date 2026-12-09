@@ -55,6 +55,15 @@ void main() {
       });
     }
 
+    test('says whether the system took it', () async {
+      final t = strings('en');
+      final tier = badge(BadgeTrack.trails, BadgeTier.bronze);
+
+      expect(await service.showBadge(tier, t), isTrue);
+      gateway.showFails = true;
+      expect(await service.showBadge(tier, t), isFalse);
+    });
+
     test('gives each badge its own id and the same one every time', () {
       final ids = {
         for (final track in BadgeTrack.values)
@@ -184,11 +193,36 @@ void main() {
       expect(await unavailable.hasPermission(), isFalse);
     });
 
-    test('an unknown time zone falls back without failing init', () async {
-      final fallback = await startedService(FakeGateway(), zone: 'Mars/Base');
+    test('an unknown time zone does not fail init', () async {
+      final unknown = await startedService(FakeGateway(), zone: 'Mars/Base');
 
-      expect(fallback.location, isNotNull);
-      expect(await fallback.hasPermission(), isTrue);
+      expect(await unknown.currentLocation(), isNull);
+      expect(await unknown.hasPermission(), isTrue);
+    });
+  });
+
+  group('time zone', () {
+    test('is read again each time it is asked for', () async {
+      var zone = 'Europe/Lisbon';
+      final travelling = await startedService(
+        FakeGateway(),
+        timezoneName: () async => zone,
+      );
+      expect((await travelling.currentLocation())!.name, 'Europe/Lisbon');
+
+      zone = 'Asia/Tokyo';
+
+      expect((await travelling.currentLocation())!.name, 'Asia/Tokyo');
+      expect(travelling.location.name, 'Asia/Tokyo');
+    });
+
+    test('is null when the device cannot tell it', () async {
+      final unreadable = await startedService(
+        FakeGateway(),
+        timezoneName: () async => throw StateError('no zone'),
+      );
+
+      expect(await unreadable.currentLocation(), isNull);
     });
   });
 

@@ -158,7 +158,7 @@ void main() {
       expect(await store.distanceBetween(from, to), isNull);
     });
 
-    test('falls back to the start when the end is missing', () async {
+    test('leaves out a walk with only a start', () async {
       await history([
         {
           'client_uuid': 'a',
@@ -167,7 +167,7 @@ void main() {
         },
       ]);
 
-      expect(await store.distanceBetween(from, to), 3);
+      expect(await store.distanceBetween(from, to), 0);
     });
 
     test('leaves out a walk with no date, as in an older history', () async {

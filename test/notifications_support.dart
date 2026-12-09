@@ -24,6 +24,7 @@ class FakeGateway implements NotificationsGateway {
   bool grantsOnRequest;
   int requests = 0;
   bool failing = false;
+  bool showFails = false;
   void Function(String? payload)? onTap;
   String? launch;
   final shown = <Shown>[];
@@ -47,7 +48,10 @@ class FakeGateway implements NotificationsGateway {
     required String title,
     required String body,
     required String payload,
-  }) async => shown.add(Shown(id, channel, title, body, payload));
+  }) async {
+    if (showFails) throw StateError('refused');
+    shown.add(Shown(id, channel, title, body, payload));
+  }
 
   @override
   Future<void> schedule({
@@ -83,10 +87,11 @@ class FakeGateway implements NotificationsGateway {
 Future<NotificationsService> startedService(
   FakeGateway gateway, {
   String zone = 'Europe/Lisbon',
+  Future<String> Function()? timezoneName,
 }) async {
   final service = NotificationsService(
     gateway: gateway,
-    timezoneName: () async => zone,
+    timezoneName: timezoneName ?? () async => zone,
   );
   await service.init();
   return service;

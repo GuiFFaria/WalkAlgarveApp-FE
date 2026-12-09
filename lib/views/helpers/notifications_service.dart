@@ -73,22 +73,36 @@ class NotificationsService {
   final Future<String> Function() _timezoneName;
   final _taps = StreamController<NotificationTarget>.broadcast();
   bool _ready = false;
+  bool _zonesLoaded = false;
 
   /// Notifications the user opened while the app was running.
   Stream<NotificationTarget> get taps => _taps.stream;
 
-  /// The zone the weekly summary is timed in.
+  /// The zone last read from the device.
   tz.Location get location => tz.local;
+
+  /// Reads the device's zone again, as the user may have travelled or changed
+  /// it since the app started. Null if it can't be told, when a time written
+  /// in it would be a guess.
+  Future<tz.Location?> currentLocation() async {
+    try {
+      if (!_zonesLoaded) {
+        tz_data.initializeTimeZones();
+        _zonesLoaded = true;
+      }
+      final zone = tz.getLocation(await _timezoneName());
+      tz.setLocalLocation(zone);
+      return zone;
+    } catch (e) {
+      DebugLogger.error('Notifications', 'Time zone unknown', e);
+      return null;
+    }
+  }
 
   /// Never throws: without notifications the app still works.
   Future<void> init() async {
     if (_ready) return;
-    try {
-      tz_data.initializeTimeZones();
-      tz.setLocalLocation(tz.getLocation(await _timezoneName()));
-    } catch (e) {
-      DebugLogger.error('Notifications', 'Time zone unknown, using UTC', e);
-    }
+    await currentLocation();
     try {
       await _gateway.init(_onTap);
       _ready = true;
@@ -120,21 +134,23 @@ class NotificationsService {
   static int badgeId(BadgeStatus badge) =>
       100 + badge.track.index * 10 + badge.tier.index;
 
-  Future<void> showBadge(BadgeStatus badge, AppLocalizations t) => _guard(
-    () => _gateway.show(
-      id: badgeId(badge),
-      channel: NotificationChannel.badges,
-      channelName: t.notification_badges_title,
-      title: t.badge_celebration_title,
-      body: t.badge_celebration_line(
-        badge.trackName(t),
-        badge.tierName(t),
-        badge.achievement(t),
-      ),
-      payload: NotificationTarget.badge.name,
-    ),
-    null,
-  );
+  /// Whether the notification was handed to the system.
+  Future<bool> showBadge(BadgeStatus badge, AppLocalizations t) =>
+      _guard(() async {
+        await _gateway.show(
+          id: badgeId(badge),
+          channel: NotificationChannel.badges,
+          channelName: t.notification_badges_title,
+          title: t.badge_celebration_title,
+          body: t.badge_celebration_line(
+            badge.trackName(t),
+            badge.tierName(t),
+            badge.achievement(t),
+          ),
+          payload: NotificationTarget.badge.name,
+        );
+        return true;
+      }, false);
 
   /// Replaces any summary already scheduled.
   Future<void> scheduleWeekly({

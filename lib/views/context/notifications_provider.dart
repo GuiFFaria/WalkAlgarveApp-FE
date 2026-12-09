@@ -6,6 +6,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/helpers/achievements.dart';
 import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
+import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/notifications_service.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/helpers/weekly_summary.dart';
@@ -27,7 +28,7 @@ class NotificationsProvider extends ChangeNotifier {
     locale.addListener(_languageChanged);
     _account?.addListener(_accountChanged);
     _lifecycle = AppLifecycleListener(onResume: _resumed);
-    unawaited(_accountChanged());
+    _accountChanged();
   }
 
   final NotificationsService service;
@@ -47,6 +48,8 @@ class NotificationsProvider extends ChangeNotifier {
   bool _weekly = false;
   bool _blocked = false;
   int _scheduling = 0;
+  Future<void> _accountSync = Future.value();
+  final _announcing = <String>{};
 
   bool get badgesEnabled => _badges;
   bool get weeklyEnabled => _weekly;
@@ -74,7 +77,9 @@ class NotificationsProvider extends ChangeNotifier {
 
   Future<void> setWeekly(bool on) async {
     await _set(on, _weeklyPrefix, (v) => _weekly = v);
-    await _scheduleWeekly();
+    // On: the history may never have been read, so it is read before the
+    // summary is scheduled. Off, or refused: the one scheduled is cancelled.
+    await reschedule(readHistory: true);
   }
 
   Future<void> _set(bool on, String prefix, void Function(bool) apply) async {
@@ -122,20 +127,39 @@ class NotificationsProvider extends ChangeNotifier {
   }
 
   /// Called for each badge the achievements reading finds unlocked and unseen.
-  /// While the app is open the celebration covers it, and either way a badge
-  /// is announced once.
+  /// A badge is announced once, and only after the system took it. While the
+  /// app is open the celebration covers it, and while the choice is off the
+  /// badge is recorded without a notification, so turning the choice on later
+  /// does not announce what the user already knew.
   Future<void> badgeUnlocked(BadgeStatus badge, Object? userId) async {
-    if (userId == null || userId != _userId || !_badges) return;
+    // A reading can arrive before the account has been settled.
+    await _accountSync;
+    if (userId == null || userId != _userId) return;
     final prefs = await SharedPreferences.getInstance();
-    final notified = prefs.getStringList('$_notifiedPrefix$userId') ?? [];
-    if (notified.contains(badge.key)) return;
-    // Recorded first, as a second reading may come while this one waits.
-    await prefs.setStringList('$_notifiedPrefix$userId', [
-      ...notified,
-      badge.key,
-    ]);
-    if (_inForeground()) return;
-    await service.showBadge(badge, _strings);
+    if (_notified(prefs, userId).contains(badge.key)) return;
+    // Another reading of the same badge is already being announced.
+    if (!_announcing.add(badge.key)) return;
+    try {
+      if (_badges && !_inForeground()) {
+        if (!await service.showBadge(badge, _strings)) return;
+      }
+      await _markNotified(prefs, userId, badge.key);
+    } finally {
+      _announcing.remove(badge.key);
+    }
+  }
+
+  List<String> _notified(SharedPreferences prefs, Object userId) =>
+      prefs.getStringList('$_notifiedPrefix$userId') ?? [];
+
+  Future<void> _markNotified(
+    SharedPreferences prefs,
+    Object userId,
+    String key,
+  ) {
+    final notified = _notified(prefs, userId);
+    if (notified.contains(key)) return Future.value();
+    return prefs.setStringList('$_notifiedPrefix$userId', [...notified, key]);
   }
 
   AppLocalizations get _strings => lookupAppLocalizations(locale.locale);
@@ -143,7 +167,7 @@ class NotificationsProvider extends ChangeNotifier {
   /// Schedules the summary of the week before the next Monday 09:00, or
   /// nothing if that week has no completed walk.
   Future<void> reschedule({bool readHistory = false}) async {
-    if (!_weekly || _userId == null) return;
+    if (!_weekly || _userId == null) return _scheduleWeekly();
     if (readHistory) {
       // Scheduled from what is saved first, as the reading may take a while.
       await _scheduleWeekly();
@@ -157,7 +181,10 @@ class NotificationsProvider extends ChangeNotifier {
     final userId = _userId;
     if (!_weekly || userId == null) return service.cancelWeekly();
 
-    final window = WeeklySummaryWindow.after(_now(), service.location);
+    // Not scheduled at all rather than at 09:00 in a guessed zone.
+    final location = await service.currentLocation();
+    if (location == null) return;
+    final window = WeeklySummaryWindow.after(_now(), location);
     final km = await walks.distanceBetween(window.from, window.to);
     // A newer request, or another account, has taken over.
     if (reading != _scheduling || userId != _userId || !_weekly) return;
@@ -174,7 +201,17 @@ class NotificationsProvider extends ChangeNotifier {
     unawaited(recheckPermission().then((_) => reschedule(readHistory: true)));
   }
 
-  Future<void> _accountChanged() async {
+  /// One change at a time, so two notifications of the same sign-in or
+  /// sign-out can't both act on the old state.
+  void _accountChanged() {
+    _accountSync = _accountSync
+        .then((_) => _applyAccount())
+        .catchError(
+          (Object e) => DebugLogger.error('Notifications', 'Account', e),
+        );
+  }
+
+  Future<void> _applyAccount() async {
     final prefs = await SharedPreferences.getInstance();
     final userId = signedInUserId(prefs);
     if (userId == _userId) return;
@@ -193,7 +230,7 @@ class NotificationsProvider extends ChangeNotifier {
     _weekly = prefs.getBool('$_weeklyPrefix$userId') ?? false;
     _blocked = false;
     notifyListeners();
-    await recheckPermission();
-    await reschedule(readHistory: true);
+    // Outside the chain: reading the history can take a while.
+    unawaited(recheckPermission().then((_) => reschedule(readHistory: true)));
   }
 }

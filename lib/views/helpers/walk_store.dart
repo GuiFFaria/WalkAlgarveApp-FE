@@ -284,9 +284,7 @@ class WalkStore {
 
     var km = 0.0;
     for (final walk in walks) {
-      final end = DateTime.tryParse(
-        '${walk['ended_at'] ?? walk['visited_at']}',
-      );
+      final end = DateTime.tryParse('${walk['ended_at']}');
       if (end == null || end.isBefore(from) || !end.isBefore(to)) continue;
       km += (walk['distance_actual_km'] as num?)?.toDouble() ?? 0;
     }
@@ -433,7 +431,6 @@ class WalkStore {
     'distance_actual_km': walk['distance_actual_km'],
     'duration_actual_min': walk['duration_actual_min'],
     'ended_at': walk['ended_at'],
-    'visited_at': walk['visited_at'],
   };
 
   static List<Map<String, dynamic>>? _readHistory(

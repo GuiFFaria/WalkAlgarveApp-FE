@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -294,6 +296,64 @@ void main() {
       expect(gateway.shown, isEmpty);
     });
 
+    test(
+      'turning the choice on does not announce badges known before',
+      () async {
+        await start();
+        await provider.badgeUnlocked(gold, 7);
+
+        await provider.setBadges(true);
+        await provider.badgeUnlocked(gold, 7);
+        await provider.badgeUnlocked(bronze, 7);
+
+        expect(gateway.shown.map((n) => n.id), [
+          NotificationsService.badgeId(bronze),
+        ]);
+      },
+    );
+
+    test('is tried again at a later reading when the system refused', () async {
+      await start({'notify_badges_7': true});
+      gateway.showFails = true;
+      await provider.badgeUnlocked(gold, 7);
+      expect(gateway.shown, isEmpty);
+
+      gateway.showFails = false;
+      await provider.badgeUnlocked(gold, 7);
+      await provider.badgeUnlocked(gold, 7);
+
+      expect(gateway.shown, hasLength(1));
+    });
+
+    test('is shown once when two readings report it together', () async {
+      await start({'notify_badges_7': true});
+
+      await Future.wait([
+        provider.badgeUnlocked(gold, 7),
+        provider.badgeUnlocked(gold, 7),
+      ]);
+
+      expect(gateway.shown, hasLength(1));
+    });
+
+    test(
+      'is not lost when the reading comes before the account is set',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'user': '{"id": 7}',
+          'notify_badges_7': true,
+        });
+        gateway = FakeGateway();
+        service = await startedService(gateway);
+        provider = notificationsProvider(service, account: Account());
+        addTearDown(provider.dispose);
+
+        await provider.badgeUnlocked(gold, 7);
+
+        expect(gateway.shown, hasLength(1));
+      },
+    );
+
     test('is not shown for an account that is not the signed-in one', () async {
       await start({'notify_badges_7': true});
 
@@ -356,6 +416,71 @@ void main() {
       await settle();
 
       expect(summary()!.body, contains('7.5 km'));
+    });
+
+    test('turned on reads the history first when none was saved', () async {
+      await start();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('auth_token', 'token');
+
+      await http.runWithClient(
+        () => provider.setWeekly(true),
+        () => MockClient(
+          (_) async => http.Response(
+            jsonEncode([
+              {...walkAt('2026-01-12T09:00:00Z', 4.5), 'completed': true},
+              {...walkAt('2026-01-13T09:00:00Z', 1), 'completed': false},
+            ]),
+            200,
+          ),
+        ),
+      );
+
+      expect(summary()!.body, contains('4.5 km'));
+    });
+
+    test('is scheduled in the zone the device is in now', () async {
+      var zone = 'Europe/Lisbon';
+      await start();
+      service = await startedService(gateway, timezoneName: () async => zone);
+      provider = notificationsProvider(
+        service,
+        locale: locale,
+        account: account,
+        now: () => wednesday,
+      );
+      addTearDown(provider.dispose);
+      await settle();
+      await saveHistory([walkAt('2026-01-12T09:00:00Z', 4.5)]);
+      await provider.setWeekly(true);
+      expect(summary()!.at!.toUtc(), DateTime.utc(2026, 1, 19, 9));
+
+      zone = 'Asia/Tokyo';
+      WalkStore.saves.value++;
+      await settle();
+
+      expect(summary()!.at!.toUtc(), DateTime.utc(2026, 1, 19));
+    });
+
+    test('is not scheduled when the zone cannot be read', () async {
+      await start();
+      service = await startedService(
+        gateway,
+        timezoneName: () async => throw StateError('no zone'),
+      );
+      provider = notificationsProvider(
+        service,
+        locale: locale,
+        account: account,
+        now: () => wednesday,
+      );
+      addTearDown(provider.dispose);
+      await settle();
+      await saveHistory([walkAt('2026-01-12T09:00:00Z', 4.5)]);
+
+      await provider.setWeekly(true);
+
+      expect(summary(), isNull);
     });
 
     test('follows a walk that is saved', () async {
@@ -487,6 +612,20 @@ void main() {
       expect(gateway.cancelAllCalls, 1);
       expect(provider.weeklyEnabled, isFalse);
       expect(provider.badgesEnabled, isTrue);
+    });
+
+    test('two changes at once act on the account once', () async {
+      await start({'notify_badges_7': true});
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('user');
+
+      account
+        ..changed()
+        ..changed();
+      await settle();
+
+      expect(gateway.cancelAllCalls, 1);
+      expect(provider.badgesEnabled, isFalse);
     });
 
     test('the same account signing back in gets its choices back', () async {
