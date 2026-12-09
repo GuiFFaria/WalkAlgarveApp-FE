@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -98,8 +98,6 @@ class ConditionStore {
   /// The most the API lists.
   static const listLimit = 100;
 
-  static const _timeout = Duration(seconds: 15);
-
   /// The saved reports say what the account answered, so they leave with it.
   static Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
@@ -122,7 +120,7 @@ class ConditionStore {
       );
       // Reading is public, so a session that has ended doesn't prevent it.
       if (response.statusCode == 401) {
-        response = await http.get(_url(trailId)).timeout(_timeout);
+        response = await http.get(_url(trailId)).timeout(apiTimeout);
       }
       if (response.statusCode == 200) {
         final body = utf8.decode(response.bodyBytes);
@@ -228,9 +226,8 @@ class ConditionStore {
       ConditionReport.fromJson(report as Map),
   ];
 
-  static Uri _url(Object? trailId) =>
-      Uri.parse('${dotenv.env['API_BASE_URL']!}/trails/$trailId/conditions/');
+  static Uri _url(Object? trailId) => apiUri('/trails/$trailId/conditions/');
 
   static Uri _reportUrl(int reportId, String action) =>
-      Uri.parse('${dotenv.env['API_BASE_URL']!}/conditions/$reportId/$action/');
+      apiUri('/conditions/$reportId/$action/');
 }

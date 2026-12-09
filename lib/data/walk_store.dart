@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
 
 /// A finished walk, ready to be saved to the user's trail history.
@@ -97,7 +97,6 @@ class WalkStore {
 
   static const _key = 'pending_walks';
   static const _historyKey = 'cached_walk_history';
-  static const _timeout = Duration(seconds: 15);
 
   /// Shared by every instance, so a walk is never sent twice at once, and a
   /// reading of the history can't miss one being sent.
@@ -135,9 +134,8 @@ class WalkStore {
   Future<void> sync() => _oneAtATime(() async {
     final prefs = await SharedPreferences.getInstance();
     final userId = _userId(prefs);
-    final waiting = _read(
-      prefs,
-    ).where((w) => w['user_id'] == userId && w['refused'] != true);
+    final waiting = _read(prefs)
+        .where((w) => w['user_id'] == userId && w['refused'] != true);
     for (final walk in waiting) {
       if (!await _send(walk)) return;
     }
@@ -349,13 +347,7 @@ class WalkStore {
     Future<http.Response> Function(Map<String, String> headers) request,
   ) async {
     Future<http.Response> attempt() async {
-      final prefs = await SharedPreferences.getInstance();
-      final token =
-          prefs.getString('auth_token')?.replaceAll('"', '').trim() ?? '';
-      return request({
-        'Content-Type': 'application/json',
-        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
-      }).timeout(_timeout);
+      return request(await authHeaders()).timeout(apiTimeout);
     }
 
     final response = await attempt();
@@ -422,8 +414,7 @@ class WalkStore {
     }
   }
 
-  static Uri _historyUrl(Object? userId) =>
-      Uri.parse('${dotenv.env['API_BASE_URL']!}/users/$userId/history/');
+  static Uri _historyUrl(Object? userId) => apiUri('/users/$userId/history/');
 
   /// The parts of a walk that the totals need.
   static Map<String, dynamic> _summary(dynamic walk) => {

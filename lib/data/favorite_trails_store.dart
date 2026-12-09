@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -54,10 +54,7 @@ class FavoriteTrailsStore {
       // may be missing from the reply.
       final before = await favorites.pending();
       final response = await sendAuthorized(
-        (headers) => http.get(
-          Uri.parse('${dotenv.env['API_BASE_URL']!}/user/favorites/'),
-          headers: headers,
-        ),
+        (headers) => http.get(apiUri('/user/favorites/'), headers: headers),
         refreshToken,
       );
       if (response.statusCode == 401 || response.statusCode == 403) {
@@ -133,11 +130,10 @@ class FavoriteTrailsStore {
     SharedPreferences prefs,
     Object? userId,
     List<Map<String, dynamic>> trails,
-  ) =>
-      prefs.setString(
-        cacheKey,
-        jsonEncode({'user_id': userId, 'trails': trails}),
-      );
+  ) => prefs.setString(
+    cacheKey,
+    jsonEncode({'user_id': userId, 'trails': trails}),
+  );
 
   static List<Map<String, dynamic>> _trails(Object? decoded) => [
     for (final trail in decoded as List)

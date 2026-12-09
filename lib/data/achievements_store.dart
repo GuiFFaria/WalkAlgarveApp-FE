@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/models/achievements.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -101,10 +101,7 @@ class AchievementsStore {
     }
     try {
       final response = await sendAuthorized(
-        (headers) => http.get(
-          Uri.parse('${dotenv.env['API_BASE_URL']!}$path'),
-          headers: headers,
-        ),
+        (headers) => http.get(apiUri('$path'), headers: headers),
         refreshToken,
       );
       // 403 is not a sign-out here: only a rejected renewal is.
