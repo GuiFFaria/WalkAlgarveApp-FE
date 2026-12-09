@@ -1,6 +1,6 @@
 # API Integration
 
-**Base URL:** Loaded from `.env` file via `flutter_dotenv`
+**Base URL:** Loaded from `.env` via `flutter_dotenv`, read in one place: `lib/services/api_client.dart` (`apiUri`, `apiTimeout`, `authHeaders`). Stores and the repositories in `lib/data/` build requests through it; screens make no HTTP calls.
 
 ---
 
