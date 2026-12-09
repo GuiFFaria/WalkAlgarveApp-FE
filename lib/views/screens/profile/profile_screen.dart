@@ -17,6 +17,7 @@ import 'package:walk_algarve_app/views/helpers/profile_picture_store.dart';
 import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
 import 'package:walk_algarve_app/views/helpers/walk_format.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/views/screens/achievements/achievements_screen.dart';
 import 'package:walk_algarve_app/views/screens/change_password/change_password_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/offline_maps/offline_maps_screen.dart';
@@ -448,6 +449,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const TrailHistoryScreen()),
+              ),
+            ),
+            _ProfileOption(
+              icon: Icons.emoji_events,
+              label: translations.achievements_title,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AchievementsScreen()),
               ),
             ),
             _ProfileOption(

@@ -959,4 +959,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get condition_send_failed => 'It could not be sent. Try again.';
+
+  @override
+  String get achievements_title => 'Passport and points';
+
+  @override
+  String get points_balance_label => 'Points';
+
+  @override
+  String points_today(int earned, int cap) {
+    return 'Today: $earned of $cap points';
+  }
+
+  @override
+  String points_amount(int points) {
+    return '+$points pts';
+  }
+
+  @override
+  String get points_history => 'Points history';
+
+  @override
+  String get points_history_empty => 'No points yet';
+
+  @override
+  String get points_history_empty_body =>
+      'Visit points of interest and complete trails to earn your first points.';
+
+  @override
+  String get points_history_error => 'The points history could not be loaded.';
+
+  @override
+  String get points_history_offline_empty =>
+      'No connection and no saved points history.';
+
+  @override
+  String get points_load_more => 'Load more';
+
+  @override
+  String get points_load_more_failed =>
+      'More entries could not be loaded. Try again.';
+
+  @override
+  String get points_kind_poi_first_visit =>
+      'First visit to a point of interest';
+
+  @override
+  String get points_kind_trail_completion => 'Trail completed';
+
+  @override
+  String get points_kind_report_confirmed => 'Trail report confirmed';
+
+  @override
+  String get points_kind_other => 'Points earned';
+
+  @override
+  String get badges_title => 'Badges';
+
+  @override
+  String get badge_track_distance => 'Distance walked';
+
+  @override
+  String get badge_track_trails => 'Trails completed';
+
+  @override
+  String get badge_track_reports => 'Confirmed reports';
+
+  @override
+  String get badge_tier_bronze => 'Bronze';
+
+  @override
+  String get badge_tier_silver => 'Silver';
+
+  @override
+  String get badge_tier_gold => 'Gold';
+
+  @override
+  String badge_progress_distance(String progress, int goal) {
+    return '$progress of $goal km';
+  }
+
+  @override
+  String badge_progress_count(int progress, int goal) {
+    return '$progress of $goal';
+  }
+
+  @override
+  String badge_next_level(String tier) {
+    return 'Next level: $tier';
+  }
+
+  @override
+  String get badge_all_unlocked => 'All levels unlocked';
+
+  @override
+  String badge_unlocked_on(String date) {
+    return 'Unlocked $date';
+  }
+
+  @override
+  String get badge_locked => 'Locked';
+
+  @override
+  String get badge_celebration_title => 'Badge unlocked!';
+
+  @override
+  String get badge_celebration_close => 'Continue';
+
+  @override
+  String get passport_title => 'Passport';
+
+  @override
+  String get passport_empty => 'No stamps yet';
+
+  @override
+  String get passport_empty_body =>
+      'Complete a trail to earn your first stamp.';
+
+  @override
+  String passport_stamp_on(String date) {
+    return 'Completed $date';
+  }
+
+  @override
+  String get achievements_how_title => 'How to earn points';
+
+  @override
+  String achievements_how_body(int cap) {
+    return 'Visit points of interest on a trail, complete trails and get your trail reports confirmed by other walkers. You can earn up to $cap points a day.';
+  }
+
+  @override
+  String get achievements_rewards_note =>
+      'Rewards from partners are in preparation. Nothing can be redeemed yet.';
+
+  @override
+  String get achievements_error =>
+      'Your passport and points could not be loaded.';
+
+  @override
+  String get achievements_offline_empty =>
+      'No connection and nothing saved yet.';
+
+  @override
+  String get achievements_refresh_failed =>
+      'Could not update. Showing saved data.';
 }
