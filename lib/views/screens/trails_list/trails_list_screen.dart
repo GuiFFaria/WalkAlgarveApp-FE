@@ -4,11 +4,13 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
-import 'package:walk_algarve_app/views/helpers/favorites_store.dart';
-import 'package:walk_algarve_app/views/helpers/trail_cache.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
-import 'package:walk_algarve_app/views/helpers/zone_helper.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
+import 'package:walk_algarve_app/data/favorites_store.dart';
+import 'package:walk_algarve_app/data/trail_cache.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
+import 'package:walk_algarve_app/utils/zone_helper.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
@@ -228,9 +230,7 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
           : translations.favorite_removed_offline,
       _ => translations.session_expired,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-    );
+    showAppSnackBar(context, message, duration: const Duration(seconds: 2));
   }
 
   @override
@@ -281,7 +281,7 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
     final translations = AppLocalizations.of(context)!;
 
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const CenteredSpinner();
     }
 
     final banner = Padding(

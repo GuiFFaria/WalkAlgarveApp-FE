@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/notification_router.dart';
-import 'package:walk_algarve_app/views/helpers/notifications_service.dart';
+import 'package:walk_algarve_app/services/notification_router.dart';
+import 'package:walk_algarve_app/services/notifications_service.dart';
 import 'package:walk_algarve_app/views/screens/achievements/achievements_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 

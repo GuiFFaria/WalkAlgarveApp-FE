@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/review_store.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/data/review_store.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 
 /// The reviews of one trail, the user's own first.
 class TrailReviewsScreen extends StatefulWidget {
@@ -67,7 +68,7 @@ class _TrailReviewsScreenState extends State<TrailReviewsScreen> {
     final translations = AppLocalizations.of(context)!;
     final result = _result;
     if (result == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const CenteredSpinner();
     }
 
     switch (result.status) {

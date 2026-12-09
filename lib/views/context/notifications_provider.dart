@@ -4,12 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
-import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'package:walk_algarve_app/views/helpers/notifications_service.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
-import 'package:walk_algarve_app/views/helpers/weekly_summary.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
+import 'package:walk_algarve_app/services/authorized_request.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
+import 'package:walk_algarve_app/services/notifications_service.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/models/weekly_summary.dart';
 
 /// The signed-in user's two notification choices, and what follows from them:
 /// the badge notification and the weekly summary, both off until turned on.

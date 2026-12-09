@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
-import 'package:walk_algarve_app/views/helpers/code_point_limit.dart';
-import 'package:walk_algarve_app/views/helpers/poi_messages_store.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/code_point_limit.dart';
+import 'package:walk_algarve_app/data/poi_messages_store.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
+
+import 'poi_popup_parts.dart';
 
 enum _PoiTab { about, fauna, flora, geology, messages }
 
@@ -330,23 +331,19 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
     final translations = AppLocalizations.of(context)!;
 
     return switch (_tab) {
-      _PoiTab.about => _buildText(
-        context,
+      _PoiTab.about => PoiBodyText(
         _translated('description', fallback: translations.no_description),
       ),
-      _PoiTab.fauna || _PoiTab.flora || _PoiTab.geology => _buildSection(
-        context,
+      _PoiTab.fauna || _PoiTab.flora || _PoiTab.geology => PoiSection(
         _tabLabel(_tab, translations),
         [
           // The tab names are also the API's field names.
-          _buildText(
-            context,
+          PoiBodyText(
             _translated(_tab.name, fallback: translations.no_info),
           ),
         ],
       ),
-      _PoiTab.messages => _buildSection(
-        context,
+      _PoiTab.messages => PoiSection(
         translations.user_messages,
         _buildMessages(context),
       ),
@@ -363,7 +360,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
 
     return [
       if (_sendError case final error? when !repeated)
-        _buildError(context, switch (error) {
+        PoiErrorText(switch (error) {
           PoiMessagesStatus.offline => translations.poi_message_send_offline,
           PoiMessagesStatus.sessionExpired => translations.session_expired,
           _ => translations.poi_message_send_failed,
@@ -374,11 +371,10 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
           child: Center(child: CircularProgressIndicator()),
         )
       else if (status == PoiMessagesStatus.sessionExpired)
-        _buildError(context, translations.session_expired)
+        PoiErrorText(translations.session_expired)
       else if (status == PoiMessagesStatus.offline ||
           status == PoiMessagesStatus.failed) ...[
-        _buildError(
-          context,
+        PoiErrorText(
           status == PoiMessagesStatus.offline
               ? translations.poi_messages_offline
               : translations.poi_messages_error,
@@ -390,95 +386,13 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
           ),
         ),
       ] else if (messages.isEmpty)
-        _buildText(context, translations.poi_messages_empty),
+        PoiBodyText(translations.poi_messages_empty),
       for (final (i, message) in messages.indexed)
-        _buildBubble(context, message, key: i == 0 ? _newestMessageKey : null),
-    ];
-  }
-
-  Widget _buildError(BuildContext context, String text, {Key? key}) {
-    final theme = Theme.of(context);
-    return Semantics(
-      key: key,
-      liveRegion: true,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
-          text,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.error,
-          ),
+        PoiMessageBubble(
+          message,
+          key: i == 0 ? _newestMessageKey : null,
         ),
-      ),
-    );
-  }
-
-  Widget _buildSection(
-    BuildContext context,
-    String title,
-    List<Widget> children,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
-        ...children,
-      ],
-    );
-  }
-
-  Widget _buildText(BuildContext context, String text) {
-    final theme = Theme.of(context);
-    return Text(
-      text,
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
-  }
-
-  Widget _buildBubble(BuildContext context, PoiMessage message, {Key? key}) {
-    final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-    final details = theme.textTheme.labelSmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    return Container(
-      key: key,
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The date moves below a long name.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 8,
-            children: [
-              Text(
-                message.authorHidden
-                    ? AppLocalizations.of(context)!.hidden_author
-                    : message.author,
-                style: details?.copyWith(fontWeight: FontWeight.bold),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                DateFormat.yMMMd(locale).format(message.createdAt.toLocal()),
-                style: details,
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(message.text, style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
+    ];
   }
 
   Widget _buildMessageInput(BuildContext context) {

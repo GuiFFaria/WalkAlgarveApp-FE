@@ -3,9 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
-import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
+import 'package:walk_algarve_app/services/authorized_request.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
 
 /// A message left on a point of interest.
 class PoiMessage {

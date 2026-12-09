@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/screen_header/screen_header_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 
 import 'compass_dial.dart';
 import 'compass_math.dart';

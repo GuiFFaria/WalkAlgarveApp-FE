@@ -14,11 +14,15 @@ true of this repo specifically, not shared rules.
 ```
 lib/
 ├── main.dart              # entry point, MultiProvider setup
+├── data/                   # API stores and their local caches (walk_store, review_store, …)
+├── models/                  # pure domain logic (achievements, badge unlocks, weekly summary)
+├── services/                 # connectivity, logging, notifications, authorized requests, offline tiles
+├── utils/                     # stateless helpers (formatting, routes, translations, trail/zone accessors)
 ├── views/
 │   ├── context/            # app-wide ChangeNotifier state (auth_provider, locale_provider)
-│   ├── screens/             # one folder per screen
+│   ├── screens/             # one folder per screen, with its screen-only widgets
 │   ├── components/          # reusable widgets, one folder per component
-│   └── helpers/              # stateless helpers (formatting, translations, debug)
+│   └── theme/                # app theme
 └── l10n/                      # ARB localization source files (en, pt)
 ```
 

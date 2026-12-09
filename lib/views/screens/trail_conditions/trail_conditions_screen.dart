@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/condition_store.dart';
+import 'package:walk_algarve_app/data/condition_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_card.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/conditions_controller.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/report_condition_screen.dart';
@@ -80,7 +81,7 @@ class _TrailConditionsScreenState extends State<TrailConditionsScreen> {
     final t = AppLocalizations.of(context)!;
     final result = _controller.result;
     if (result == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const CenteredSpinner();
     }
 
     final reports = result.reports;

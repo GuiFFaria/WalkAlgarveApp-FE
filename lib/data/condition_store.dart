@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/services/authorized_request.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
 
 enum ConditionTag { good, muddy, overgrown, obstacle, other }
 

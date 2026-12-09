@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
 import 'package:walk_algarve_app/views/screens/achievements/badge_style.dart';
 
 /// Congratulates the user on a badge just unlocked, on a page of its own that

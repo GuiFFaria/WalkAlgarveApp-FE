@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
-import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
+import 'package:walk_algarve_app/services/authorized_request.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
+import 'package:walk_algarve_app/data/profile_changes.dart';
+import 'package:walk_algarve_app/data/profile_stats.dart';
 
 enum UnlockOutcome { unlocked, sessionExpired, failed }
 

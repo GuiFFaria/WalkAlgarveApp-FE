@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dart';
 import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeholder_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/conditions_section.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/offline_map_section.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_fact_tiles.dart';
@@ -84,10 +86,7 @@ class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: FilledButton.icon(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => TrailMapScreen(trail: trail)),
-            ),
+            onPressed: () => pushScreen(context, TrailMapScreen(trail: trail)),
             icon: const Icon(Icons.map_outlined),
             label: Text(translations.view_map),
           ),
@@ -108,7 +107,7 @@ class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
       fit: BoxFit.cover,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
-          : const Center(child: CircularProgressIndicator()),
+          : const CenteredSpinner(),
       errorBuilder: (_, __, ___) => placeholder,
     );
   }
@@ -235,8 +234,5 @@ class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
     );
   }
 
-  void _openReviews() => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => TrailReviewsScreen(trail: trail)),
-  );
+  void _openReviews() => pushScreen(context, TrailReviewsScreen(trail: trail));
 }

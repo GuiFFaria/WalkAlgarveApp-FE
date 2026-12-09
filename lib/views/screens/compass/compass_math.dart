@@ -2,7 +2,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/walk_format.dart';
+import 'package:walk_algarve_app/utils/walk_format.dart';
 
 /// The sixteen points of the compass, clockwise from north.
 const compassPoints = [

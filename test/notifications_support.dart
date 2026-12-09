@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/context/notifications_provider.dart';
-import 'package:walk_algarve_app/views/helpers/notifications_service.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/services/notifications_service.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
 
 class Shown {
   Shown(this.id, this.channel, this.title, this.body, this.payload, [this.at]);

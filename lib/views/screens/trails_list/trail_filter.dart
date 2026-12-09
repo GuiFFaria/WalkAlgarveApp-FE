@@ -1,5 +1,5 @@
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 
 enum TrailSort { distance, duration, difficulty, rating }
 

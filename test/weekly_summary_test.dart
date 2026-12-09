@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
-import 'package:walk_algarve_app/views/helpers/weekly_summary.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/models/weekly_summary.dart';
 
 void main() {
   late tz.Location lisbon;

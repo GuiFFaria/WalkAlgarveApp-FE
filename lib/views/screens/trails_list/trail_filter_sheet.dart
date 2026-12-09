@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
 import 'package:walk_algarve_app/views/screens/trails_list/trail_filter.dart';
 import 'package:walk_algarve_app/views/screens/trails_list/trail_filter_chips.dart';
 

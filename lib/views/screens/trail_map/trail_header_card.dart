@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
-import 'package:walk_algarve_app/views/helpers/walk_format.dart';
+import 'package:walk_algarve_app/utils/trail_helper.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
+import 'package:walk_algarve_app/utils/walk_format.dart';
 
 /// The trail's name and facts, shown before the walk starts.
 class TrailInfoCard extends StatelessWidget {

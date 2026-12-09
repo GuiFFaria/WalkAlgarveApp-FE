@@ -29,6 +29,6 @@ Two opt-in notifications, both off by default and stored per signed-in user
 - **Sign-out** (`AuthProvider.logout`, so also session expiry) makes
   `NotificationsProvider` cancel everything scheduled.
 
-Code: `lib/views/helpers/notifications_service.dart` (logic),
+Code: `lib/services/notifications_service.dart` (logic),
 `local_notifications_gateway.dart` (the plugin and permission),
 `lib/views/context/notifications_provider.dart` (state).

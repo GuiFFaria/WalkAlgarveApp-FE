@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
-import 'package:walk_algarve_app/views/helpers/badge_unlocks.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
+import 'package:walk_algarve_app/models/badge_unlocks.dart';
 
 BadgeStatus badge(BadgeTrack track, BadgeTier tier, {bool unlocked = false}) =>
     BadgeStatus(

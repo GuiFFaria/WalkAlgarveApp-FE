@@ -1,22 +1,26 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
+import 'package:walk_algarve_app/views/components/profile_option/profile_option_widget.dart';
+import 'package:walk_algarve_app/views/components/stats_card/stats_card_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
-import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
-import 'package:walk_algarve_app/views/helpers/profile_picture_store.dart';
-import 'package:walk_algarve_app/views/helpers/profile_stats.dart';
-import 'package:walk_algarve_app/views/helpers/walk_format.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/services/authorized_request.dart';
+import 'package:walk_algarve_app/data/profile_changes.dart';
+import 'package:walk_algarve_app/data/profile_picture_store.dart';
+import 'package:walk_algarve_app/data/profile_stats.dart';
+import 'package:walk_algarve_app/utils/walk_format.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/achievements/achievements_screen.dart';
 import 'package:walk_algarve_app/views/screens/change_password/change_password_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
@@ -25,6 +29,7 @@ import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 
 import 'language_sheet.dart';
+import 'profile_avatar.dart';
 import 'unsaved_walk_card.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -268,45 +273,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showUploadProblem(PictureUpload outcome) {
     if (!mounted) return;
     final translations = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(switch (outcome) {
-          PictureUpload.unsupported => translations.profile_picture_unsupported,
-          PictureUpload.offline => translations.profile_picture_offline,
-          PictureUpload.sessionExpired => translations.session_expired,
-          _ => translations.profile_picture_upload_failed,
-        }),
-      ),
-    );
-  }
-
-  Widget _picture() {
-    final file = _pictureFile;
-    final Widget fallback = file != null
-        ? Image.file(file, fit: BoxFit.cover)
-        : Image.asset(
-            "assets/images/profile_placeholder.jpg",
-            fit: BoxFit.cover,
-          );
-    final url = _pictureUrl;
-
-    return ClipOval(
-      child: SizedBox.square(
-        dimension: 120,
-        child: url == null
-            ? fallback
-            : CachedNetworkImage(
-                // Never carries one account's image over to another.
-                key: ValueKey((_pictureUser, _pictureAttempt)),
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => fallback,
-                errorWidget: (_, __, ___) {
-                  _pictureFailed = true;
-                  return fallback;
-                },
-              ),
-      ),
+    showAppSnackBar(
+      context,
+      switch (outcome) {
+        PictureUpload.unsupported => translations.profile_picture_unsupported,
+        PictureUpload.offline => translations.profile_picture_offline,
+        PictureUpload.sessionExpired => translations.session_expired,
+        _ => translations.profile_picture_upload_failed,
+      },
     );
   }
 
@@ -337,37 +311,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const SizedBox(height: 30),
 
-            Stack(
-              children: [
-                CircleAvatar(
-                  radius: 60,
-                  backgroundColor: Colors.grey.shade300,
-                  child: _picture(),
-                ),
-
-                if (_uploadingFor != null && _uploadingFor == _pictureUser)
-                  const Positioned.fill(child: CircularProgressIndicator()),
-
-                Positioned(
-                  bottom: 0,
-                  right: 4,
-                  child: GestureDetector(
-                    onTap: pickImage,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.teal,
-                      ),
-                      child: const Icon(
-                        Icons.camera_alt,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            ProfileAvatar(
+              file: _pictureFile,
+              url: _pictureUrl,
+              imageKey: (_pictureUser, _pictureAttempt),
+              uploading: _uploadingFor != null && _uploadingFor == _pictureUser,
+              onPick: pickImage,
+              onImageError: () => _pictureFailed = true,
             ),
 
             const SizedBox(height: 15),
@@ -395,7 +345,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onDiscard: () => _discardWalk(walk.clientUuid),
               ),
 
-            _StatsCard(
+            StatsCard(
               stats: [
                 (translations.favorites, _count(_favorites)),
                 (translations.completed, _count(_completed)),
@@ -405,7 +355,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 12),
 
-            _StatsCard(
+            StatsCard(
               stats: [
                 (
                   translations.total_distance,
@@ -422,50 +372,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 30),
 
-            _ProfileOption(
+            ProfileOption(
               icon: Icons.language,
               label: translations.change_language,
               onTap: () => showLanguageSheet(context),
             ),
-            _ProfileOption(
+            ProfileOption(
               icon: Icons.lock,
               label: translations.change_password,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
-              ),
+              onTap: () => pushScreen(context, const ChangePasswordScreen()),
             ),
-            _ProfileOption(
+            ProfileOption(
               icon: Icons.download,
               label: translations.manage_offline_maps,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const OfflineMapsScreen()),
-              ),
+              onTap: () => pushScreen(context, const OfflineMapsScreen()),
             ),
-            _ProfileOption(
+            ProfileOption(
               icon: Icons.history,
               label: translations.trail_history_option,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const TrailHistoryScreen()),
-              ),
+              onTap: () => pushScreen(context, const TrailHistoryScreen()),
             ),
-            _ProfileOption(
+            ProfileOption(
               icon: Icons.emoji_events,
               label: translations.achievements_title,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AchievementsScreen()),
-              ),
+              onTap: () => pushScreen(context, const AchievementsScreen()),
             ),
-            _ProfileOption(
+            ProfileOption(
               icon: Icons.settings,
               label: translations.settings,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              ),
+              onTap: () => pushScreen(context, const SettingsScreen()),
             ),
 
             const SizedBox(height: 40),
@@ -490,93 +425,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _StatsCard extends StatelessWidget {
-  final List<(String, String)> stats;
-
-  const _StatsCard({required this.stats});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        elevation: 2,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (label, value) in stats)
-                Expanded(
-                  child: _ProfileStat(label: label, value: value),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileStat extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _ProfileStat({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
-        const SizedBox(height: 5),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ProfileOption extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _ProfileOption({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: Colors.teal),
-      title: Text(label, style: const TextStyle(fontSize: 16)),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: onTap,
     );
   }
 }

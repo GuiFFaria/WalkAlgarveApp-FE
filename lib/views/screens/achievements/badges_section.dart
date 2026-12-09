@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/achievements.dart';
+import 'package:walk_algarve_app/models/achievements.dart';
 import 'package:walk_algarve_app/views/screens/achievements/badge_style.dart';
 
 /// One card per badge track: its current level and the progress toward the

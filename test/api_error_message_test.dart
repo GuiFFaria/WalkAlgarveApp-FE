@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/api_error_message.dart';
+import 'package:walk_algarve_app/utils/api_error_message.dart';
 
 void main() {
   final pt = lookupAppLocalizations(const Locale('pt'));

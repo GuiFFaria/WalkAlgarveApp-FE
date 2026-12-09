@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/condition_store.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/data/condition_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_card.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/conditions_controller.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/report_condition_screen.dart';
@@ -40,12 +41,7 @@ class _ConditionsSectionState extends State<ConditionsSection> {
   }
 
   Future<void> _openList() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TrailConditionsScreen(trail: widget.trail),
-      ),
-    );
+    await pushScreen(context, TrailConditionsScreen(trail: widget.trail));
     if (mounted) await _controller.load();
   }
 

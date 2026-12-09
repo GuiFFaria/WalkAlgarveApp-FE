@@ -3,13 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeholder_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/components/zone_tags/zone_tags_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/views/helpers/zone_helper.dart';
-import 'package:walk_algarve_app/views/helpers/zone_unlock.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/utils/zone_helper.dart';
+import 'package:walk_algarve_app/data/zone_unlock.dart';
 import 'package:walk_algarve_app/views/screens/trails_list/trails_list_screen.dart';
 import 'package:walk_algarve_app/views/screens/zone_details/unlock_zone_sheet.dart';
 
@@ -162,7 +164,7 @@ class _ZoneDetailsScreenState extends State<ZoneDetailsScreen> {
       fit: BoxFit.cover,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
-          : const Center(child: CircularProgressIndicator()),
+          : const CenteredSpinner(),
       errorBuilder: (_, __, ___) => placeholder,
     );
   }
@@ -173,12 +175,7 @@ class _ZoneDetailsScreenState extends State<ZoneDetailsScreen> {
 
     if (ZoneHelper.isUnlocked(zone)) {
       return FilledButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => TrailsListScreen(zone: zone),
-          ),
-        ),
+        onPressed: () => pushScreen(context, TrailsListScreen(zone: zone)),
         child: Text(translations.viewTrails),
       );
     }

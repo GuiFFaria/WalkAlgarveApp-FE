@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/helpers/condition_store.dart';
+import 'package:walk_algarve_app/data/condition_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_choice_chip.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_text.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/conditions_controller.dart';

@@ -8,16 +8,17 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/components/poi_info_popup/poi_info_popup.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/poi_info_popup.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
-import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
-import 'package:walk_algarve_app/views/helpers/offline_maps/offline_tile_provider.dart';
-import 'package:walk_algarve_app/views/helpers/offline_maps/tile_grid.dart';
-import 'package:walk_algarve_app/views/helpers/walk_store.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
+import 'package:walk_algarve_app/services/offline_maps/offline_tile_provider.dart';
+import 'package:walk_algarve_app/services/offline_maps/tile_grid.dart';
+import 'package:walk_algarve_app/data/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_target.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
@@ -307,22 +308,15 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     if (_walkEnded || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _updateCompass(pois);
     _compassOpen = true;
-    Navigator.push(
+    pushScreen(
       context,
-      MaterialPageRoute(
-        builder: (_) => CompassScreen(target: _compassTarget),
-      ),
+      CompassScreen(target: _compassTarget),
     ).whenComplete(() => _compassOpen = false);
   }
 
   void _openConditions() {
     if (_walkEnded || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TrailConditionsScreen(trail: widget.trail),
-      ),
-    );
+    pushScreen(context, TrailConditionsScreen(trail: widget.trail));
   }
 
   void _closeCompass() {

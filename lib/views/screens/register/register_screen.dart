@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
-import 'package:walk_algarve_app/views/helpers/api_error_message.dart';
-import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
+import 'package:walk_algarve_app/utils/api_error_message.dart';
+import 'package:walk_algarve_app/utils/app_routes.dart';
+import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -46,9 +48,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email.isEmpty ||
         password.isEmpty ||
         confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(translations.fill_all_fields)));
+      showAppSnackBar(context, translations.fill_all_fields);
       return;
     }
 
@@ -86,29 +86,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
       print("📦 Response body: ${response.body}");
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(translations.register_success)));
+        showAppSnackBar(context, translations.register_success);
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
-        );
+        replaceWithScreen(context, const LoginScreen());
       } else {
         final errorMessage = apiErrorMessage(
           translations,
           response,
           fallback: translations.register_failed,
         );
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorMessage)));
+        showAppSnackBar(context, errorMessage);
       }
     } catch (e) {
       print("❌ Exception during registration: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(translations.register_failed)),
-      );
+      showAppSnackBar(context, translations.register_failed);
     } finally {
       setState(() => _isLoading = false);
     }

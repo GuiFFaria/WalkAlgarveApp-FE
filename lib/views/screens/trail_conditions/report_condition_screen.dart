@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/views/helpers/code_point_limit.dart';
-import 'package:walk_algarve_app/views/helpers/condition_store.dart';
-import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/utils/code_point_limit.dart';
+import 'package:walk_algarve_app/data/condition_store.dart';
+import 'package:walk_algarve_app/utils/translations_helper.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_choice_chip.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/condition_text.dart';
 
