@@ -101,7 +101,7 @@ class AchievementsStore {
     }
     try {
       final response = await sendAuthorized(
-        (headers) => http.get(apiUri('$path'), headers: headers),
+        (headers) => http.get(apiUri(path), headers: headers),
         refreshToken,
       );
       // 403 is not a sign-out here: only a rejected renewal is.

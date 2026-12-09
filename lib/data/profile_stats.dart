@@ -130,7 +130,7 @@ class ProfileStats {
   }
 
   Future<http.Response> _get(String path) => sendAuthorized(
-    (headers) => http.get(apiUri('$path'), headers: headers),
+    (headers) => http.get(apiUri(path), headers: headers),
     refreshToken,
   );
 
