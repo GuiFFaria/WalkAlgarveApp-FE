@@ -63,12 +63,7 @@ class _Arrival extends ArrivalDetector {
 }
 
 class _Harness {
-  _Harness(
-    this.notice,
-    this.tester, {
-    this.permitted = true,
-    this.background = false,
-  }) {
+  _Harness(this.notice, this.tester, {this.permitted = true}) {
     controller = WalkSessionController(
       trail: trail,
       walks: WalkStore(refreshToken: () async => true),
