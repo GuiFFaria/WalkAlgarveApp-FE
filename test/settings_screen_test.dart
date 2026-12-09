@@ -7,16 +7,33 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
+import 'package:walk_algarve_app/views/context/notifications_provider.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/map_imagery.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
+import 'notifications_support.dart';
+
 const permissions = MethodChannel('flutter.baseflow.com/permissions/methods');
 
-Future<void> openSettings(WidgetTester tester, LocaleProvider provider) async {
+Future<void> openSettings(
+  WidgetTester tester,
+  LocaleProvider provider, {
+  NotificationsProvider? notifications,
+}) async {
+  if (notifications == null) {
+    notifications = notificationsProvider(
+      await startedService(FakeGateway()),
+      locale: provider,
+    );
+    addTearDown(notifications.dispose);
+  }
   await tester.pumpWidget(
-    ChangeNotifierProvider.value(
-      value: provider,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: provider),
+        ChangeNotifierProvider.value(value: notifications),
+      ],
       child: Consumer<LocaleProvider>(
         builder: (_, locale, __) => MaterialApp(
           theme: AppTheme.light,
@@ -127,6 +144,100 @@ void main() {
           expect(find.text(translations.settings_cannot_open), findsOneWidget);
         });
       }
+
+      group('notifications', () {
+        late FakeGateway gateway;
+        late NotificationsProvider notifications;
+
+        Future<void> open(WidgetTester tester, FakeGateway fake) async {
+          gateway = fake;
+          SharedPreferences.setMockInitialValues({'user': '{"id": 7}'});
+          final locale = provider();
+          notifications = notificationsProvider(
+            await startedService(gateway),
+            locale: locale,
+          );
+          addTearDown(notifications.dispose);
+          await openSettings(tester, locale, notifications: notifications);
+        }
+
+        bool isOn(WidgetTester tester, String title) => tester
+            .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title))
+            .value;
+
+        testWidgets('lists the two choices, off', (tester) async {
+          await open(tester, FakeGateway());
+
+          for (final title in [
+            translations.notification_badges_title,
+            translations.notification_weekly_title,
+          ]) {
+            expect(find.text(title), findsOneWidget, reason: title);
+            expect(isOn(tester, title), isFalse, reason: title);
+          }
+          expect(find.text(translations.notification_blocked), findsNothing);
+          expect(gateway.requests, 0);
+        });
+
+        testWidgets('turning one on asks for the permission once', (
+          tester,
+        ) async {
+          await open(tester, FakeGateway(granted: false));
+
+          await tap(tester, translations.notification_badges_title);
+
+          expect(isOn(tester, translations.notification_badges_title), isTrue);
+          expect(isOn(tester, translations.notification_weekly_title), isFalse);
+          expect(gateway.requests, 1);
+          expect(notifications.badgesEnabled, isTrue);
+        });
+
+        testWidgets('turning it off again keeps it off', (tester) async {
+          await open(tester, FakeGateway());
+          await tap(tester, translations.notification_weekly_title);
+
+          await tap(tester, translations.notification_weekly_title);
+
+          expect(isOn(tester, translations.notification_weekly_title), isFalse);
+          expect(notifications.weeklyEnabled, isFalse);
+        });
+
+        testWidgets('a refusal leaves it off and links to the settings', (
+          tester,
+        ) async {
+          await open(
+            tester,
+            FakeGateway(granted: false, grantsOnRequest: false),
+          );
+          final calls = fakeSettingsPage(tester, () async => true);
+
+          await tap(tester, translations.notification_weekly_title);
+
+          expect(isOn(tester, translations.notification_weekly_title), isFalse);
+          expect(find.text(translations.notification_blocked), findsOneWidget);
+
+          await tap(tester, translations.notification_open_settings);
+
+          expect(calls, ['openAppSettings']);
+        });
+
+        testWidgets('the link goes once the permission is given', (
+          tester,
+        ) async {
+          await open(
+            tester,
+            FakeGateway(granted: false, grantsOnRequest: false),
+          );
+          await tap(tester, translations.notification_badges_title);
+          expect(find.text(translations.notification_blocked), findsOneWidget);
+
+          gateway.granted = true;
+          await notifications.recheckPermission();
+          await tester.pumpAndSettle();
+
+          expect(find.text(translations.notification_blocked), findsNothing);
+        });
+      });
 
       testWidgets('says so where there is no settings plugin', (tester) async {
         await openSettings(tester, provider());

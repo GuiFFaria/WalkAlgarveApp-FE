@@ -339,5 +339,15 @@
   "badge_celebration_line": "{track} · {tier}: {text}",
   "badge_achievement_distance": "caminhou {goal} km.",
   "badge_achievement_trails": "concluiu {goal, plural, =1{1 trilho} other{{goal} trilhos}}.",
-  "badge_achievement_reports": "teve {goal, plural, =1{1 relato confirmado} other{{goal} relatos confirmados}}."
+  "badge_achievement_reports": "teve {goal, plural, =1{1 relato confirmado} other{{goal} relatos confirmados}}.",
+  "notifications_section": "Alertas",
+  "notification_badges_title": "Alertas de medalhas",
+  "notification_badges_subtitle": "Avisar-me quando desbloqueio uma medalha com a app fechada",
+  "notification_weekly_title": "Resumo semanal",
+  "notification_weekly_subtitle": "À segunda-feira às 09:00, com a distância da semana anterior",
+  "notification_blocked": "As notificações estão desativadas para esta app.",
+  "notification_open_settings": "Abrir definições",
+  "weekly_summary_notification_title": "A sua semana nos trilhos",
+  "weekly_summary_notification_body": "Caminhou {distance} na semana passada. Veja as suas caminhadas.",
+  "@weekly_summary_notification_body": {"placeholders": {"distance": {"type": "String"}}}
 }

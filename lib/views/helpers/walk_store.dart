@@ -274,6 +274,23 @@ class WalkStore {
     );
   }
 
+  /// Kilometres of the completed walks that ended in [from, to). Null if the
+  /// history was never read. A walk whose end is unknown, as in a history saved
+  /// by an older version, is left out.
+  Future<double?> distanceBetween(DateTime from, DateTime to) async {
+    final prefs = await SharedPreferences.getInstance();
+    final walks = _completedWalks(prefs, _userId(prefs));
+    if (walks == null) return null;
+
+    var km = 0.0;
+    for (final walk in walks) {
+      final end = DateTime.tryParse('${walk['ended_at']}');
+      if (end == null || end.isBefore(from) || !end.isBefore(to)) continue;
+      km += (walk['distance_actual_km'] as num?)?.toDouble() ?? 0;
+    }
+    return km;
+  }
+
   /// False when the walks that follow couldn't be sent either.
   Future<bool> _send(Map<String, dynamic> walk) async {
     final history = _historyUrl(walk['user_id']);
@@ -413,6 +430,7 @@ class WalkStore {
     'client_uuid': walk['client_uuid'],
     'distance_actual_km': walk['distance_actual_km'],
     'duration_actual_min': walk['duration_actual_min'],
+    'ended_at': walk['ended_at'],
   };
 
   static List<Map<String, dynamic>>? _readHistory(

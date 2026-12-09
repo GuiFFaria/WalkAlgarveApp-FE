@@ -359,5 +359,15 @@
   "badge_achievement_trails": "completed {goal, plural, =1{1 trail} other{{goal} trails}}.",
   "@badge_achievement_trails": {"placeholders": {"goal": {"type": "int"}}},
   "badge_achievement_reports": "had {goal, plural, =1{1 trail report} other{{goal} trail reports}} confirmed.",
-  "@badge_achievement_reports": {"placeholders": {"goal": {"type": "int"}}}
+  "@badge_achievement_reports": {"placeholders": {"goal": {"type": "int"}}},
+  "notifications_section": "Alerts",
+  "notification_badges_title": "Badge alerts",
+  "notification_badges_subtitle": "Tell me when I unlock a badge while the app is closed",
+  "notification_weekly_title": "Weekly summary",
+  "notification_weekly_subtitle": "Mondays at 09:00, with last week's distance",
+  "notification_blocked": "Notifications are turned off for this app.",
+  "notification_open_settings": "Open settings",
+  "weekly_summary_notification_title": "Your week on the trails",
+  "weekly_summary_notification_body": "You walked {distance} last week. See your walks.",
+  "@weekly_summary_notification_body": {"placeholders": {"distance": {"type": "String"}}}
 }

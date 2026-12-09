@@ -19,6 +19,7 @@ import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 import 'connectivity_events.dart';
 import 'fake_reviews_api.dart';
+import 'notifications_support.dart';
 
 final pt = lookupAppLocalizations(const Locale('pt'));
 final en = lookupAppLocalizations(const Locale('en'));
@@ -32,10 +33,17 @@ int selectedTab(WidgetTester tester) =>
     tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
 
 Future<void> openApp(WidgetTester tester, {ThemeData? theme}) async {
+  final notificationService = await startedService(FakeGateway());
   await tester.pumpWidget(MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => AuthProvider()),
       ChangeNotifierProvider(create: (_) => LocaleProvider()),
+      ChangeNotifierProvider(
+        create: (context) => notificationsProvider(
+          notificationService,
+          locale: context.read<LocaleProvider>(),
+        ),
+      ),
     ],
     child: Consumer<LocaleProvider>(
       builder: (_, locale, __) => MaterialApp(
