@@ -62,7 +62,6 @@ class TrailHelper {
     return value is bool ? value : null;
   }
 
-  /// Null without reviews, or on a list saved before they existed.
   /// The tag of the newest active problem, if any.
   static ConditionTag? activeCondition(Map<String, dynamic> trail) {
     final condition = _properties(trail)['active_condition'];
@@ -88,6 +87,7 @@ class TrailHelper {
           };
   }
 
+  /// Null without reviews, or on a list saved before they existed.
   static double? averageRating(Map<String, dynamic> trail) {
     final value = _properties(trail)['average_rating'];
     return value is num ? value.toDouble() : null;

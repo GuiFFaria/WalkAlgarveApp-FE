@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk_algarve_app/views/screens/trail_conditions/trail_conditions_screen.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
+import 'package:walk_algarve_app/views/screens/trail_conditions/trail_conditions_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/trail_map_screen.dart';
 
 import 'trail_map_background_test.dart'

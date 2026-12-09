@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// A round button over the map; the compass's unless given another [icon].
-class CompassButton extends StatelessWidget {
+/// A round button over the map; shows the compass unless given another [icon].
+class MapRoundButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onPressed;
   final IconData icon;
 
-  const CompassButton({
+  const MapRoundButton({
     super.key,
     required this.tooltip,
     required this.onPressed,

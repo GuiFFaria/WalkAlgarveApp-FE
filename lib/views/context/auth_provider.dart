@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/views/helpers/condition_store.dart';
 import 'package:walk_algarve_app/views/helpers/favorite_trails_store.dart';
 import 'package:walk_algarve_app/views/helpers/profile_picture_store.dart';
 import 'package:walk_algarve_app/views/helpers/trail_cache.dart';
 import 'package:walk_algarve_app/views/helpers/trail_history_store.dart';
-import 'package:walk_algarve_app/views/helpers/condition_store.dart';
 
 enum _Renewal { renewed, rejected, unavailable }
 

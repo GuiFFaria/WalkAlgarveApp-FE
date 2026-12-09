@@ -14,6 +14,7 @@ import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/helpers/condition_store.dart';
 import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
+import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/report_condition_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/trail_conditions_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_details_screen.dart';
@@ -195,6 +196,70 @@ void main() {
       });
     }
 
+    test('reads the reports of a trail without a session', () async {
+      SharedPreferences.setMockInitialValues({
+        'auth_token': 'ended',
+        'user': '{"id": 7}',
+      });
+      final api = FakeApi([report(1)]);
+
+      final result = await against(
+        (request) async => request.headers.containsKey('Authorization')
+            ? reply({'detail': 'expired'}, 401)
+            : api.handle(request),
+        () => store().load(6),
+      );
+
+      expect(result.status, ConditionsStatus.loaded);
+      expect(result.reports!.single.id, 1);
+    });
+
+    for (final (stillThere, answer) in [
+      (true, 'still_there'),
+      (false, 'resolved'),
+    ]) {
+      test('sends the answer $answer to the report', () async {
+        final api = FakeApi([report(4)]);
+
+        final result = await against(
+          api.handle,
+          () => store().vote(4, stillThere: stillThere),
+        );
+
+        expect(result, ConditionOutcome.done);
+        expect(api.posts.single.url.path, endsWith('/conditions/4/vote/'));
+        expect(jsonDecode(api.posts.single.body), {'answer': answer});
+      });
+    }
+
+    test('sends the walks waiting before the report', () async {
+      final posted = <String>[];
+      Future<http.Response> api(http.Request request) async {
+        posted.add(request.url.path);
+        return request.url.path.endsWith('/history/')
+            ? reply({'id': 31}, 201)
+            : reply({'id': 99}, 201);
+      }
+
+      await against(api, () async {
+        await WalkStore(refreshToken: () async => false).add(
+          Walk(
+            trailId: 6,
+            startedAt: DateTime(2026, 7, 1, 11),
+            endedAt: DateTime(2026, 7, 1, 12),
+            distanceKm: 5,
+            visitedPoiIds: [],
+            completed: true,
+          ),
+        );
+        await store().publish(6, tag: ConditionTag.muddy, note: '');
+      });
+
+      expect(posted, hasLength(2));
+      expect(posted.first, endsWith('/history/'));
+      expect(posted.last, endsWith('/conditions/'));
+    });
+
     test('sends nothing without a connection', () async {
       connectivity('none');
       final api = FakeApi();
@@ -340,20 +405,61 @@ void main() {
     );
   });
 
-  testWidgets('a refusal says why and keeps what was typed', (tester) async {
-    final api = FakeApi()..refusal = reply({'code': 'no_recent_walk'}, 403);
+  for (final (language, t) in [('en', en), ('pt', pt)]) {
+    for (final (status, code, message) in [
+      (403, 'no_recent_walk', t.condition_no_recent_walk),
+      (429, null, t.rate_limited),
+      (404, null, t.condition_gone),
+    ]) {
+      testWidgets('a $status refusal says why and keeps what was typed '
+          '($language)', (tester) async {
+        final api = FakeApi()..refusal = reply({'code': ?code}, status);
 
+        await show(
+          tester,
+          ReportConditionScreen(trail: trail()),
+          language: language,
+          api: api.handle,
+          then: () async {
+            await tap(tester, find.text(t.condition_obstacle));
+            await tester.enterText(find.byType(TextField), 'Rocks on the path');
+            await tap(tester, find.text(t.condition_publish));
+
+            expect(find.text(message), findsOneWidget);
+            expect(find.text('Rocks on the path'), findsOneWidget);
+          },
+        );
+      });
+    }
+
+    testWidgets('the list shows the reports ($language)', (tester) async {
+      await show(
+        tester,
+        TrailConditionsScreen(trail: trail()),
+        language: language,
+        api: FakeApi([report(1, stillThere: 2), report(2, own: true)]).handle,
+      );
+
+      expect(find.text('Fallen tree 1'), findsOneWidget);
+      expect(find.text('Fallen tree 2'), findsOneWidget);
+      expect(find.text(t.condition_still_there), findsOneWidget);
+      expect(find.text(t.condition_resolved), findsOneWidget);
+    });
+  }
+
+  testWidgets('a note is cut at the limit', (tester) async {
     await show(
       tester,
       ReportConditionScreen(trail: trail()),
-      api: api.handle,
       then: () async {
-        await tap(tester, find.text(en.condition_obstacle));
-        await tester.enterText(find.byType(TextField), 'Rocks on the path');
-        await tap(tester, find.text(en.condition_publish));
+        await tester.enterText(
+          find.byType(TextField),
+          'a' * (ConditionStore.maxNoteLength + 50),
+        );
+        await tester.pump();
 
-        expect(find.text(en.condition_no_recent_walk), findsOneWidget);
-        expect(find.text('Rocks on the path'), findsOneWidget);
+        final field = tester.widget<TextField>(find.byType(TextField));
+        expect(field.controller!.text.length, ConditionStore.maxNoteLength);
       },
     );
   });
