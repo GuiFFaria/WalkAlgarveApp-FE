@@ -15,6 +15,13 @@ extension BadgeStyle on BadgeStatus {
   String trackName(AppLocalizations t) => track.label(t);
 
   String tierName(AppLocalizations t) => tier.label(t);
+
+  /// What the user did to earn the badge, for a sentence after its name.
+  String achievement(AppLocalizations t) => switch (track) {
+    BadgeTrack.distance => t.badge_achievement_distance(goal),
+    BadgeTrack.trails => t.badge_achievement_trails(goal),
+    BadgeTrack.reports => t.badge_achievement_reports(goal),
+  };
 }
 
 extension BadgeTrackStyle on BadgeTrack {

@@ -1670,12 +1670,6 @@ abstract class AppLocalizations {
   /// **'Passport and points'**
   String get achievements_title;
 
-  /// No description provided for @points_balance_label.
-  ///
-  /// In en, this message translates to:
-  /// **'Points'**
-  String get points_balance_label;
-
   /// No description provided for @points_today.
   ///
   /// In en, this message translates to:
@@ -1687,12 +1681,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{points} pts'**
   String points_amount(int points);
-
-  /// No description provided for @points_history.
-  ///
-  /// In en, this message translates to:
-  /// **'Points history'**
-  String get points_history;
 
   /// No description provided for @points_history_empty.
   ///
@@ -1763,19 +1751,19 @@ abstract class AppLocalizations {
   /// No description provided for @badge_track_distance.
   ///
   /// In en, this message translates to:
-  /// **'Distance walked'**
+  /// **'Distance'**
   String get badge_track_distance;
 
   /// No description provided for @badge_track_trails.
   ///
   /// In en, this message translates to:
-  /// **'Trails completed'**
+  /// **'Trails'**
   String get badge_track_trails;
 
   /// No description provided for @badge_track_reports.
   ///
   /// In en, this message translates to:
-  /// **'Confirmed reports'**
+  /// **'Reporter'**
   String get badge_track_reports;
 
   /// No description provided for @badge_tier_bronze.
@@ -1799,20 +1787,14 @@ abstract class AppLocalizations {
   /// No description provided for @badge_progress_distance.
   ///
   /// In en, this message translates to:
-  /// **'{progress} of {goal} km'**
+  /// **'{progress} / {goal} km'**
   String badge_progress_distance(String progress, int goal);
 
   /// No description provided for @badge_progress_count.
   ///
   /// In en, this message translates to:
-  /// **'{progress} of {goal}'**
+  /// **'{progress} / {goal}'**
   String badge_progress_count(int progress, int goal);
-
-  /// No description provided for @badge_next_level.
-  ///
-  /// In en, this message translates to:
-  /// **'Next level: {tier}'**
-  String badge_next_level(String tier);
 
   /// No description provided for @badge_all_unlocked.
   ///
@@ -1820,29 +1802,11 @@ abstract class AppLocalizations {
   /// **'All levels unlocked'**
   String get badge_all_unlocked;
 
-  /// No description provided for @badge_unlocked_on.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlocked {date}'**
-  String badge_unlocked_on(String date);
-
-  /// No description provided for @badge_locked.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked'**
-  String get badge_locked;
-
   /// No description provided for @badge_celebration_title.
   ///
   /// In en, this message translates to:
-  /// **'Badge unlocked!'**
+  /// **'Badge unlocked'**
   String get badge_celebration_title;
-
-  /// No description provided for @badge_celebration_close.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get badge_celebration_close;
 
   /// No description provided for @passport_title.
   ///
@@ -1883,7 +1847,7 @@ abstract class AppLocalizations {
   /// No description provided for @achievements_rewards_note.
   ///
   /// In en, this message translates to:
-  /// **'Rewards from partners are in preparation. Nothing can be redeemed yet.'**
+  /// **'Rewards from partners are in preparation.'**
   String get achievements_rewards_note;
 
   /// No description provided for @achievements_error.
@@ -1903,6 +1867,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update. Showing saved data.'**
   String get achievements_refresh_failed;
+
+  /// No description provided for @achievements_screen_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievements_screen_title;
+
+  /// No description provided for @points_screen_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points'**
+  String get points_screen_title;
+
+  /// No description provided for @points_total.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String points_total(int points);
+
+  /// No description provided for @points_see_history.
+  ///
+  /// In en, this message translates to:
+  /// **'See history ›'**
+  String get points_see_history;
+
+  /// No description provided for @points_footer_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Points are awarded after the walk is sent.'**
+  String get points_footer_note;
+
+  /// No description provided for @badge_to_tier.
+  ///
+  /// In en, this message translates to:
+  /// **'to {tier}'**
+  String badge_to_tier(String tier);
+
+  /// No description provided for @badge_unit_trails.
+  ///
+  /// In en, this message translates to:
+  /// **'trails'**
+  String get badge_unit_trails;
+
+  /// No description provided for @badge_unit_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'confirmed reports'**
+  String get badge_unit_reports;
+
+  /// No description provided for @badge_celebration_view.
+  ///
+  /// In en, this message translates to:
+  /// **'See achievements'**
+  String get badge_celebration_view;
+
+  /// No description provided for @badge_celebration_line.
+  ///
+  /// In en, this message translates to:
+  /// **'{track} · {tier}: {text}'**
+  String badge_celebration_line(String track, String tier, String text);
+
+  /// No description provided for @badge_achievement_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'walked {goal} km.'**
+  String badge_achievement_distance(int goal);
+
+  /// No description provided for @badge_achievement_trails.
+  ///
+  /// In en, this message translates to:
+  /// **'completed {goal, plural, =1{1 trail} other{{goal} trails}}.'**
+  String badge_achievement_trails(int goal);
+
+  /// No description provided for @badge_achievement_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'had {goal, plural, =1{1 trail report} other{{goal} trail reports}} confirmed.'**
+  String badge_achievement_reports(int goal);
 }
 
 class _AppLocalizationsDelegate
