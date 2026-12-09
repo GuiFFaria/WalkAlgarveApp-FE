@@ -8,7 +8,7 @@ import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_fiel
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/utils/api_error_message.dart';
-import 'package:walk_algarve_app/data/auth_api.dart';
+import 'package:walk_algarve_app/data/api/auth_api.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 
 class ChangePasswordScreen extends StatefulWidget {

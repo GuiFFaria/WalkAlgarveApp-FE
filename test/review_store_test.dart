@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walk_algarve_app/data/review_store.dart';
+import 'package:walk_algarve_app/data/stores/review_store.dart';
 
 import 'fake_reviews_api.dart';
 

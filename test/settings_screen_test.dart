@@ -9,7 +9,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/context/notifications_provider.dart';
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/map_imagery.dart';
+import 'package:walk_algarve_app/utils/map_imagery.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 import 'notifications_support.dart';

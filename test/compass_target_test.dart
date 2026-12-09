@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:walk_algarve_app/views/screens/compass/compass_target.dart';
+import 'package:walk_algarve_app/models/compass_target.dart';
 
 Map<String, dynamic> point(Object? coordinates, {bool geometry = true}) => {
   'id': 1,

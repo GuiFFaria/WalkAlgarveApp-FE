@@ -10,13 +10,13 @@ import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_not
 import 'package:walk_algarve_app/utils/app_routes.dart';
 import 'package:walk_algarve_app/utils/code_point_limit.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
-import 'package:walk_algarve_app/data/review_store.dart';
+import 'package:walk_algarve_app/data/stores/review_store.dart';
 import 'package:walk_algarve_app/utils/trail_helper.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_reviews/trail_reviews_screen.dart';
 
-import 'completion_widgets.dart';
+import 'package:walk_algarve_app/views/screens/trail_completion/components/completion_widgets.dart';
 
 /// Sums up a completed walk and offers to publish a review of the trail.
 class TrailCompletionScreen extends StatefulWidget {

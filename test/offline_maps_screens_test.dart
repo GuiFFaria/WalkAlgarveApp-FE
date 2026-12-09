@@ -10,8 +10,8 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/services/offline_maps/offline_tile_provider.dart';
 import 'package:walk_algarve_app/views/screens/offline_maps/offline_maps_screen.dart';
-import 'package:walk_algarve_app/views/screens/trail_details/offline_map_section.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/tile_failures.dart';
+import 'package:walk_algarve_app/views/screens/trail_details/components/offline_map_section.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/controllers/tile_failures.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 import 'offline_maps_support.dart';

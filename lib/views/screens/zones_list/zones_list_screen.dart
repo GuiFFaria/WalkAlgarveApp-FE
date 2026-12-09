@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:walk_algarve_app/data/zones_repository.dart';
+import 'package:walk_algarve_app/data/api/zones_repository.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
-import 'package:walk_algarve_app/data/profile_changes.dart';
-import 'package:walk_algarve_app/data/profile_stats.dart';
+import 'package:walk_algarve_app/data/stores/profile_changes.dart';
+import 'package:walk_algarve_app/data/stores/profile_stats.dart';
 import 'package:walk_algarve_app/utils/zone_helper.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
@@ -16,7 +16,7 @@ import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_
 import 'package:walk_algarve_app/views/components/screen_header/screen_header_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/components/zone_card/zone_card_widget.dart';
-import 'package:walk_algarve_app/views/screens/zones_list/municipality_filter_sheet.dart';
+import 'package:walk_algarve_app/views/screens/zones_list/components/municipality_filter_sheet.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 
 class ZonesListScreen extends StatefulWidget {

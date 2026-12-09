@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/screens/compass/compass_math.dart';
+import 'package:walk_algarve_app/views/screens/compass/helpers/compass_math.dart';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));

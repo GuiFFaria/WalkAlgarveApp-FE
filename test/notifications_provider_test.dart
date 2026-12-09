@@ -13,7 +13,7 @@ import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/context/notifications_provider.dart';
 import 'package:walk_algarve_app/models/achievements.dart';
 import 'package:walk_algarve_app/services/notifications_service.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 
 import 'notifications_support.dart';
 

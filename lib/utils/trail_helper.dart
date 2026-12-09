@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/data/condition_store.dart';
+import 'package:walk_algarve_app/data/stores/condition_store.dart';
 
 /// Reads a trail's facts as the API returns them. Missing facts are null.
 class TrailHelper {

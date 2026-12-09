@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/screens/compass/compass_dial.dart';
+import 'package:walk_algarve_app/views/screens/compass/components/compass_dial.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
-import 'package:walk_algarve_app/views/screens/compass/compass_target.dart';
-import 'package:walk_algarve_app/views/screens/compass/heading_source.dart';
+import 'package:walk_algarve_app/models/compass_target.dart';
+import 'package:walk_algarve_app/views/screens/compass/helpers/heading_source.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 class FakeHeadingSource implements HeadingSource {

@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/arrival_detector.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/walk_session_controller.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/controllers/arrival_detector.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/controllers/walk_session_controller.dart';
 
 const _lat = 37.09;
 // Roughly 88 m apart, so each is out of the others' reach.

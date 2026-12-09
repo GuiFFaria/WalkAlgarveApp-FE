@@ -9,7 +9,7 @@ import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dar
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/data/review_store.dart';
+import 'package:walk_algarve_app/data/stores/review_store.dart';
 import 'package:walk_algarve_app/utils/trail_helper.dart';
 import 'package:walk_algarve_app/utils/translations_helper.dart';
 

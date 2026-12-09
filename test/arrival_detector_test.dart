@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/arrival_detector.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/controllers/arrival_detector.dart';
 
 /// A point some metres east and north of a spot in the Algarve.
 LatLng at(double east, [double north = 0]) =>

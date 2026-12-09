@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 
 /// Tells the user when a walk isn't saved, and lets them try again. Made from a
 /// screen's context, it keeps working after that screen closes.

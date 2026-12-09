@@ -14,16 +14,19 @@ true of this repo specifically, not shared rules.
 ```
 lib/
 ├── main.dart              # entry point, MultiProvider setup
-├── data/                   # API stores, repositories (auth_api, trails_repository, zones_repository) and local caches
-├── models/                  # pure domain logic (achievements, badge unlocks, weekly summary)
-├── services/                 # api_client (base URL, timeout, auth headers), authorized requests, connectivity, logging, notifications, offline tiles
-├── utils/                     # stateless helpers (formatting, routes, translations, trail/zone accessors)
 ├── views/
-│   ├── context/            # app-wide ChangeNotifier state (auth_provider, locale_provider)
-│   ├── screens/             # one folder per screen, with its screen-only widgets
-│   ├── components/          # reusable widgets, one folder per component
-│   └── theme/                # app theme
-└── l10n/                      # ARB localization source files (en, pt)
+│   ├── context/           # app-wide ChangeNotifier state (auth_provider, locale_provider)
+│   ├── screens/           # one folder per screen: <name>_screen.dart, then
+│   │                      #   components/, controllers/, helpers/ as needed
+│   ├── components/        # reusable widgets, one folder per component
+│   └── theme/             # app theme
+├── data/
+│   ├── stores/            # API access with a local cache, and their models
+│   └── api/               # one-off API calls and repositories
+├── models/                # pure domain logic, no I/O
+├── services/              # infrastructure (API client, connectivity, notifications)
+├── utils/                 # shared stateless helpers
+└── l10n/                  # ARB localization source files (en, pt)
 ```
 
 `documentation/` — one markdown file per feature area (auth, zones, trails, the

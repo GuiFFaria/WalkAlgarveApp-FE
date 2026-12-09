@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk_algarve_app/views/screens/trails_list/trail_filter.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/helpers/trail_filter.dart';
 
 Map<String, dynamic> trail(
   int id, {

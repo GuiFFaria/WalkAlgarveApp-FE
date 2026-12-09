@@ -9,10 +9,10 @@ import 'package:walk_algarve_app/views/components/square_icon_button/square_icon
 import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/utils/translations_helper.dart';
 
-import 'compass_dial.dart';
-import 'compass_math.dart';
-import 'compass_target.dart';
-import 'heading_source.dart';
+import 'package:walk_algarve_app/views/screens/compass/components/compass_dial.dart';
+import 'package:walk_algarve_app/views/screens/compass/helpers/compass_math.dart';
+import 'package:walk_algarve_app/models/compass_target.dart';
+import 'package:walk_algarve_app/views/screens/compass/helpers/heading_source.dart';
 
 class CompassScreen extends StatefulWidget {
   /// A phone without the sensor may simply never send a heading.

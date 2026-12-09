@@ -8,8 +8,8 @@ import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_wi
 import 'package:walk_algarve_app/views/context/notifications_provider.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
-import 'package:walk_algarve_app/views/screens/profile/language_sheet.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/map_imagery.dart';
+import 'package:walk_algarve_app/views/components/language_sheet/language_sheet.dart';
+import 'package:walk_algarve_app/utils/map_imagery.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});

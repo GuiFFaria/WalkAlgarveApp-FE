@@ -40,7 +40,7 @@ button, or at startup when the API rejects the session. Being offline never sign
 
 ## Pending Favorites Sync
 
-Handled by `lib/data/favorites_store.dart`.
+Handled by `lib/data/stores/favorites_store.dart`.
 
 1. Every change is first written to `pending_favorites` as
    `{"trail_id", "favorite", "user_id"}`; only the latest choice per trail is kept.
@@ -60,7 +60,7 @@ Changes queued by earlier versions have no `favorite` or `user_id`; each is sent
 
 ## Pending Walks Sync
 
-Handled by `lib/data/walk_store.dart`.
+Handled by `lib/data/stores/walk_store.dart`.
 
 1. A finished walk is first written to `pending_walks`, with its start and end times, a
    `client_uuid` and the `user_id`.
@@ -95,7 +95,7 @@ The Profile notice lists each refused walk, to retry or to discard after confirm
 
 ## Pending Reviews Sync
 
-Handled by `lib/data/review_store.dart`.
+Handled by `lib/data/stores/review_store.dart`.
 
 1. A published review is first written to `pending_reviews` with the trail and `user_id`.
 2. It is sent at once, and otherwise when the app opens or is resumed, or the phone
