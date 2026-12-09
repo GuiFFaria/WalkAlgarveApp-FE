@@ -179,6 +179,21 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsWidgets);
   });
 
+  testWidgets('a favorite with an active problem shows the warning', (
+    tester,
+  ) async {
+    final muddy = trail(2, 'Ria Formosa');
+    (muddy['properties'] as Map)['active_condition'] = {
+      'id': 1,
+      'tag': 'muddy',
+    };
+    api = FakeApi([muddy]);
+
+    await withApi(api, () => open(tester));
+
+    expect(find.text(en.condition_muddy), findsOneWidget);
+  });
+
   testWidgets('reads nothing until shown, then again on each return', (
     tester,
   ) async {

@@ -8,6 +8,7 @@ import 'package:walk_algarve_app/views/components/square_icon_button/square_icon
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/helpers/trail_helper.dart';
 import 'package:walk_algarve_app/views/helpers/translations_helper.dart';
+import 'package:walk_algarve_app/views/screens/trail_conditions/conditions_section.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/offline_map_section.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_fact_tiles.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/trail_map_screen.dart';
@@ -178,6 +179,7 @@ class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        ConditionsSection(trail: trail),
         OfflineMapSection(trail: trail),
         Text(translations.description, style: theme.textTheme.titleMedium),
         const SizedBox(height: 14),

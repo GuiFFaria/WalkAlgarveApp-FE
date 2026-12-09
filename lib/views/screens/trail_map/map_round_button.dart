@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// The round button over the map that opens the compass.
-class CompassButton extends StatelessWidget {
+/// A round button over the map; shows the compass unless given another [icon].
+class MapRoundButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onPressed;
+  final IconData icon;
 
-  const CompassButton({
+  const MapRoundButton({
     super.key,
     required this.tooltip,
     required this.onPressed,
+    this.icon = Icons.explore_outlined,
   });
 
   @override
@@ -16,7 +18,7 @@ class CompassButton extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return IconButton(
-      icon: const Icon(Icons.explore_outlined, size: 28),
+      icon: Icon(icon, size: 28),
       tooltip: tooltip,
       onPressed: onPressed,
       style: IconButton.styleFrom(

@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/helpers/condition_store.dart';
 
 /// Reads a trail's facts as the API returns them. Missing facts are null.
 class TrailHelper {
@@ -59,6 +60,31 @@ class TrailHelper {
   static bool? bikeFriendly(Map<String, dynamic> trail) {
     final value = _properties(trail)['is_bike_friendly'];
     return value is bool ? value : null;
+  }
+
+  /// The tag of the newest active problem, if any.
+  static ConditionTag? activeCondition(Map<String, dynamic> trail) {
+    final condition = _properties(trail)['active_condition'];
+    if (condition is! Map) return null;
+    return ConditionTag.values.asNameMap()[condition['tag']] ??
+        ConditionTag.other;
+  }
+
+  /// [reports] are all the active ones, newest first.
+  static void setActiveCondition(
+    Map<String, dynamic> trail,
+    List<ConditionReport> reports,
+  ) {
+    final problem = reports
+        .where((r) => r.tag != ConditionTag.good)
+        .firstOrNull;
+    _properties(trail)['active_condition'] = problem == null
+        ? null
+        : {
+            'id': problem.id,
+            'tag': problem.tag.name,
+            'created_at': problem.createdAt.toIso8601String(),
+          };
   }
 
   /// Null without reviews, or on a list saved before they existed.

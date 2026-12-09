@@ -1435,6 +1435,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search and filters'**
   String get clear_search_and_filters;
+
+  /// No description provided for @condition_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail condition'**
+  String get condition_title;
+
+  /// No description provided for @condition_good.
+  ///
+  /// In en, this message translates to:
+  /// **'Good condition'**
+  String get condition_good;
+
+  /// No description provided for @condition_muddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Muddy'**
+  String get condition_muddy;
+
+  /// No description provided for @condition_overgrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Overgrown'**
+  String get condition_overgrown;
+
+  /// No description provided for @condition_obstacle.
+  ///
+  /// In en, this message translates to:
+  /// **'Obstacle on the path'**
+  String get condition_obstacle;
+
+  /// No description provided for @condition_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get condition_other;
+
+  /// No description provided for @condition_still_there.
+  ///
+  /// In en, this message translates to:
+  /// **'Still there'**
+  String get condition_still_there;
+
+  /// No description provided for @condition_resolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get condition_resolved;
+
+  /// No description provided for @condition_age.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} =1{Yesterday} other{{days} days ago}}'**
+  String condition_age(int days);
+
+  /// No description provided for @condition_confirmations.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 walker confirms} other{{count} walkers confirm}}'**
+  String condition_confirmations(int count);
+
+  /// No description provided for @condition_see_all.
+  ///
+  /// In en, this message translates to:
+  /// **'See all reports ({count})'**
+  String condition_see_all(int count);
+
+  /// No description provided for @condition_report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report condition'**
+  String get condition_report;
+
+  /// No description provided for @condition_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get condition_reports;
+
+  /// No description provided for @condition_last_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get condition_last_days;
+
+  /// No description provided for @condition_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent reports'**
+  String get condition_none;
+
+  /// No description provided for @condition_none_body.
+  ///
+  /// In en, this message translates to:
+  /// **'If you walked this trail recently, tell others how you found it.'**
+  String get condition_none_body;
+
+  /// No description provided for @condition_yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report'**
+  String get condition_yours;
+
+  /// No description provided for @condition_flag.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag report'**
+  String get condition_flag;
+
+  /// No description provided for @condition_flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Flagged'**
+  String get condition_flagged;
+
+  /// No description provided for @condition_flag_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag reports that are false or offensive.'**
+  String get condition_flag_confirm;
+
+  /// No description provided for @condition_flag_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag'**
+  String get condition_flag_action;
+
+  /// No description provided for @condition_question.
+  ///
+  /// In en, this message translates to:
+  /// **'How is the trail?'**
+  String get condition_question;
+
+  /// No description provided for @condition_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get condition_note;
+
+  /// No description provided for @condition_note_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you find, and where?'**
+  String get condition_note_hint;
+
+  /// No description provided for @condition_visibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report is visible to other users for 30 days.'**
+  String get condition_visibility;
+
+  /// No description provided for @condition_publish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish report'**
+  String get condition_publish;
+
+  /// No description provided for @condition_published.
+  ///
+  /// In en, this message translates to:
+  /// **'Report published.'**
+  String get condition_published;
+
+  /// No description provided for @condition_answer_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your answer.'**
+  String get condition_answer_sent;
+
+  /// No description provided for @condition_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Reporting and answering need a connection.'**
+  String get condition_offline;
+
+  /// No description provided for @condition_needs_connection.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs an internet connection.'**
+  String get condition_needs_connection;
+
+  /// No description provided for @condition_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The reports could not be loaded.'**
+  String get condition_load_failed;
+
+  /// No description provided for @condition_no_recent_walk.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people who walked this trail in the last 7 days can report on it. If you are walking it now, finish the walk first.'**
+  String get condition_no_recent_walk;
+
+  /// No description provided for @condition_report_flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report on this trail was flagged. You cannot post a new one yet.'**
+  String get condition_report_flagged;
+
+  /// No description provided for @condition_own_report.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot answer your own report.'**
+  String get condition_own_report;
+
+  /// No description provided for @condition_already_voted.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already answered this report.'**
+  String get condition_already_voted;
+
+  /// No description provided for @condition_already_flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already flagged this report.'**
+  String get condition_already_flagged;
+
+  /// No description provided for @condition_gone.
+  ///
+  /// In en, this message translates to:
+  /// **'This report is no longer active.'**
+  String get condition_gone;
+
+  /// No description provided for @condition_send_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'It could not be sent. Try again.'**
+  String get condition_send_failed;
 }
 
 class _AppLocalizationsDelegate

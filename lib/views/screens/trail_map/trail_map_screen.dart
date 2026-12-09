@@ -21,11 +21,12 @@ import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_target.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
+import 'package:walk_algarve_app/views/screens/trail_conditions/trail_conditions_screen.dart';
 import 'arrival_detector.dart';
-import 'compass_button.dart';
 import 'map_attribution.dart';
 import 'map_imagery.dart';
 import 'map_markers.dart';
+import 'map_round_button.dart';
 import 'map_style.dart';
 import 'start_trail_sheet.dart';
 import 'stop_walk_sheet.dart';
@@ -314,6 +315,16 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     ).whenComplete(() => _compassOpen = false);
   }
 
+  void _openConditions() {
+    if (_walkEnded || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TrailConditionsScreen(trail: widget.trail),
+      ),
+    );
+  }
+
   void _closeCompass() {
     final map = ModalRoute.of(context);
     Navigator.of(context).popUntil((route) => route == map);
@@ -582,7 +593,16 @@ class _TrailMapScreenState extends State<TrailMapScreen>
           children: [
             Align(
               alignment: Alignment.centerRight,
-              child: CompassButton(
+              child: MapRoundButton(
+                icon: Icons.report_outlined,
+                tooltip: translations.condition_reports,
+                onPressed: _openConditions,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: MapRoundButton(
                 tooltip: translations.compass_open,
                 onPressed: () => _openCompass(pois),
               ),

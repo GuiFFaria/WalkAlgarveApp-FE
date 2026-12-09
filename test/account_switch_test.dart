@@ -89,6 +89,7 @@ void main() {
       'cached_profile_picture':
           '{"user_id": 7, "url": "http://photos.test/a.jpg"}',
       'cached_trails_zone_1': '[]',
+      'cached_conditions_6': '[]',
       'cached_zones': '[]',
       'pending_favorites': '[{"trail_id": 1, "favorite": true, "user_id": 7}]',
     });

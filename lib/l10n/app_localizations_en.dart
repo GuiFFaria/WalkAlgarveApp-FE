@@ -818,4 +818,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clear_search_and_filters => 'Clear search and filters';
+
+  @override
+  String get condition_title => 'Trail condition';
+
+  @override
+  String get condition_good => 'Good condition';
+
+  @override
+  String get condition_muddy => 'Muddy';
+
+  @override
+  String get condition_overgrown => 'Overgrown';
+
+  @override
+  String get condition_obstacle => 'Obstacle on the path';
+
+  @override
+  String get condition_other => 'Other';
+
+  @override
+  String get condition_still_there => 'Still there';
+
+  @override
+  String get condition_resolved => 'Resolved';
+
+  @override
+  String condition_age(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: 'Yesterday',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String condition_confirmations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count walkers confirm',
+      one: '1 walker confirms',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String condition_see_all(int count) {
+    return 'See all reports ($count)';
+  }
+
+  @override
+  String get condition_report => 'Report condition';
+
+  @override
+  String get condition_reports => 'Reports';
+
+  @override
+  String get condition_last_days => 'Last 30 days';
+
+  @override
+  String get condition_none => 'No recent reports';
+
+  @override
+  String get condition_none_body =>
+      'If you walked this trail recently, tell others how you found it.';
+
+  @override
+  String get condition_yours => 'Your report';
+
+  @override
+  String get condition_flag => 'Flag report';
+
+  @override
+  String get condition_flagged => 'Flagged';
+
+  @override
+  String get condition_flag_confirm =>
+      'Flag reports that are false or offensive.';
+
+  @override
+  String get condition_flag_action => 'Flag';
+
+  @override
+  String get condition_question => 'How is the trail?';
+
+  @override
+  String get condition_note => 'Note (optional)';
+
+  @override
+  String get condition_note_hint => 'What did you find, and where?';
+
+  @override
+  String get condition_visibility =>
+      'Your report is visible to other users for 30 days.';
+
+  @override
+  String get condition_publish => 'Publish report';
+
+  @override
+  String get condition_published => 'Report published.';
+
+  @override
+  String get condition_answer_sent => 'Thanks for your answer.';
+
+  @override
+  String get condition_offline =>
+      'No connection. Reporting and answering need a connection.';
+
+  @override
+  String get condition_needs_connection => 'This needs an internet connection.';
+
+  @override
+  String get condition_load_failed => 'The reports could not be loaded.';
+
+  @override
+  String get condition_no_recent_walk =>
+      'Only people who walked this trail in the last 7 days can report on it. If you are walking it now, finish the walk first.';
+
+  @override
+  String get condition_report_flagged =>
+      'Your report on this trail was flagged. You cannot post a new one yet.';
+
+  @override
+  String get condition_own_report => 'You cannot answer your own report.';
+
+  @override
+  String get condition_already_voted =>
+      'You have already answered this report.';
+
+  @override
+  String get condition_already_flagged =>
+      'You have already flagged this report.';
+
+  @override
+  String get condition_gone => 'This report is no longer active.';
+
+  @override
+  String get condition_send_failed => 'It could not be sent. Try again.';
 }
