@@ -30,7 +30,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       DebugLogger.error("Settings", "Open app settings", e);
     }
     if (opened || !mounted) return;
-    showAppSnackBar(context, AppLocalizations.of(context)!.settings_cannot_open);
+    showAppSnackBar(
+      context,
+      AppLocalizations.of(context)!.settings_cannot_open,
+    );
   }
 
   @override

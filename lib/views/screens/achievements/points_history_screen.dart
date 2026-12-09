@@ -69,7 +69,10 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
       _nextBefore = page.nextBefore;
     });
     if (page == null) {
-      showAppSnackBar(context, AppLocalizations.of(context)!.points_load_more_failed);
+      showAppSnackBar(
+        context,
+        AppLocalizations.of(context)!.points_load_more_failed,
+      );
     }
   }
 

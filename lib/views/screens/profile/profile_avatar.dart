@@ -64,7 +64,8 @@ class ProfileAvatar extends StatelessWidget {
           backgroundColor: Colors.grey.shade300,
           child: _picture(),
         ),
-        if (uploading) const Positioned.fill(child: CircularProgressIndicator()),
+        if (uploading)
+          const Positioned.fill(child: CircularProgressIndicator()),
         Positioned(
           bottom: 0,
           right: 4,

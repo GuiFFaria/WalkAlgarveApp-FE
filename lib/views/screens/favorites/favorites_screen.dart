@@ -92,7 +92,15 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     }
 
     final translations = AppLocalizations.of(context)!;
-    showAppSnackBar(context, switch (outcome) { FavoriteOutcome.saved => translations.favorite_removed, FavoriteOutcome.queued => translations.favorite_removed_offline, _ => translations.session_expired, }, duration: const Duration(seconds: 2));
+    showAppSnackBar(
+      context,
+      switch (outcome) {
+        FavoriteOutcome.saved => translations.favorite_removed,
+        FavoriteOutcome.queued => translations.favorite_removed_offline,
+        _ => translations.session_expired,
+      },
+      duration: const Duration(seconds: 2),
+    );
   }
 
   Future<void> _restore(Map<String, dynamic> trail, int index) async {

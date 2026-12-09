@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
@@ -122,7 +123,7 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
     setState(() => _openingHistory = true);
     // So the walk is not listed without its rating, if it can be sent soon.
     await _walkSent?.timeout(const Duration(seconds: 5), onTimeout: () {});
-    if (mounted) _replaceWith(const TrailHistoryScreen());
+    if (mounted) replaceWithScreen(context, const TrailHistoryScreen());
   }
 
   /// Whether the review is out of the user's hands.
@@ -178,7 +179,10 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
         FilledButton(
           onPressed: _openingHistory
               ? null
-              : () => _replaceWith(TrailReviewsScreen(trail: widget.trail)),
+              : () => replaceWithScreen(
+                  context,
+                  TrailReviewsScreen(trail: widget.trail),
+                ),
           child: Text(translations.review_view_reviews),
         ),
         TextButton(
@@ -220,8 +224,6 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
     ];
   }
 
-  void _replaceWith(Widget screen) => replaceWithScreen(context, screen);
-
   Widget _buildSummary(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
 
@@ -249,7 +251,7 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
     final theme = Theme.of(context);
 
     return switch (_reviewed) {
-      null => const [Center(child: CircularProgressIndicator())],
+      null => const [CenteredSpinner()],
       true => [
         Text(
           translations.review_already,

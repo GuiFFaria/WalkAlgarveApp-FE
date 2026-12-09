@@ -308,7 +308,10 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     if (_walkEnded || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _updateCompass(pois);
     _compassOpen = true;
-    pushScreen(context, CompassScreen(target: _compassTarget)).whenComplete(() => _compassOpen = false);
+    pushScreen(
+      context,
+      CompassScreen(target: _compassTarget),
+    ).whenComplete(() => _compassOpen = false);
   }
 
   void _openConditions() {

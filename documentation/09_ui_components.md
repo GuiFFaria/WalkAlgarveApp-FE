@@ -49,9 +49,16 @@ Used in the zones list. Shows photo, name, municipality and locked/unlocked labe
 | `empty_state_widget.dart` | Empty list |
 | `language_switch_widget.dart` | PT/EN flags in headers |
 | `screen_header_widget.dart` | Large screen title with controls |
+| `centered_spinner_widget.dart` | Loading indicator in the middle of a screen |
+| `app_snack_bar.dart` | `showAppSnackBar`, a message at the bottom of the screen |
+| `stats_card_widget.dart` | A card with a row of (label, value) figures |
+| `profile_option_widget.dart` | A tappable row of the profile menu |
+
+Navigation goes through `lib/utils/app_routes.dart` (`pushScreen`, `replaceWithScreen`,
+`pushScreenAndClear`) rather than a hand-built `MaterialPageRoute`.
 
 ---
 
-## POI Info Popup (`poi_info_popup.dart`)
+## POI Info Popup (`lib/views/screens/trail_map/poi_info_popup.dart`)
 
 Bottom sheet with About, Fauna, Flora, Geology and Messages tabs.

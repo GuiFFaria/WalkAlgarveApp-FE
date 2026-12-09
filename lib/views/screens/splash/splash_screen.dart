@@ -50,7 +50,11 @@ class _SplashScreenState extends State<SplashScreen> {
       replaceWithScreen(context, const HomeScreen());
     } else {
       if (!isOnline) {
-        showAppSnackBar(context, AppLocalizations.of(context)!.no_connection_login, duration: const Duration(seconds: 3));
+        showAppSnackBar(
+          context,
+          AppLocalizations.of(context)!.no_connection_login,
+          duration: const Duration(seconds: 3),
+        );
       }
       replaceWithScreen(context, const LandingpageScreen());
     }

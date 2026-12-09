@@ -273,7 +273,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showUploadProblem(PictureUpload outcome) {
     if (!mounted) return;
     final translations = AppLocalizations.of(context)!;
-    showAppSnackBar(context, switch (outcome) { PictureUpload.unsupported => translations.profile_picture_unsupported, PictureUpload.offline => translations.profile_picture_offline, PictureUpload.sessionExpired => translations.session_expired, _ => translations.profile_picture_upload_failed, });
+    showAppSnackBar(
+      context,
+      switch (outcome) {
+        PictureUpload.unsupported => translations.profile_picture_unsupported,
+        PictureUpload.offline => translations.profile_picture_offline,
+        PictureUpload.sessionExpired => translations.session_expired,
+        _ => translations.profile_picture_upload_failed,
+      },
+    );
   }
 
   Future<void> logout() async {
