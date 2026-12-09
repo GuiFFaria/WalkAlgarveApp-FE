@@ -8,7 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
+import 'package:walk_algarve_app/views/helpers/achievements.dart';
 import 'package:walk_algarve_app/views/screens/achievements/achievements_screen.dart';
+import 'package:walk_algarve_app/views/screens/achievements/badge_celebration.dart';
 import 'package:walk_algarve_app/views/screens/achievements/points_history_screen.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
 
@@ -64,26 +66,53 @@ void main() {
     ) async {
       await open(tester, api());
 
-      expect(find.text('145'), findsOneWidget);
+      expect(find.text(en.achievements_screen_title), findsOneWidget);
+      expect(find.text(en.points_total(145)), findsOneWidget);
       expect(find.text(en.points_today(45, 300)), findsOneWidget);
-      expect(find.text(en.badge_track_distance), findsOneWidget);
-      expect(find.text(en.badge_progress_distance('12.5', 50)), findsOneWidget);
-      expect(find.text(en.badge_progress_count(2, 5)), findsOneWidget);
-      expect(find.text(en.badge_progress_count(0, 1)), findsOneWidget);
+      expect(find.text('Distance · Bronze'), findsOneWidget);
+      expect(find.text('12.5 / 50 km to silver'), findsOneWidget);
+      expect(find.text('Trails · Bronze'), findsOneWidget);
+      expect(find.text('2 / 5 to silver'), findsOneWidget);
+      expect(find.text('Reporter'), findsOneWidget);
+      expect(find.text('0 / 1 confirmed reports'), findsOneWidget);
       expect(find.text('Vicentine Route'), findsOneWidget);
       expect(find.text('Ponta da Piedade'), findsOneWidget);
       expect(find.text(en.achievements_how_title), findsNothing);
-      expect(find.text(en.achievements_rewards_note), findsOneWidget);
+      expect(find.textContaining(en.achievements_rewards_note), findsOneWidget);
+      expect(find.textContaining(en.points_see_history), findsOneWidget);
+    });
+
+    testWidgets('opens the points history from the points card', (
+      tester,
+    ) async {
+      await open(tester, api());
+
+      await http.runWithClient(() async {
+        await tester.tap(find.textContaining(en.points_see_history));
+        await settle(tester);
+      }, () => MockClient(api()));
+
+      expect(find.byType(PointsHistoryScreen), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text(en.points_total(145)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows the same in Portuguese', (tester) async {
       await open(tester, api(), locale: const Locale('pt'));
 
-      expect(find.text(pt.achievements_title), findsOneWidget);
+      expect(find.text('Conquistas'), findsOneWidget);
+      expect(find.text('145 pontos'), findsOneWidget);
       expect(find.text(pt.points_today(45, 300)), findsOneWidget);
-      expect(find.text(pt.badge_progress_distance('12,5', 50)), findsOneWidget);
+      expect(find.text('Distância · Bronze'), findsOneWidget);
+      expect(find.text('12,5 / 50 km para prata'), findsOneWidget);
+      expect(find.text('0 / 1 relatos confirmados'), findsOneWidget);
       expect(find.text('Rota Vicentina'), findsOneWidget);
-      expect(find.text(pt.achievements_rewards_note), findsOneWidget);
+      expect(find.textContaining(pt.achievements_rewards_note), findsOneWidget);
     });
 
     testWidgets('says every level is unlocked when a track is complete', (
@@ -96,16 +125,17 @@ void main() {
       await open(tester, api(achievements: reply));
 
       expect(find.text(en.badge_all_unlocked), findsOneWidget);
+      expect(find.text('Distance · Gold'), findsOneWidget);
     });
 
     testWidgets('explains how to earn points to a new user', (tester) async {
       await open(tester, api(achievements: newUser()));
 
-      expect(find.text('0'), findsOneWidget);
+      expect(find.text(en.points_total(0)), findsOneWidget);
       expect(find.text(en.achievements_how_title), findsOneWidget);
       expect(find.text(en.achievements_how_body(300)), findsOneWidget);
       expect(find.text(en.passport_empty), findsOneWidget);
-      expect(find.text(en.badge_locked), findsNWidgets(9));
+      expect(find.text('Distance'), findsOneWidget);
     });
 
     testWidgets('explains it in Portuguese too', (tester) async {
@@ -128,7 +158,7 @@ void main() {
 
       expect(find.byType(OfflineBannerWidget), findsOneWidget);
       expect(find.text(en.offline_saved_data), findsOneWidget);
-      expect(find.text('145'), findsOneWidget);
+      expect(find.text(en.points_total(145)), findsOneWidget);
     });
 
     testWidgets('says nothing is saved when offline on the first visit', (
@@ -154,7 +184,7 @@ void main() {
         await settle(tester);
       }, () => MockClient((r) => (healthy ? api() : api(status: 500))(r)));
 
-      expect(find.text('145'), findsOneWidget);
+      expect(find.text(en.points_total(145)), findsOneWidget);
     });
 
     testWidgets('shows the session message when the session has ended', (
@@ -182,7 +212,7 @@ void main() {
 
       expect(find.text(en.session_expired), findsNothing);
       expect(find.text(en.achievements_refresh_failed), findsOneWidget);
-      expect(find.text('145'), findsOneWidget);
+      expect(find.text(en.points_total(145)), findsOneWidget);
     });
 
     testWidgets('shows a note and the saved values when a reload fails', (
@@ -192,7 +222,7 @@ void main() {
       await open(tester, api(status: 500));
 
       expect(find.text(en.achievements_refresh_failed), findsOneWidget);
-      expect(find.text('145'), findsOneWidget);
+      expect(find.text(en.points_total(145)), findsOneWidget);
     });
   });
 
@@ -233,22 +263,19 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
           expect(find.text(t.badge_celebration_title), findsOneWidget);
+          expect(find.byType(BadgeCelebration), findsOneWidget);
           expect(
-            find.descendant(
-              of: find.byType(AlertDialog),
-              matching: find.text(t.badge_track_trails),
-            ),
-            findsOneWidget,
-          );
-          expect(
-            find.descendant(
-              of: find.byType(AlertDialog),
-              matching: find.text(t.badge_tier_silver),
+            find.text(
+              t.badge_celebration_line(
+                t.badge_track_trails,
+                t.badge_tier_silver,
+                t.badge_achievement_trails(5),
+              ),
             ),
             findsOneWidget,
           );
 
-          await tester.tap(find.text(t.badge_celebration_close));
+          await tester.tap(find.text(t.badge_celebration_view));
           await settle(tester);
           expect(find.text(t.badge_celebration_title), findsNothing);
           expect(provider.pending, isEmpty);
@@ -280,11 +307,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text(en.badge_celebration_title), findsOneWidget);
 
-        await tester.tap(find.text(en.badge_celebration_close));
+        await tester.tap(find.text(en.badge_celebration_view));
         await settle(tester);
         expect(find.text(en.badge_celebration_title), findsOneWidget);
 
-        await tester.tap(find.text(en.badge_celebration_close));
+        await tester.tap(find.text(en.badge_celebration_view));
         await settle(tester);
         expect(find.text(en.badge_celebration_title), findsNothing);
         expect(provider.pending, isEmpty);
@@ -314,6 +341,63 @@ void main() {
     });
   });
 
+  group('BadgeCelebration page', () {
+    final badge = BadgeStatus(
+      track: BadgeTrack.distance,
+      tier: BadgeTier.bronze,
+      goal: 10,
+      progress: 10,
+      unlockedAt: DateTime.utc(2026, 3, 1),
+    );
+
+    Future<void> pump(
+      WidgetTester tester,
+      Locale locale, {
+      VoidCallback? onView,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BadgeCelebration(badge: badge, onViewAchievements: onView),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('names the badge and what earned it in English', (
+      tester,
+    ) async {
+      await pump(tester, const Locale('en'));
+
+      expect(find.text('Badge unlocked'), findsOneWidget);
+      expect(find.text('Distance · Bronze: walked 10 km.'), findsOneWidget);
+      expect(find.text('See achievements'), findsOneWidget);
+    });
+
+    testWidgets('names the badge and what earned it in Portuguese', (
+      tester,
+    ) async {
+      await pump(tester, const Locale('pt'));
+
+      expect(find.text('Medalha desbloqueada'), findsOneWidget);
+      expect(find.text('Distância · Bronze: caminhou 10 km.'), findsOneWidget);
+      expect(find.text('Ver conquistas'), findsOneWidget);
+    });
+
+    testWidgets('opens the achievements when the caller says how', (
+      tester,
+    ) async {
+      var opened = false;
+      await pump(tester, const Locale('en'), onView: () => opened = true);
+
+      await tester.tap(find.text('See achievements'));
+
+      expect(opened, isTrue);
+    });
+  });
+
   group('PointsHistoryScreen', () {
     Map<String, dynamic> olderPage() => {
       'results': [
@@ -338,6 +422,8 @@ void main() {
       expect(find.text(en.points_kind_poi_first_visit), findsOneWidget);
       expect(find.text(en.points_kind_report_confirmed), findsOneWidget);
       expect(find.text(en.points_amount(100)), findsOneWidget);
+      expect(find.text(en.points_screen_title), findsOneWidget);
+      expect(find.text(en.points_footer_note), findsOneWidget);
       expect(find.textContaining('Ponta da Piedade'), findsNWidgets(2));
     });
 

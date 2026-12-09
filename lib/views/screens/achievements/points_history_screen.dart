@@ -6,6 +6,7 @@ import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_wi
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
+import 'package:walk_algarve_app/views/context/achievements_provider.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/achievements.dart';
 import 'package:walk_algarve_app/views/helpers/achievements_store.dart';
@@ -77,8 +78,12 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    final balance = context.read<AchievementsProvider>().result?.data?.balance;
     return Scaffold(
-      appBar: CustomAppBarWidget(title: t.points_history),
+      appBar: CustomAppBarWidget(
+        title: t.points_screen_title,
+        subtitle: balance == null ? null : t.points_total(balance),
+      ),
       body: _body(t),
     );
   }
@@ -129,6 +134,15 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
                     child: Text(t.points_load_more),
                   ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            t.points_footer_note,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -160,8 +174,10 @@ class _EntryTile extends StatelessWidget {
         ),
         trailing: Text(
           t.points_amount(entry.points),
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(color: colors.primary, fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: colors.tertiary,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

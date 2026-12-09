@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
@@ -71,7 +70,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     final result = context.watch<AchievementsProvider>().result;
 
     return Scaffold(
-      appBar: CustomAppBarWidget(title: t.achievements_title),
+      appBar: CustomAppBarWidget(title: t.achievements_screen_title),
       body: _body(t, result),
     );
   }
@@ -136,30 +135,10 @@ class _Content extends StatelessWidget {
           ),
         _PointsCard(data: data),
         if (data.isEmpty) _HowToEarn(cap: data.dailyCap),
-        Card(
-          margin: const EdgeInsets.only(top: 12),
-          child: ListTile(
-            leading: const Icon(Icons.receipt_long),
-            title: Text(t.points_history),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const PointsHistoryScreen()),
-            ),
-          ),
-        ),
-        heading(t.badges_title),
-        BadgesSection(achievements: data),
         heading(t.passport_title),
         PassportSection(stamps: data.passport),
-        const SizedBox(height: 16),
-        Text(
-          t.achievements_rewards_note,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
+        heading(t.badges_title),
+        BadgesSection(achievements: data),
         const SizedBox(height: 16),
       ],
     );
@@ -174,39 +153,49 @@ class _PointsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).languageCode;
-    final theme = Theme.of(context);
-    final number = NumberFormat.decimalPattern(locale);
-    final cap = data.dailyCap;
-
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Text(
-              number.format(data.balance),
-              style: theme.textTheme.displayMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w800,
+      margin: EdgeInsets.zero,
+      color: colors.primaryContainer,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const PointsHistoryScreen()),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.points_total(data.balance),
+                style: textTheme.headlineMedium?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            Text(t.points_balance_label, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: cap == 0 ? 0 : (data.todayEarned / cap).clamp(0.0, 1.0),
-                minHeight: 8,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              const SizedBox(height: 4),
+              Text(
+                t.points_today(data.todayEarned, data.dailyCap),
+                style: textTheme.bodySmall?.copyWith(color: colors.primary),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              t.points_today(data.todayEarned, cap),
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
+              const SizedBox(height: 8),
+              Text.rich(
+                TextSpan(
+                  text: '${t.achievements_rewards_note} ',
+                  children: [
+                    TextSpan(
+                      text: t.points_see_history,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+                style: textTheme.bodyMedium?.copyWith(color: colors.primary),
+              ),
+            ],
+          ),
         ),
       ),
     );
