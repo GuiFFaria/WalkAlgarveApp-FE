@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
+import 'package:walk_algarve_app/views/helpers/achievements.dart';
 import 'package:walk_algarve_app/views/helpers/achievements_store.dart';
 import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 
@@ -11,10 +12,14 @@ import 'achievements_support.dart';
 final _created = <AchievementsProvider>[];
 
 /// Providers are disposed after each test: they listen to a static notifier.
-AchievementsProvider provider({Listenable? account}) {
+AchievementsProvider provider({
+  Listenable? account,
+  Future<void> Function(BadgeStatus badge, Object? userId)? onBadgeUnlocked,
+}) {
   final created = AchievementsProvider(
     refreshToken: () async => false,
     account: account,
+    onBadgeUnlocked: onBadgeUnlocked,
   );
   _created.add(created);
   return created;
@@ -65,6 +70,51 @@ void main() {
     );
 
     expect(p.pending.map((b) => b.key), ['trails:silver']);
+  });
+
+  group('notifying a badge', () {
+    final unlocked = api(
+      achievements: withUnlocked(
+        fixture('achievements_response'),
+        'trails',
+        'silver',
+      ),
+    );
+
+    test('reports each fresh badge with the account', () async {
+      final told = <(String, Object?)>[];
+      final p = provider(
+        onBadgeUnlocked: (badge, userId) async => told.add((badge.key, userId)),
+      );
+      await withApi(api(), p.refresh);
+      await withApi(unlocked, p.refresh);
+
+      expect(told, [('trails:silver', 7)]);
+    });
+
+    test('reports nothing for the badges a first reading finds', () async {
+      final told = <String>[];
+      final p = provider(
+        onBadgeUnlocked: (badge, _) async => told.add(badge.key),
+      );
+      await withApi(api(), p.refresh);
+
+      expect(told, isEmpty);
+    });
+
+    test('reports nothing for a badge already seen', () async {
+      final told = <String>[];
+      final p = provider(
+        onBadgeUnlocked: (badge, _) async => told.add(badge.key),
+      );
+      await withApi(api(), p.refresh);
+      await withApi(unlocked, p.refresh);
+      await p.acknowledge(p.pending.single, 7);
+      told.clear();
+      await withApi(unlocked, p.refresh);
+
+      expect(told, isEmpty);
+    });
   });
 
   test('a badge is queued once however often it is read', () async {

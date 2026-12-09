@@ -9,14 +9,21 @@ import 'package:walk_algarve_app/views/helpers/walk_store.dart';
 /// The signed-in user's points, badges and passport, and the badges unlocked
 /// since the user last saw them.
 class AchievementsProvider extends ChangeNotifier {
-  AchievementsProvider({required this.refreshToken, Listenable? account})
-    : _store = AchievementsStore(refreshToken: refreshToken),
-      _account = account {
+  AchievementsProvider({
+    required this.refreshToken,
+    Listenable? account,
+    this.onBadgeUnlocked,
+  }) : _store = AchievementsStore(refreshToken: refreshToken),
+       _account = account {
     WalkStore.saves.addListener(refresh);
     _account?.addListener(_accountChanged);
   }
 
   final Future<bool> Function() refreshToken;
+
+  /// Told of each badge found unlocked and not yet seen, with the account.
+  final Future<void> Function(BadgeStatus badge, Object? userId)?
+  onBadgeUnlocked;
   final AchievementsStore _store;
   final Listenable? _account;
 
@@ -96,6 +103,7 @@ class AchievementsProvider extends ChangeNotifier {
     }
     for (final badge in diff.fresh) {
       if (!_pending.any((b) => b.key == badge.key)) _pending.add(badge);
+      await onBadgeUnlocked?.call(badge, userId);
     }
   }
 

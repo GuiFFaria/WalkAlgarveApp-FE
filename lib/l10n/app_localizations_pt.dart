@@ -1152,4 +1152,36 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return 'teve $_temp0.';
   }
+
+  @override
+  String get notifications_section => 'Alertas';
+
+  @override
+  String get notification_badges_title => 'Alertas de medalhas';
+
+  @override
+  String get notification_badges_subtitle =>
+      'Avisar-me quando desbloqueio uma medalha com a app fechada';
+
+  @override
+  String get notification_weekly_title => 'Resumo semanal';
+
+  @override
+  String get notification_weekly_subtitle =>
+      'À segunda-feira às 09:00, com a distância da semana anterior';
+
+  @override
+  String get notification_blocked =>
+      'As notificações estão desativadas para esta app.';
+
+  @override
+  String get notification_open_settings => 'Abrir definições';
+
+  @override
+  String get weekly_summary_notification_title => 'A sua semana nos trilhos';
+
+  @override
+  String weekly_summary_notification_body(String distance) {
+    return 'Caminhou $distance na semana passada. Veja as suas caminhadas.';
+  }
 }

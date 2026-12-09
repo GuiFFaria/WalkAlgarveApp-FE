@@ -1145,4 +1145,36 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'had $_temp0 confirmed.';
   }
+
+  @override
+  String get notifications_section => 'Alerts';
+
+  @override
+  String get notification_badges_title => 'Badge alerts';
+
+  @override
+  String get notification_badges_subtitle =>
+      'Tell me when I unlock a badge while the app is closed';
+
+  @override
+  String get notification_weekly_title => 'Weekly summary';
+
+  @override
+  String get notification_weekly_subtitle =>
+      'Mondays at 09:00, with last week\'s distance';
+
+  @override
+  String get notification_blocked =>
+      'Notifications are turned off for this app.';
+
+  @override
+  String get notification_open_settings => 'Open settings';
+
+  @override
+  String get weekly_summary_notification_title => 'Your week on the trails';
+
+  @override
+  String weekly_summary_notification_body(String distance) {
+    return 'You walked $distance last week. See your walks.';
+  }
 }

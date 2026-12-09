@@ -1945,6 +1945,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'had {goal, plural, =1{1 trail report} other{{goal} trail reports}} confirmed.'**
   String badge_achievement_reports(int goal);
+
+  /// No description provided for @notifications_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get notifications_section;
+
+  /// No description provided for @notification_badges_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge alerts'**
+  String get notification_badges_title;
+
+  /// No description provided for @notification_badges_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when I unlock a badge while the app is closed'**
+  String get notification_badges_subtitle;
+
+  /// No description provided for @notification_weekly_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly summary'**
+  String get notification_weekly_title;
+
+  /// No description provided for @notification_weekly_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mondays at 09:00, with last week\'s distance'**
+  String get notification_weekly_subtitle;
+
+  /// No description provided for @notification_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off for this app.'**
+  String get notification_blocked;
+
+  /// No description provided for @notification_open_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notification_open_settings;
+
+  /// No description provided for @weekly_summary_notification_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week on the trails'**
+  String get weekly_summary_notification_title;
+
+  /// No description provided for @weekly_summary_notification_body.
+  ///
+  /// In en, this message translates to:
+  /// **'You walked {distance} last week. See your walks.'**
+  String weekly_summary_notification_body(String distance);
 }
 
 class _AppLocalizationsDelegate

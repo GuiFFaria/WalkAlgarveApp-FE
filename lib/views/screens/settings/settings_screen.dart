@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
+import 'package:walk_algarve_app/views/context/notifications_provider.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/screens/profile/language_sheet.dart';
@@ -38,6 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
     final isPortuguese = Localizations.localeOf(context).languageCode == 'pt';
+    final notifications = context.watch<NotificationsProvider>();
 
     return Scaffold(
       appBar: CustomAppBarWidget(title: translations.settings),
@@ -56,6 +59,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   trailing: Icons.chevron_right,
                   onTap: () => showLanguageSheet(context),
                 ),
+              ],
+            ),
+            _SectionTitle(translations.notifications_section),
+            _SettingsCard(
+              children: [
+                _SettingsSwitchTile(
+                  icon: Icons.emoji_events_outlined,
+                  title: translations.notification_badges_title,
+                  subtitle: translations.notification_badges_subtitle,
+                  value: notifications.badgesEnabled,
+                  onChanged: notifications.setBadges,
+                ),
+                _SettingsSwitchTile(
+                  icon: Icons.event_note_outlined,
+                  title: translations.notification_weekly_title,
+                  subtitle: translations.notification_weekly_subtitle,
+                  value: notifications.weeklyEnabled,
+                  onChanged: notifications.setWeekly,
+                ),
+                if (notifications.blocked)
+                  _SettingsTile(
+                    icon: Icons.notifications_off_outlined,
+                    title: translations.notification_blocked,
+                    subtitle: translations.notification_open_settings,
+                    trailing: Icons.open_in_new,
+                    onTap: _openAppSettings,
+                  ),
               ],
             ),
             _SectionTitle(translations.permissions),
@@ -171,6 +201,35 @@ class _SettingsTile extends StatelessWidget {
           : Text(subtitle!, style: theme.textTheme.bodySmall),
       trailing: trailing == null ? null : Icon(trailing),
       onTap: onTap,
+    );
+  }
+}
+
+class _SettingsSwitchTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _SettingsSwitchTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SwitchListTile(
+      secondary: Icon(icon, color: theme.colorScheme.primary),
+      title: Text(title, style: theme.textTheme.bodyLarge),
+      subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+      value: value,
+      onChanged: onChanged,
     );
   }
 }
