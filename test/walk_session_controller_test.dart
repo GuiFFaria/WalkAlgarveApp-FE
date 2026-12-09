@@ -243,7 +243,7 @@ void main() {
   testWidgets('a point reached under the compass closes it and opens the '
       'point', (tester) async {
     final h = await harness(tester);
-    h.controller.compassOpen = true;
+    h.controller.compassOpened();
     await h.fix(_a);
 
     expect(h.compassClosed, 1);
@@ -352,5 +352,41 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
     expect(h.settings.length, before);
+  });
+
+  testWidgets('releases the session exactly once', (tester) async {
+    final h = await harness(tester);
+    h.controller.dispose();
+    h.controller.dispose();
+
+    expect(h.releases, 1);
+  });
+
+  testWidgets('a refusal on the foreground stream does not fall back again', (
+    tester,
+  ) async {
+    final h = await harness(tester);
+    h.positions.addError(const PermissionDeniedException('refused'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    expect(h.settings, [true, false]);
+
+    h.positions.addError(const PermissionDeniedException('refused'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    expect(h.settings, [true, false]);
+  });
+
+  testWidgets('a walk finishing after dispose is not reported', (tester) async {
+    final h = await harness(tester);
+    h.arrival.arrived = true;
+    h.positions.add(_fix(_a));
+    await tester.pump();
+    h.controller.dispose();
+    await h.saved();
+
+    expect(h.completed, isEmpty);
   });
 }

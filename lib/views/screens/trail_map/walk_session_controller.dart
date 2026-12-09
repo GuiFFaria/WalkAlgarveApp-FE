@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
@@ -6,10 +7,13 @@ import 'package:latlong2/latlong.dart';
 import 'package:walk_algarve_app/data/walk_store.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
+import 'package:walk_algarve_app/services/location_access.dart';
 import 'package:walk_algarve_app/views/screens/compass/compass_target.dart';
 import 'arrival_detector.dart';
 import 'tracking_notification_permission.dart';
 import 'trail_map_screen.functions.dart';
+
+typedef WalkSaveNoticeSource = WalkSaveNotice Function();
 
 /// The state of a walk in progress: position, distance, time, the points
 /// reached and shown, and saving the walk when it ends.
@@ -32,13 +36,13 @@ class WalkSessionController extends ChangeNotifier {
     bool Function()? inBackground,
   }) : pois = extractPois(trail),
        _arrival = arrival ?? ArrivalDetector(extractPath(trail)),
-       _ensurePermission = ensurePermission ?? _requestLocationPermission,
+       _ensurePermission = ensurePermission ?? ensureLocationPermission,
        _askNotification = askNotification ?? askToShowTrackingNotification,
        _positions =
            positions ??
            ((settings) =>
                Geolocator.getPositionStream(locationSettings: settings)),
-       _inBackground = inBackground ?? _appInBackground;
+       _inBackground = inBackground ?? appInBackground;
 
   final dynamic trail;
   final WalkStore walks;
@@ -69,23 +73,37 @@ class WalkSessionController extends ChangeNotifier {
   bool _disposed = false;
 
   /// Set by the screen while the compass is on top of the map.
-  bool compassOpen = false;
+  bool _compassOpen = false;
+  bool get compassOpen => _compassOpen;
 
-  bool started = false;
-  bool walkEnded = false;
-  DateTime? startedAt;
-  Duration elapsed = Duration.zero;
-  double distanceKm = 0;
-  LatLng? userLocation;
+  void compassOpened() => _compassOpen = true;
+  void compassClosed() => _compassOpen = false;
+
+  bool _started = false;
+  bool get started => _started;
+  bool _walkEnded = false;
+  bool get walkEnded => _walkEnded;
+  DateTime? _startedAt;
+  DateTime? get startedAt => _startedAt;
+  Duration _elapsed = Duration.zero;
+  Duration get elapsed => _elapsed;
+  double _distanceKm = 0;
+  double get distanceKm => _distanceKm;
+  LatLng? _userLocation;
+  LatLng? get userLocation => _userLocation;
   LatLng? _lastKnownPosition;
 
-  int furthestPoiIndex = 0;
+  int _furthestPoiIndex = 0;
+  int get furthestPoiIndex => _furthestPoiIndex;
   // Every point reached, as the furthest alone does not tell a missed one.
-  final Set<dynamic> reachedPois = {};
-  final Set<int> visitedPoiIds = {};
+  final Set<dynamic> _reachedPois = {};
+  final Set<int> _visitedPoiIds = {};
+  Set<int> get visitedPoiIds => UnmodifiableSetView(_visitedPoiIds);
 
-  dynamic activePoi;
-  bool poiPopupVisible = false;
+  dynamic _activePoi;
+  dynamic get activePoi => _activePoi;
+  bool _poiPopupVisible = false;
+  bool get poiPopupVisible => _poiPopupVisible;
   // Closed by hand: not reopened by itself while the user stays near.
   final Set<dynamic> _dismissedPois = {};
 
@@ -104,12 +122,12 @@ class WalkSessionController extends ChangeNotifier {
 
   Future<void> start() async {
     holdExpiry();
-    started = true;
-    startedAt = DateTime.now();
+    _started = true;
+    _startedAt = DateTime.now();
     notifyListeners();
 
     _elapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      elapsed = DateTime.now().difference(startedAt!);
+      _elapsed = DateTime.now().difference(startedAt!);
       notifyListeners();
     });
 
@@ -165,9 +183,9 @@ class WalkSessionController extends ChangeNotifier {
         user.latitude,
         user.longitude,
       );
-      distanceKm += meters / 1000;
+      _distanceKm += meters / 1000;
     }
-    userLocation = user;
+    _userLocation = user;
     _lastKnownPosition = user;
     notifyListeners();
 
@@ -189,11 +207,11 @@ class WalkSessionController extends ChangeNotifier {
 
     if (near.isNotEmpty) {
       final poiId = near.first['id'];
-      if (poiId != null) visitedPoiIds.add(poiId);
+      if (poiId != null) _visitedPoiIds.add(poiId);
     }
 
     // A point reached under the compass could be left behind unseen.
-    final newlyReached = near.where(reachedPois.add).toList();
+    final newlyReached = near.where(_reachedPois.add).toList();
     if (compassOpen && newlyReached.isNotEmpty) {
       closeCompass();
       openPoi(newlyReached.last);
@@ -216,7 +234,7 @@ class WalkSessionController extends ChangeNotifier {
     if (near.isEmpty) return;
     final reached = pois.indexOf(near.last);
     if (reached > furthestPoiIndex) {
-      furthestPoiIndex = reached;
+      _furthestPoiIndex = reached;
       notifyListeners();
     }
   }
@@ -227,21 +245,21 @@ class WalkSessionController extends ChangeNotifier {
       current: compassTarget.value,
       position: userLocation,
       pois: pois,
-      firstIndex: reachedPois.isEmpty ? 0 : furthestPoiIndex + 1,
+      firstIndex: _reachedPois.isEmpty ? 0 : furthestPoiIndex + 1,
       letterOf: poiLetter,
     );
   }
 
   void openPoi(dynamic poi) {
     _dismissedPois.remove(poi);
-    activePoi = poi;
-    poiPopupVisible = true;
+    _activePoi = poi;
+    _poiPopupVisible = true;
     notifyListeners();
   }
 
   void hidePoi() {
-    poiPopupVisible = false;
-    activePoi = null;
+    _poiPopupVisible = false;
+    _activePoi = null;
     notifyListeners();
   }
 
@@ -264,7 +282,7 @@ class WalkSessionController extends ChangeNotifier {
   /// Stops tracking and saves the walk. Null if it had already ended.
   Future<Walk?> endWalk({required bool completed, DateTime? endedAt}) async {
     if (walkEnded) return null;
-    walkEnded = true;
+    _walkEnded = true;
 
     // Taken now, as the map may be gone by the time there is something to say.
     final notice = noticeFor();
@@ -273,7 +291,7 @@ class WalkSessionController extends ChangeNotifier {
       startedAt: startedAt!,
       endedAt: endedAt ?? DateTime.now(),
       distanceKm: distanceKm,
-      visitedPoiIds: {...visitedPoiIds},
+      visitedPoiIds: {..._visitedPoiIds},
       completed: completed,
     );
 
@@ -302,24 +320,4 @@ class WalkSessionController extends ChangeNotifier {
     DebugLogger.info("TrailMap", "Location stream cancelado");
     super.dispose();
   }
-}
-
-typedef WalkSaveNoticeSource = WalkSaveNotice Function();
-
-Future<bool> _requestLocationPermission() async {
-  if (!await Geolocator.isLocationServiceEnabled()) return false;
-
-  var permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) {
-    permission = await Geolocator.requestPermission();
-  }
-  return permission != LocationPermission.denied &&
-      permission != LocationPermission.deniedForever;
-}
-
-bool _appInBackground() {
-  final state = WidgetsBinding.instance.lifecycleState;
-  return state == AppLifecycleState.paused ||
-      state == AppLifecycleState.hidden ||
-      state == AppLifecycleState.detached;
 }

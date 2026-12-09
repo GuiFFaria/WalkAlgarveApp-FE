@@ -53,7 +53,9 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   late final WalkStore _walks = WalkStore(
     refreshToken: _auth.tryRefreshAccessToken,
   );
-  late final WalkSessionController _session = WalkSessionController(
+  late final WalkSessionController _session;
+  // Built once the points are sorted, as it reads them in that order.
+  WalkSessionController _createSession() => WalkSessionController(
     trail: widget.trail,
     walks: _walks,
     holdExpiry: _auth.holdExpiry,
@@ -86,6 +88,8 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       DebugLogger.warn("TrailMap", "Erro ao ordenar POIs — ignorado");
       DebugLogger.error("TrailMap", "Sort POIs", e);
     }
+
+    _session = _createSession();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _askToStart());
   }
@@ -127,11 +131,11 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     // A second tap during the transition must not open another one.
     if (_session.walkEnded || !_isCurrent) return;
     _session.updateCompass();
-    _session.compassOpen = true;
+    _session.compassOpened();
     pushScreen(
       context,
       CompassScreen(target: _session.compassTarget),
-    ).whenComplete(() => _session.compassOpen = false);
+    ).whenComplete(_session.compassClosed);
   }
 
   void _openConditions() {
