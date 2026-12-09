@@ -55,8 +55,10 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       while (_provider.pending.isNotEmpty) {
         if (!mounted) break;
         final badge = _provider.pending.first;
+        final userId = _provider.userId;
         await showBadgeCelebration(context, badge);
-        await _provider.acknowledge(badge);
+        await _provider.acknowledge(badge, userId);
+        if (!mounted) break;
       }
     } finally {
       _celebrating = false;

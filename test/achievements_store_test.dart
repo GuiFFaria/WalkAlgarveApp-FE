@@ -90,16 +90,25 @@ void main() {
       expect(result.data, isNull);
     });
 
-    test('reports an ended session on 401 and 403', () async {
-      for (final status in [401, 403]) {
-        final result = await withApi(
-          api(status: status),
-          () => store().loadAchievements(),
-        );
+    test('reports an ended session on 401', () async {
+      final result = await withApi(
+        api(status: 401),
+        () => store().loadAchievements(),
+      );
 
-        expect(result.status, AchievementsStatus.sessionExpired);
-        expect(result.data, isNull);
-      }
+      expect(result.status, AchievementsStatus.sessionExpired);
+      expect(result.data, isNull);
+    });
+
+    test('treats 403 as a failure that keeps the saved copy', () async {
+      await withApi(api(), () => store().loadAchievements());
+      final result = await withApi(
+        api(status: 403),
+        () => store().loadAchievements(),
+      );
+
+      expect(result.status, AchievementsStatus.failed);
+      expect(result.data!.balance, 145);
     });
 
     test('fails when nobody is signed in', () async {

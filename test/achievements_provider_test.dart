@@ -94,7 +94,7 @@ void main() {
     );
     await withApi(api(), p.refresh);
     await withApi(unlocked, p.refresh);
-    await p.acknowledge(p.pending.single);
+    await p.acknowledge(p.pending.single, 7);
     await withApi(unlocked, p.refresh);
 
     expect(p.pending, isEmpty);
@@ -176,6 +176,129 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(p.result, isNull);
+  });
+
+  test(
+    'signing in reads the badges, so a first unlock is celebrated',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final account = ValueNotifier<int>(0);
+      final p = provider(account: account);
+      final requests = <Object>[];
+
+      await withApi(api(requests: requests.cast()), () async {
+        SharedPreferences.setMockInitialValues({
+          'user': '{"id": 7}',
+          'auth_token': 'token',
+        });
+        account.value++;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(AchievementsStore.seenBadges(prefs, 7), {
+        'distance:bronze',
+        'trails:bronze',
+      });
+      expect(p.pending, isEmpty);
+
+      await withApi(
+        api(
+          achievements: withUnlocked(
+            fixture('achievements_response'),
+            'trails',
+            'silver',
+          ),
+        ),
+        p.refresh,
+      );
+      expect(p.pending.map((b) => b.key), ['trails:silver']);
+    },
+  );
+
+  group('acknowledge', () {
+    Future<AchievementsProvider> withPending(ValueNotifier<int> account) async {
+      final p = provider(account: account);
+      await withApi(api(), p.refresh);
+      await withApi(
+        api(
+          achievements: withUnlocked(
+            fixture('achievements_response'),
+            'trails',
+            'silver',
+          ),
+        ),
+        p.refresh,
+      );
+      return p;
+    }
+
+    test('writes nothing for another account after a sign-out', () async {
+      final account = ValueNotifier<int>(0);
+      final p = await withPending(account);
+      final badge = p.pending.single;
+      SharedPreferences.setMockInitialValues({});
+      account.value++;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      await p.acknowledge(badge, 7);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getKeys().where((k) => k.startsWith('seen_badges')),
+        isEmpty,
+      );
+    });
+
+    test('writes nothing for the next account after a switch', () async {
+      final account = ValueNotifier<int>(0);
+      final p = await withPending(account);
+      final badge = p.pending.single;
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 8}',
+        'auth_token': 'token',
+      });
+      account.value++;
+      await withApi(
+        api(),
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      final prefs = await SharedPreferences.getInstance();
+      final seenBefore = AchievementsStore.seenBadges(prefs, 8);
+
+      await p.acknowledge(badge, 7);
+
+      expect(AchievementsStore.seenBadges(prefs, 8), seenBefore);
+      expect(prefs.containsKey('seen_badges_null'), isFalse);
+    });
+
+    test('never writes for no account', () async {
+      final p = await withPending(ValueNotifier<int>(0));
+
+      await p.acknowledge(p.pending.single, null);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey('seen_badges_null'), isFalse);
+      expect(p.pending, hasLength(1));
+    });
+
+    test('a reading racing it does not celebrate the badge again', () async {
+      final p = await withPending(ValueNotifier<int>(0));
+      final unlocked = api(
+        achievements: withUnlocked(
+          fixture('achievements_response'),
+          'trails',
+          'silver',
+        ),
+      );
+
+      await withApi(unlocked, () async {
+        final ack = p.acknowledge(p.pending.single, 7);
+        final read = p.refresh();
+        await Future.wait([ack, read]);
+      });
+
+      expect(p.pending, isEmpty);
+    });
   });
 
   test('a walk the API confirmed makes it read again', () async {

@@ -160,10 +160,29 @@ void main() {
     testWidgets('shows the session message when the session has ended', (
       tester,
     ) async {
-      await open(tester, api(status: 403));
+      await open(tester, api(status: 401));
 
       expect(find.text(en.session_expired), findsOneWidget);
       expect(find.text(en.retry), findsNothing);
+    });
+
+    testWidgets('shows a retryable failure on 403 without saved data', (
+      tester,
+    ) async {
+      await open(tester, api(status: 403));
+
+      expect(find.text(en.session_expired), findsNothing);
+      expect(find.text(en.achievements_error), findsOneWidget);
+      expect(find.text(en.retry), findsOneWidget);
+    });
+
+    testWidgets('keeps the saved values with a note on 403', (tester) async {
+      await open(tester, api());
+      await open(tester, api(status: 403));
+
+      expect(find.text(en.session_expired), findsNothing);
+      expect(find.text(en.achievements_refresh_failed), findsOneWidget);
+      expect(find.text('145'), findsOneWidget);
     });
 
     testWidgets('shows a note and the saved values when a reload fails', (

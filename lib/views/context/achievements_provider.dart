@@ -28,7 +28,10 @@ class AchievementsProvider extends ChangeNotifier {
   /// Null until the first reading ends.
   AchievementsResult? get result => _result;
 
-  /// Unlocked and not yet celebrated, oldest first.
+  /// The account the shown data belongs to, null when signed out.
+  Object? get userId => _userId;
+
+  /// Unlocked and not yet celebrated, in the API's track and tier order.
   List<BadgeStatus> get pending => List.unmodifiable(_pending);
 
   @override
@@ -66,15 +69,16 @@ class AchievementsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Marks a celebrated badge as seen, so it is never celebrated again.
-  Future<void> acknowledge(BadgeStatus badge) async {
-    _pending.removeWhere((b) => b.key == badge.key);
+  /// Marks a celebrated badge as seen for [userId], the account that saw it,
+  /// so it is never celebrated again. Does nothing if the account has changed.
+  Future<void> acknowledge(BadgeStatus badge, Object? userId) async {
+    if (userId == null || userId != _userId) return;
     final prefs = await SharedPreferences.getInstance();
-    final seen = AchievementsStore.seenBadges(prefs, _userId) ?? <String>{};
-    await AchievementsStore.saveSeenBadges(prefs, _userId, {
-      ...seen,
-      badge.key,
-    });
+    final seen = AchievementsStore.seenBadges(prefs, userId) ?? <String>{};
+    // Saved before leaving the queue, so a reading in between can't queue it.
+    await AchievementsStore.saveSeenBadges(prefs, userId, {...seen, badge.key});
+    if (userId != _userId) return;
+    _pending.removeWhere((b) => b.key == badge.key);
     notifyListeners();
   }
 
@@ -112,7 +116,10 @@ class AchievementsProvider extends ChangeNotifier {
     final userId = signedInUserId(await SharedPreferences.getInstance());
     if (userId == _userId) return;
     _reading++;
-    userId == null ? _reset() : _switchTo(userId);
+    if (userId == null) return _reset();
+    _switchTo(userId);
     notifyListeners();
+    // Reading at sign-in records the badges held before any walk can unlock one.
+    await refresh();
   }
 }

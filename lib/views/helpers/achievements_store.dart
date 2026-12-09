@@ -107,7 +107,8 @@ class AchievementsStore {
         ),
         refreshToken,
       );
-      if (response.statusCode == 401 || response.statusCode == 403) {
+      // 403 is not a sign-out here: only a rejected renewal is.
+      if (response.statusCode == 401) {
         return (status: AchievementsStatus.sessionExpired, value: null);
       }
       if (response.statusCode != 200) {
