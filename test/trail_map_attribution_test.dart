@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/poi_info_popup.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/map_attribution.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/components/poi_info_popup.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/components/map_attribution.dart';
 
 import 'trail_map_history_test.dart' show location;
 import 'trail_map_redesign_test.dart' hide main;

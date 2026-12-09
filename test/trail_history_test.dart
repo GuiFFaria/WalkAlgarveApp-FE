@@ -14,7 +14,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/data/trail_history_store.dart';
+import 'package:walk_algarve_app/data/stores/trail_history_store.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';

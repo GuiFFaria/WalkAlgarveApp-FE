@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 
 Map<String, dynamic> read(String id) => {
   'client_uuid': id,

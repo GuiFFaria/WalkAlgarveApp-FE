@@ -13,8 +13,8 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/trail_card/trail_card_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
-import 'package:walk_algarve_app/data/favorite_trails_store.dart';
-import 'package:walk_algarve_app/data/favorites_store.dart';
+import 'package:walk_algarve_app/data/stores/favorite_trails_store.dart';
+import 'package:walk_algarve_app/data/stores/favorites_store.dart';
 import 'package:walk_algarve_app/views/screens/favorites/favorites_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 

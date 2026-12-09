@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/stop_walk_sheet.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/components/stop_walk_sheet.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// Opens the sheet and returns where its answers arrive.

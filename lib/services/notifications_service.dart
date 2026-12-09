@@ -8,7 +8,7 @@ import 'package:walk_algarve_app/models/achievements.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/utils/walk_format.dart';
 import 'package:walk_algarve_app/models/weekly_summary.dart';
-import 'package:walk_algarve_app/views/screens/achievements/badge_style.dart';
+import 'package:walk_algarve_app/utils/badge_style.dart';
 
 /// Where a tapped notification leads.
 enum NotificationTarget {

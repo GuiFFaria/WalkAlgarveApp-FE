@@ -7,9 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walk_algarve_app/data/favorites_store.dart';
-import 'package:walk_algarve_app/data/profile_changes.dart';
-import 'package:walk_algarve_app/data/profile_stats.dart';
+import 'package:walk_algarve_app/data/stores/favorites_store.dart';
+import 'package:walk_algarve_app/data/stores/profile_changes.dart';
+import 'package:walk_algarve_app/data/stores/profile_stats.dart';
 
 Map<String, dynamic> trail(int id, bool favorite) => {
   'id': id,

@@ -11,8 +11,8 @@ import 'package:walk_algarve_app/views/components/load_failure/load_failure_widg
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/trail_card/trail_card_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
-import 'package:walk_algarve_app/data/favorite_trails_store.dart';
-import 'package:walk_algarve_app/data/favorites_store.dart';
+import 'package:walk_algarve_app/data/stores/favorite_trails_store.dart';
+import 'package:walk_algarve_app/data/stores/favorites_store.dart';
 
 /// The user's favorite trails, newest favorite first.
 class FavoritesScreen extends StatefulWidget {

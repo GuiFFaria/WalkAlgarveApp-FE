@@ -10,8 +10,8 @@ import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
 import 'package:walk_algarve_app/models/achievements.dart';
 import 'package:walk_algarve_app/views/screens/achievements/achievements_screen.dart';
-import 'package:walk_algarve_app/views/screens/achievements/badge_celebration.dart';
-import 'package:walk_algarve_app/views/screens/achievements/points_history_screen.dart';
+import 'package:walk_algarve_app/views/screens/achievements/components/badge_celebration.dart';
+import 'package:walk_algarve_app/views/screens/points_history/points_history_screen.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
 
 import 'achievements_support.dart';

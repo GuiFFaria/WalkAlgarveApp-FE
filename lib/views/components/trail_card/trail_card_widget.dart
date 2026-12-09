@@ -9,7 +9,7 @@ import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/utils/app_routes.dart';
 import 'package:walk_algarve_app/utils/trail_helper.dart';
 import 'package:walk_algarve_app/utils/translations_helper.dart';
-import 'package:walk_algarve_app/views/screens/trail_conditions/condition_text.dart';
+import 'package:walk_algarve_app/utils/condition_text.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_details_screen.dart';
 
 class TrailCardWidget extends StatelessWidget {

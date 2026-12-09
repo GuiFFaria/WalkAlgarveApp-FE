@@ -8,7 +8,7 @@ import 'package:walk_algarve_app/models/achievements.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/services/notifications_service.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 import 'package:walk_algarve_app/models/weekly_summary.dart';
 
 /// The signed-in user's two notification choices, and what follows from them:

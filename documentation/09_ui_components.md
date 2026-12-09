@@ -59,6 +59,6 @@ Navigation goes through `lib/utils/app_routes.dart` (`pushScreen`, `replaceWithS
 
 ---
 
-## POI Info Popup (`lib/views/screens/trail_map/poi_info_popup.dart`)
+## POI Info Popup (`lib/views/screens/trail_map/components/poi_info_popup.dart`)
 
 Bottom sheet with About, Fauna, Flora, Geology and Messages tabs.

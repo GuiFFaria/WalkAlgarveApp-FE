@@ -47,7 +47,7 @@ A card beside the back button:
 
 ## Arrival at the End
 
-Handled by `lib/views/screens/trail_map/arrival_detector.dart`.
+Handled by `lib/views/screens/trail_map/controllers/arrival_detector.dart`.
 
 - Positions are matched to the route in the order it is walked, up to 40 m away from it.
 - The user must first be seen in the first fifth of the route (or its first 200 m).

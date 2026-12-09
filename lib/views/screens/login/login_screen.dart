@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:walk_algarve_app/data/auth_api.dart';
+import 'package:walk_algarve_app/data/api/auth_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';

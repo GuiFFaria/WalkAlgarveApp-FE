@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:walk_algarve_app/data/trails_repository.dart';
+import 'package:walk_algarve_app/data/api/trails_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
-import 'package:walk_algarve_app/data/favorites_store.dart';
-import 'package:walk_algarve_app/data/trail_cache.dart';
+import 'package:walk_algarve_app/data/stores/favorites_store.dart';
+import 'package:walk_algarve_app/data/stores/trail_cache.dart';
 import 'package:walk_algarve_app/utils/trail_helper.dart';
 import 'package:walk_algarve_app/utils/zone_helper.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
@@ -19,9 +19,9 @@ import 'package:walk_algarve_app/views/components/screen_header/screen_header_wi
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/trail_card/trail_card_widget.dart';
-import 'package:walk_algarve_app/views/screens/trails_list/trail_filter.dart';
-import 'package:walk_algarve_app/views/screens/trails_list/trail_filter_chips.dart';
-import 'package:walk_algarve_app/views/screens/trails_list/trail_filter_sheet.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/helpers/trail_filter.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/components/trail_filter_chips.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/components/trail_filter_sheet.dart';
 
 class TrailsListScreen extends StatefulWidget {
   final Map<String, dynamic> zone;

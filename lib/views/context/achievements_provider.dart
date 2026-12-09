@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/models/achievements.dart';
-import 'package:walk_algarve_app/data/achievements_store.dart';
+import 'package:walk_algarve_app/data/stores/achievements_store.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/models/badge_unlocks.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 
 /// The signed-in user's points, badges and passport, and the badges unlocked
 /// since the user last saw them.

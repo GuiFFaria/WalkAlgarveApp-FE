@@ -16,11 +16,11 @@ import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_not
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/utils/app_routes.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
-import 'package:walk_algarve_app/data/profile_changes.dart';
-import 'package:walk_algarve_app/data/profile_picture_store.dart';
-import 'package:walk_algarve_app/data/profile_stats.dart';
+import 'package:walk_algarve_app/data/stores/profile_changes.dart';
+import 'package:walk_algarve_app/data/stores/profile_picture_store.dart';
+import 'package:walk_algarve_app/data/stores/profile_stats.dart';
 import 'package:walk_algarve_app/utils/walk_format.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/achievements/achievements_screen.dart';
 import 'package:walk_algarve_app/views/screens/change_password/change_password_screen.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
@@ -28,9 +28,9 @@ import 'package:walk_algarve_app/views/screens/offline_maps/offline_maps_screen.
 import 'package:walk_algarve_app/views/screens/settings/settings_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_history/trail_history_screen.dart';
 
-import 'language_sheet.dart';
-import 'profile_avatar.dart';
-import 'unsaved_walk_card.dart';
+import 'package:walk_algarve_app/views/components/language_sheet/language_sheet.dart';
+import 'package:walk_algarve_app/views/screens/profile/components/profile_avatar.dart';
+import 'package:walk_algarve_app/views/screens/profile/components/unsaved_walk_card.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.visible = true});

@@ -7,12 +7,12 @@ import 'package:walk_algarve_app/views/components/load_failure/load_failure_widg
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
 import 'package:walk_algarve_app/models/achievements.dart';
-import 'package:walk_algarve_app/data/achievements_store.dart';
+import 'package:walk_algarve_app/data/stores/achievements_store.dart';
 import 'package:walk_algarve_app/utils/app_routes.dart';
-import 'package:walk_algarve_app/views/screens/achievements/badge_celebration.dart';
-import 'package:walk_algarve_app/views/screens/achievements/badges_section.dart';
-import 'package:walk_algarve_app/views/screens/achievements/passport_section.dart';
-import 'package:walk_algarve_app/views/screens/achievements/points_history_screen.dart';
+import 'package:walk_algarve_app/views/screens/achievements/components/badge_celebration.dart';
+import 'package:walk_algarve_app/views/screens/achievements/components/badges_section.dart';
+import 'package:walk_algarve_app/views/screens/achievements/components/passport_section.dart';
+import 'package:walk_algarve_app/views/screens/points_history/points_history_screen.dart';
 
 /// The user's points, badges and passport stamps.
 class AchievementsScreen extends StatefulWidget {

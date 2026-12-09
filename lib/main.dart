@@ -13,7 +13,7 @@ import 'package:walk_algarve_app/views/context/offline_maps.dart';
 import 'package:walk_algarve_app/services/local_notifications_gateway.dart';
 import 'package:walk_algarve_app/services/notification_router.dart';
 import 'package:walk_algarve_app/services/notifications_service.dart';
-import 'package:walk_algarve_app/data/walk_store.dart';
+import 'package:walk_algarve_app/data/stores/walk_store.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/splash/splash_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';

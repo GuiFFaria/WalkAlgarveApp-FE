@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/tracking_notification_permission.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/helpers/tracking_notification_permission.dart';
 
 const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
 

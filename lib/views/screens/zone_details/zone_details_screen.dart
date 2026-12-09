@@ -11,9 +11,9 @@ import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/utils/app_routes.dart';
 import 'package:walk_algarve_app/utils/zone_helper.dart';
-import 'package:walk_algarve_app/data/zone_unlock.dart';
+import 'package:walk_algarve_app/data/api/zone_unlock.dart';
 import 'package:walk_algarve_app/views/screens/trails_list/trails_list_screen.dart';
-import 'package:walk_algarve_app/views/screens/zone_details/unlock_zone_sheet.dart';
+import 'package:walk_algarve_app/views/screens/zone_details/components/unlock_zone_sheet.dart';
 
 class ZoneDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> zone;

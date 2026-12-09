@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:walk_algarve_app/views/screens/trail_map/trail_map_screen.functions.dart';
+import 'package:walk_algarve_app/utils/trail_path.dart';
 
 // GeoJSON order: longitude, then latitude.
 Map<String, dynamic> point(double lng, double lat) => {
