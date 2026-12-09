@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -140,9 +140,8 @@ class ProfilePictureStore {
     });
   }
 
-  static Uri _endpoint(Object userId) => Uri.parse(
-    '${dotenv.env['API_BASE_URL']!}/users/$userId/profile-picture/',
-  );
+  static Uri _endpoint(Object userId) =>
+      apiUri('/users/$userId/profile-picture/');
 
   /// Runs [keep] while [userId] is signed in, and removes the image if they
   /// sign out meanwhile.

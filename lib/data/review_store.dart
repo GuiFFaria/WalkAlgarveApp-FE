@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -69,8 +69,6 @@ class ReviewStore {
   /// The most the API lists, apart from the user's own.
   static const listLimit = 100;
 
-  static const _timeout = Duration(seconds: 15);
-
   /// Reviews being published, which [sync] leaves alone: sending one twice
   /// would make it look like an earlier review.
   static final _publishing = <String>{};
@@ -83,10 +81,10 @@ class ReviewStore {
       if (!await ConnectivityHelper.hasConnection()) {
         return const ReviewsResult(ReviewsStatus.offline);
       }
-      var response = await _get(trailId, _timeout);
+      var response = await _get(trailId, apiTimeout);
       // Reading is public, so a session that has ended doesn't prevent it.
       if (response.statusCode == 401) {
-        response = await http.get(_url(trailId)).timeout(_timeout);
+        response = await http.get(_url(trailId)).timeout(apiTimeout);
       }
       if (response.statusCode != 200) {
         return const ReviewsResult(ReviewsStatus.failed);
@@ -113,9 +111,8 @@ class ReviewStore {
       final prefs = await SharedPreferences.getInstance();
       final userId = signedInUserId(prefs);
       if (userId == null) return false;
-      if (_read(
-        prefs,
-      ).any((r) => r['user_id'] == userId && r['trail'] == trailId)) {
+      if (_read(prefs)
+          .any((r) => r['user_id'] == userId && r['trail'] == trailId)) {
         return true;
       }
       if (!await ConnectivityHelper.hasConnection()) return false;
@@ -220,8 +217,7 @@ class ReviewStore {
         timeout: timeout,
       );
 
-  static Uri _url(Object? trailId) =>
-      Uri.parse('${dotenv.env['API_BASE_URL']!}/trails/$trailId/reviews/');
+  static Uri _url(Object? trailId) => apiUri('/trails/$trailId/reviews/');
 
   /// The reply names no charset, and the text is UTF-8.
   static Object? _decode(http.Response response) =>

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
+import 'package:walk_algarve_app/data/zones_repository.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
@@ -72,25 +71,17 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
   /// 🌍 API: Obtém todas as zonas + zonas do utilizador
   Future<void> fetchZonesFromApi() async {
     try {
-      final baseUrl = dotenv.env['API_BASE_URL']!;
-      final zonesUrl = Uri.parse("$baseUrl/zones/");
-      final userZonesUrl = Uri.parse("$baseUrl/user/zones/");
-
       final prefs = await SharedPreferences.getInstance();
       final userId = signedInUserId(prefs);
       final unlockMark = ProfileStats.unlockMark;
 
       /// Request ZONES
-      final zonesResponse = await http.get(zonesUrl);
+      final zonesResponse = await fetchZones();
 
       /// Request USER ZONES
       // If it can't be renewed, the request fails and the saved zones are kept.
       await _auth.ensureFreshToken();
-      final token = prefs.getString('auth_token');
-      final userZonesResponse = await http.get(
-        userZonesUrl,
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final userZonesResponse = await fetchUserZones();
 
       /// ---------------- ZONES ----------------
       if (zonesResponse.statusCode == 200) {

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -19,7 +19,6 @@ class FavoritesStore {
   final Future<bool> Function() refreshToken;
 
   static const _key = 'pending_favorites';
-  static const _timeout = Duration(seconds: 15);
 
   /// Shared by every instance: two requests at once would undo each other.
   static Future<void>? _sending;
@@ -61,10 +60,10 @@ class FavoritesStore {
 
   /// [pending], for callers without a store of their own.
   static Future<Map<Object?, bool>> pendingChanges() async => {
-        for (final change in await _mine())
-          if (change['favorite'] is bool)
-            change['trail_id']: change['favorite'] as bool,
-      };
+    for (final change in await _mine())
+      if (change['favorite'] is bool)
+        change['trail_id']: change['favorite'] as bool,
+  };
 
   Future<FavoriteOutcome> _send(Object trailId) async {
     // The API only flips a favorite, so a second request may be needed.
@@ -117,14 +116,14 @@ class FavoritesStore {
   }
 
   Future<http.Response> _post(Object trailId) => sendAuthorized(
-        (headers) => http.post(
-          Uri.parse('${dotenv.env['API_BASE_URL']!}/trails/'),
-          headers: headers,
-          body: jsonEncode({'trail_id': trailId}),
-        ),
-        refreshToken,
-        timeout: _timeout,
-      );
+    (headers) => http.post(
+      apiUri('/trails/'),
+      headers: headers,
+      body: jsonEncode({'trail_id': trailId}),
+    ),
+    refreshToken,
+    timeout: apiTimeout,
+  );
 
   Future<T> _oneAtATime<T>(Future<T> Function() action) async {
     while (_sending != null) {
@@ -171,6 +170,5 @@ class FavoritesStore {
   static Future<void> _write(
     SharedPreferences prefs,
     List<Map<String, dynamic>> queue,
-  ) =>
-      prefs.setString(_key, jsonEncode(queue));
+  ) => prefs.setString(_key, jsonEncode(queue));
 }

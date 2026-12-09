@@ -14,9 +14,9 @@ true of this repo specifically, not shared rules.
 ```
 lib/
 ├── main.dart              # entry point, MultiProvider setup
-├── data/                   # API stores and their local caches (walk_store, review_store, …)
+├── data/                   # API stores, repositories (auth_api, trails_repository, zones_repository) and local caches
 ├── models/                  # pure domain logic (achievements, badge unlocks, weekly summary)
-├── services/                 # connectivity, logging, notifications, authorized requests, offline tiles
+├── services/                 # api_client (base URL, timeout, auth headers), authorized requests, connectivity, logging, notifications, offline tiles
 ├── utils/                     # stateless helpers (formatting, routes, translations, trail/zone accessors)
 ├── views/
 │   ├── context/            # app-wide ChangeNotifier state (auth_provider, locale_provider)

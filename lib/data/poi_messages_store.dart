@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -74,8 +74,7 @@ class PoiMessagesStore {
     onTimeout: PoiMessagesStatus.failed,
   );
 
-  Uri _url(Object? poiId) =>
-      Uri.parse('${dotenv.env['API_BASE_URL']!}/pois/$poiId/messages/');
+  Uri _url(Object? poiId) => apiUri('/pois/$poiId/messages/');
 
   Future<PoiMessagesResult> _call(
     Future<http.Response> Function(Map<String, String> headers) request, {

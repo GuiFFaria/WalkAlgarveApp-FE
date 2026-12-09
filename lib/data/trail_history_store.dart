@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
@@ -135,11 +135,7 @@ class TrailHistoryStore {
       if (signedInUserId(prefs) == userId) {
         await prefs.setString(
           cacheKey,
-          jsonEncode({
-            'user_id': userId,
-            'walks': records,
-            'trails': trails,
-          }),
+          jsonEncode({'user_id': userId, 'walks': records, 'trails': trails}),
         );
       }
       return HistoryResult(HistoryStatus.loaded, history);
@@ -234,10 +230,7 @@ class TrailHistoryStore {
   }
 
   Future<http.Response> _get(String path) => sendAuthorized(
-    (headers) => http.get(
-      Uri.parse('${dotenv.env['API_BASE_URL']!}$path'),
-      headers: headers,
-    ),
+    (headers) => http.get(apiUri(path), headers: headers),
     refreshToken,
   );
 }
