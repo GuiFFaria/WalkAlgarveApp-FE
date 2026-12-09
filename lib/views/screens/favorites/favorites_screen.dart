@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
@@ -90,16 +92,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     }
 
     final translations = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(switch (outcome) {
-          FavoriteOutcome.saved => translations.favorite_removed,
-          FavoriteOutcome.queued => translations.favorite_removed_offline,
-          _ => translations.session_expired,
-        }),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    showAppSnackBar(context, switch (outcome) { FavoriteOutcome.saved => translations.favorite_removed, FavoriteOutcome.queued => translations.favorite_removed_offline, _ => translations.session_expired, }, duration: const Duration(seconds: 2));
   }
 
   Future<void> _restore(Map<String, dynamic> trail, int index) async {
@@ -127,7 +120,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     if (result == null) {
       // A spinner under a tab nobody has opened would never stop animating.
       return widget.visible
-          ? const Center(child: CircularProgressIndicator())
+          ? const CenteredSpinner()
           : const SizedBox.shrink();
     }
 

@@ -6,6 +6,7 @@ import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
+import 'package:walk_algarve_app/views/helpers/app_routes.dart';
 import 'package:walk_algarve_app/views/helpers/code_point_limit.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/review_store.dart';
@@ -215,10 +216,7 @@ class _TrailCompletionScreenState extends State<TrailCompletionScreen> {
     ];
   }
 
-  void _replaceWith(Widget screen) => Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(builder: (_) => screen),
-  );
+  void _replaceWith(Widget screen) => replaceWithScreen(context, screen);
 
   Widget _buildSummary(BuildContext context) {
     final translations = AppLocalizations.of(context)!;

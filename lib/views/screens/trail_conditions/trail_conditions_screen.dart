@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
@@ -80,7 +81,7 @@ class _TrailConditionsScreenState extends State<TrailConditionsScreen> {
     final t = AppLocalizations.of(context)!;
     final result = _controller.result;
     if (result == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const CenteredSpinner();
     }
 
     final reports = result.reports;

@@ -13,6 +13,7 @@ import 'package:walk_algarve_app/views/components/square_icon_button/square_icon
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
+import 'package:walk_algarve_app/views/helpers/app_routes.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/debug_helper.dart';
 import 'package:walk_algarve_app/views/helpers/offline_maps/offline_tile_provider.dart';
@@ -307,22 +308,12 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     if (_walkEnded || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _updateCompass(pois);
     _compassOpen = true;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => CompassScreen(target: _compassTarget),
-      ),
-    ).whenComplete(() => _compassOpen = false);
+    pushScreen(context, CompassScreen(target: _compassTarget)).whenComplete(() => _compassOpen = false);
   }
 
   void _openConditions() {
     if (_walkEnded || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TrailConditionsScreen(trail: widget.trail),
-      ),
-    );
+    pushScreen(context, TrailConditionsScreen(trail: widget.trail));
   }
 
   void _closeCompass() {

@@ -2,7 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/app_routes.dart';
 import 'package:walk_algarve_app/views/screens/landing/landingpage_screen.dart';
 import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
@@ -45,23 +47,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (authProvider.isLoggedIn) {
       print("User is logged in, navigating to HomeScreen");
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+      replaceWithScreen(context, const HomeScreen());
     } else {
       if (!isOnline) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.no_connection_login),
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        showAppSnackBar(context, AppLocalizations.of(context)!.no_connection_login, duration: const Duration(seconds: 3));
       }
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LandingpageScreen()),
-      );
+      replaceWithScreen(context, const LandingpageScreen());
     }
   }
 

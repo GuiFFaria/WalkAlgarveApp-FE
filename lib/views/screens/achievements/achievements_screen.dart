@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/achievements_provider.dart';
 import 'package:walk_algarve_app/views/helpers/achievements.dart';
 import 'package:walk_algarve_app/views/helpers/achievements_store.dart';
+import 'package:walk_algarve_app/views/helpers/app_routes.dart';
 import 'package:walk_algarve_app/views/screens/achievements/badge_celebration.dart';
 import 'package:walk_algarve_app/views/screens/achievements/badges_section.dart';
 import 'package:walk_algarve_app/views/screens/achievements/passport_section.dart';
@@ -78,7 +80,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   Widget _body(AppLocalizations t, AchievementsResult? result) {
     if (result == null) {
       return _reading
-          ? const Center(child: CircularProgressIndicator())
+          ? const CenteredSpinner()
           : LoadFailureWidget(message: t.achievements_error, onRetry: _load);
     }
     final data = result.data;
@@ -160,10 +162,7 @@ class _PointsCard extends StatelessWidget {
       color: colors.primaryContainer,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const PointsHistoryScreen()),
-        ),
+        onTap: () => pushScreen(context, const PointsHistoryScreen()),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(

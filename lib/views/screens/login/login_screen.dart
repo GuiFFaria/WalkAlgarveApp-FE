@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/helpers/api_error_message.dart';
+import 'package:walk_algarve_app/views/helpers/app_routes.dart';
 import 'package:walk_algarve_app/views/screens/home/home_screen.dart';
 import 'dart:convert';
 import 'package:provider/provider.dart';
@@ -33,9 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
     String baseUrl = dotenv.env['API_BASE_URL']!;
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(translations.fill_all_fields)));
+      showAppSnackBar(context, translations.fill_all_fields);
       return;
     }
 
@@ -79,31 +79,21 @@ class _LoginScreenState extends State<LoginScreen> {
           listen: false,
         ).setToken(accessToken, refreshToken: refreshToken ?? '');
 
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(translations.login_success)));
+        showAppSnackBar(context, translations.login_success);
 
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-          (route) => false,
-        );
+        pushScreenAndClear(context, const HomeScreen());
       } else {
         final errorMessage = apiErrorMessage(
           translations,
           response,
           fallback: translations.login_failed,
         );
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorMessage)));
+        showAppSnackBar(context, errorMessage);
       }
     } catch (e, stack) {
       print("❌ Exception during login: $e");
       print(stack);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(translations.login_failed)),
-      );
+      showAppSnackBar(context, translations.login_failed);
     } finally {
       setState(() {
         _isLoading = false;
@@ -179,12 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     InkWell(
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const RegisterScreen(),
-                          ),
-                        );
+                        pushScreen(context, const RegisterScreen());
                       },
                       child: Text(
                         translations.register,

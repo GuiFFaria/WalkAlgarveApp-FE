@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
@@ -78,7 +79,7 @@ class _TrailHistoryScreenState extends State<TrailHistoryScreen> {
     if (result == null) {
       // A spinner under a tab nobody has opened would never stop animating.
       return widget.visible
-          ? const Center(child: CircularProgressIndicator())
+          ? const CenteredSpinner()
           : const SizedBox.shrink();
     }
 

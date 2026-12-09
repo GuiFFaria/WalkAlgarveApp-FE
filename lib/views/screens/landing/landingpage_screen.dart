@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/helpers/app_routes.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
@@ -59,12 +60,7 @@ class LandingpageScreen extends StatelessWidget {
                         foregroundColor: AppTheme.brandDark,
                       ),
                       onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const LoginScreen(),
-                          ),
-                        );
+                        replaceWithScreen(context, const LoginScreen());
                       },
                       child: Text(translations.login),
                     ),

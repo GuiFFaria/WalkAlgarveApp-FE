@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
@@ -67,11 +69,7 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
       _nextBefore = page.nextBefore;
     });
     if (page == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.points_load_more_failed),
-        ),
-      );
+      showAppSnackBar(context, AppLocalizations.of(context)!.points_load_more_failed);
     }
   }
 
@@ -90,7 +88,7 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
 
   Widget _body(AppLocalizations t) {
     final status = _status;
-    if (status == null) return const Center(child: CircularProgressIndicator());
+    if (status == null) return const CenteredSpinner();
     if (status == AchievementsStatus.sessionExpired) {
       return LoadFailureWidget(message: t.session_expired);
     }
@@ -128,7 +126,7 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: _loadingMore
-                ? const Center(child: CircularProgressIndicator())
+                ? const CenteredSpinner()
                 : TextButton(
                     onPressed: _loadMore,
                     child: Text(t.points_load_more),

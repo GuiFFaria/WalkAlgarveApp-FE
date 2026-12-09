@@ -8,9 +8,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/walk_save_notice/walk_save_notice.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
+import 'package:walk_algarve_app/views/helpers/app_routes.dart';
 import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
 import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
 import 'package:walk_algarve_app/views/helpers/profile_picture_store.dart';
@@ -268,16 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showUploadProblem(PictureUpload outcome) {
     if (!mounted) return;
     final translations = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(switch (outcome) {
-          PictureUpload.unsupported => translations.profile_picture_unsupported,
-          PictureUpload.offline => translations.profile_picture_offline,
-          PictureUpload.sessionExpired => translations.session_expired,
-          _ => translations.profile_picture_upload_failed,
-        }),
-      ),
-    );
+    showAppSnackBar(context, switch (outcome) { PictureUpload.unsupported => translations.profile_picture_unsupported, PictureUpload.offline => translations.profile_picture_offline, PictureUpload.sessionExpired => translations.session_expired, _ => translations.profile_picture_upload_failed, });
   }
 
   Widget _picture() {
@@ -430,42 +423,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _ProfileOption(
               icon: Icons.lock,
               label: translations.change_password,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
-              ),
+              onTap: () => pushScreen(context, const ChangePasswordScreen()),
             ),
             _ProfileOption(
               icon: Icons.download,
               label: translations.manage_offline_maps,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const OfflineMapsScreen()),
-              ),
+              onTap: () => pushScreen(context, const OfflineMapsScreen()),
             ),
             _ProfileOption(
               icon: Icons.history,
               label: translations.trail_history_option,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const TrailHistoryScreen()),
-              ),
+              onTap: () => pushScreen(context, const TrailHistoryScreen()),
             ),
             _ProfileOption(
               icon: Icons.emoji_events,
               label: translations.achievements_title,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AchievementsScreen()),
-              ),
+              onTap: () => pushScreen(context, const AchievementsScreen()),
             ),
             _ProfileOption(
               icon: Icons.settings,
               label: translations.settings,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              ),
+              onTap: () => pushScreen(context, const SettingsScreen()),
             ),
 
             const SizedBox(height: 40),

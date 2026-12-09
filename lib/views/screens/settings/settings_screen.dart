@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/context/notifications_provider.dart';
 import 'package:walk_algarve_app/views/context/offline_maps.dart';
@@ -29,11 +30,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       DebugLogger.error("Settings", "Open app settings", e);
     }
     if (opened || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.settings_cannot_open),
-      ),
-    );
+    showAppSnackBar(context, AppLocalizations.of(context)!.settings_cannot_open);
   }
 
   @override

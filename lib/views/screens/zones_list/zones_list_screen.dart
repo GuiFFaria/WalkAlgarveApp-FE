@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
 import 'package:walk_algarve_app/views/helpers/connectivity_helper.dart';
 import 'package:walk_algarve_app/views/helpers/authorized_request.dart';
 import 'package:walk_algarve_app/views/helpers/profile_changes.dart';
@@ -233,7 +234,7 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
     final translations = AppLocalizations.of(context)!;
 
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const CenteredSpinner();
     }
 
     final zones = visibleZones;
