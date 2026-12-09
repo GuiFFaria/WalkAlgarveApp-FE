@@ -1663,6 +1663,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It could not be sent. Try again.'**
   String get condition_send_failed;
+
+  /// No description provided for @achievements_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport and points'**
+  String get achievements_title;
+
+  /// No description provided for @points_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {earned} of {cap} points'**
+  String points_today(int earned, int cap);
+
+  /// No description provided for @points_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} pts'**
+  String points_amount(int points);
+
+  /// No description provided for @points_history_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No points yet'**
+  String get points_history_empty;
+
+  /// No description provided for @points_history_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit points of interest and complete trails to earn your first points.'**
+  String get points_history_empty_body;
+
+  /// No description provided for @points_history_error.
+  ///
+  /// In en, this message translates to:
+  /// **'The points history could not be loaded.'**
+  String get points_history_error;
+
+  /// No description provided for @points_history_offline_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection and no saved points history.'**
+  String get points_history_offline_empty;
+
+  /// No description provided for @points_load_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get points_load_more;
+
+  /// No description provided for @points_load_more_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'More entries could not be loaded. Try again.'**
+  String get points_load_more_failed;
+
+  /// No description provided for @points_kind_poi_first_visit.
+  ///
+  /// In en, this message translates to:
+  /// **'First visit to a point of interest'**
+  String get points_kind_poi_first_visit;
+
+  /// No description provided for @points_kind_trail_completion.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail completed'**
+  String get points_kind_trail_completion;
+
+  /// No description provided for @points_kind_report_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail report confirmed'**
+  String get points_kind_report_confirmed;
+
+  /// No description provided for @points_kind_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Points earned'**
+  String get points_kind_other;
+
+  /// No description provided for @badges_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get badges_title;
+
+  /// No description provided for @badge_track_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get badge_track_distance;
+
+  /// No description provided for @badge_track_trails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trails'**
+  String get badge_track_trails;
+
+  /// No description provided for @badge_track_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporter'**
+  String get badge_track_reports;
+
+  /// No description provided for @badge_tier_bronze.
+  ///
+  /// In en, this message translates to:
+  /// **'Bronze'**
+  String get badge_tier_bronze;
+
+  /// No description provided for @badge_tier_silver.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get badge_tier_silver;
+
+  /// No description provided for @badge_tier_gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get badge_tier_gold;
+
+  /// No description provided for @badge_progress_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'{progress} / {goal} km'**
+  String badge_progress_distance(String progress, int goal);
+
+  /// No description provided for @badge_progress_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{progress} / {goal}'**
+  String badge_progress_count(int progress, int goal);
+
+  /// No description provided for @badge_all_unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'All levels unlocked'**
+  String get badge_all_unlocked;
+
+  /// No description provided for @badge_celebration_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge unlocked'**
+  String get badge_celebration_title;
+
+  /// No description provided for @passport_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get passport_title;
+
+  /// No description provided for @passport_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stamps yet'**
+  String get passport_empty;
+
+  /// No description provided for @passport_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a trail to earn your first stamp.'**
+  String get passport_empty_body;
+
+  /// No description provided for @passport_stamp_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed {date}'**
+  String passport_stamp_on(String date);
+
+  /// No description provided for @achievements_how_title.
+  ///
+  /// In en, this message translates to:
+  /// **'How to earn points'**
+  String get achievements_how_title;
+
+  /// No description provided for @achievements_how_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit points of interest on a trail, complete trails and get your trail reports confirmed by other walkers. You can earn up to {cap} points a day.'**
+  String achievements_how_body(int cap);
+
+  /// No description provided for @achievements_rewards_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards from partners are in preparation.'**
+  String get achievements_rewards_note;
+
+  /// No description provided for @achievements_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passport and points could not be loaded.'**
+  String get achievements_error;
+
+  /// No description provided for @achievements_offline_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection and nothing saved yet.'**
+  String get achievements_offline_empty;
+
+  /// No description provided for @achievements_refresh_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update. Showing saved data.'**
+  String get achievements_refresh_failed;
+
+  /// No description provided for @achievements_screen_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievements_screen_title;
+
+  /// No description provided for @points_screen_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points'**
+  String get points_screen_title;
+
+  /// No description provided for @points_total.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String points_total(int points);
+
+  /// No description provided for @points_see_history.
+  ///
+  /// In en, this message translates to:
+  /// **'See history ›'**
+  String get points_see_history;
+
+  /// No description provided for @points_footer_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Points are awarded after the walk is sent.'**
+  String get points_footer_note;
+
+  /// No description provided for @badge_to_tier.
+  ///
+  /// In en, this message translates to:
+  /// **'to {tier}'**
+  String badge_to_tier(String tier);
+
+  /// No description provided for @badge_unit_trails.
+  ///
+  /// In en, this message translates to:
+  /// **'trails'**
+  String get badge_unit_trails;
+
+  /// No description provided for @badge_unit_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'confirmed reports'**
+  String get badge_unit_reports;
+
+  /// No description provided for @badge_celebration_view.
+  ///
+  /// In en, this message translates to:
+  /// **'See achievements'**
+  String get badge_celebration_view;
+
+  /// No description provided for @badge_celebration_line.
+  ///
+  /// In en, this message translates to:
+  /// **'{track} · {tier}: {text}'**
+  String badge_celebration_line(String track, String tier, String text);
+
+  /// No description provided for @badge_achievement_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'walked {goal} km.'**
+  String badge_achievement_distance(int goal);
+
+  /// No description provided for @badge_achievement_trails.
+  ///
+  /// In en, this message translates to:
+  /// **'completed {goal, plural, =1{1 trail} other{{goal} trails}}.'**
+  String badge_achievement_trails(int goal);
+
+  /// No description provided for @badge_achievement_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'had {goal, plural, =1{1 trail report} other{{goal} trail reports}} confirmed.'**
+  String badge_achievement_reports(int goal);
 }
 
 class _AppLocalizationsDelegate

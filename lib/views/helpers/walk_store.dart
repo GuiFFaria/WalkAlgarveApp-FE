@@ -106,6 +106,9 @@ class WalkStore {
   /// Counts the changes to the queued walks, for screens that show them.
   static final changes = ValueNotifier<int>(0);
 
+  /// Counts the walks the API has confirmed, which may have earned points.
+  static final saves = ValueNotifier<int>(0);
+
   /// Queues a walk, replacing any version of it. False if it couldn't be kept.
   Future<bool> add(Walk walk) async {
     try {
@@ -314,6 +317,7 @@ class WalkStore {
       if (saved) {
         await _remember(walk);
         await _remove(walk);
+        saves.value++;
       }
       if (refused) await _markRefused(walk);
       return true;

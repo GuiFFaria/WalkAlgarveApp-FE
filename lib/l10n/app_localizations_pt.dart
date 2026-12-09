@@ -965,4 +965,191 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get condition_send_failed => 'Não foi possível enviar. Tente de novo.';
+
+  @override
+  String get achievements_title => 'Passaporte e pontos';
+
+  @override
+  String points_today(int earned, int cap) {
+    return 'Hoje: $earned de $cap pontos';
+  }
+
+  @override
+  String points_amount(int points) {
+    return '+$points pts';
+  }
+
+  @override
+  String get points_history_empty => 'Ainda sem pontos';
+
+  @override
+  String get points_history_empty_body =>
+      'Visite pontos de interesse e conclua trilhos para ganhar os primeiros pontos.';
+
+  @override
+  String get points_history_error =>
+      'Não foi possível carregar o histórico de pontos.';
+
+  @override
+  String get points_history_offline_empty =>
+      'Sem ligação e sem histórico de pontos guardado.';
+
+  @override
+  String get points_load_more => 'Carregar mais';
+
+  @override
+  String get points_load_more_failed =>
+      'Não foi possível carregar mais entradas. Tente de novo.';
+
+  @override
+  String get points_kind_poi_first_visit =>
+      'Primeira visita a um ponto de interesse';
+
+  @override
+  String get points_kind_trail_completion => 'Trilho concluído';
+
+  @override
+  String get points_kind_report_confirmed => 'Reporte de trilho confirmado';
+
+  @override
+  String get points_kind_other => 'Pontos ganhos';
+
+  @override
+  String get badges_title => 'Medalhas';
+
+  @override
+  String get badge_track_distance => 'Distância';
+
+  @override
+  String get badge_track_trails => 'Trilhos';
+
+  @override
+  String get badge_track_reports => 'Repórter';
+
+  @override
+  String get badge_tier_bronze => 'Bronze';
+
+  @override
+  String get badge_tier_silver => 'Prata';
+
+  @override
+  String get badge_tier_gold => 'Ouro';
+
+  @override
+  String badge_progress_distance(String progress, int goal) {
+    return '$progress / $goal km';
+  }
+
+  @override
+  String badge_progress_count(int progress, int goal) {
+    return '$progress / $goal';
+  }
+
+  @override
+  String get badge_all_unlocked => 'Todos os níveis desbloqueados';
+
+  @override
+  String get badge_celebration_title => 'Medalha desbloqueada';
+
+  @override
+  String get passport_title => 'Passaporte';
+
+  @override
+  String get passport_empty => 'Ainda sem selos';
+
+  @override
+  String get passport_empty_body =>
+      'Conclua um trilho para ganhar o primeiro selo.';
+
+  @override
+  String passport_stamp_on(String date) {
+    return 'Concluído em $date';
+  }
+
+  @override
+  String get achievements_how_title => 'Como ganhar pontos';
+
+  @override
+  String achievements_how_body(int cap) {
+    return 'Visite pontos de interesse num trilho, conclua trilhos e tenha os seus reportes de trilho confirmados por outros caminhantes. Pode ganhar até $cap pontos por dia.';
+  }
+
+  @override
+  String get achievements_rewards_note =>
+      'Recompensas de parceiros em preparação.';
+
+  @override
+  String get achievements_error =>
+      'Não foi possível carregar o passaporte e os pontos.';
+
+  @override
+  String get achievements_offline_empty => 'Sem ligação e sem dados guardados.';
+
+  @override
+  String get achievements_refresh_failed =>
+      'Não foi possível atualizar. A mostrar dados guardados.';
+
+  @override
+  String get achievements_screen_title => 'Conquistas';
+
+  @override
+  String get points_screen_title => 'Os seus pontos';
+
+  @override
+  String points_total(int points) {
+    return '$points pontos';
+  }
+
+  @override
+  String get points_see_history => 'Ver histórico ›';
+
+  @override
+  String get points_footer_note =>
+      'Os pontos são atribuídos depois de a caminhada ser enviada.';
+
+  @override
+  String badge_to_tier(String tier) {
+    return 'para $tier';
+  }
+
+  @override
+  String get badge_unit_trails => 'trilhos';
+
+  @override
+  String get badge_unit_reports => 'relatos confirmados';
+
+  @override
+  String get badge_celebration_view => 'Ver conquistas';
+
+  @override
+  String badge_celebration_line(String track, String tier, String text) {
+    return '$track · $tier: $text';
+  }
+
+  @override
+  String badge_achievement_distance(int goal) {
+    return 'caminhou $goal km.';
+  }
+
+  @override
+  String badge_achievement_trails(int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal trilhos',
+      one: '1 trilho',
+    );
+    return 'concluiu $_temp0.';
+  }
+
+  @override
+  String badge_achievement_reports(int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal relatos confirmados',
+      one: '1 relato confirmado',
+    );
+    return 'teve $_temp0.';
+  }
 }

@@ -1,0 +1,8 @@
+{
+  "results": [
+    {"id": 31, "kind": "trail_completion", "points": 100, "earned_at": "2026-03-05T16:30:00Z", "trail_id": 4, "trail_name": "Ponta da Piedade"},
+    {"id": 30, "kind": "poi_first_visit", "points": 10, "earned_at": "2026-03-05T15:10:00Z", "trail_id": 4, "trail_name": "Ponta da Piedade"},
+    {"id": 12, "kind": "report_confirmed", "points": 20, "earned_at": "2026-03-02T08:00:00Z", "trail_id": null, "trail_name": "Removed trail"}
+  ],
+  "next_before": 12
+}

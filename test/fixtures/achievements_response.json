@@ -1,0 +1,32 @@
+{
+  "balance": 145,
+  "today": {"earned": 45, "cap": 300},
+  "badges": [
+    {"track": "distance", "tier": "bronze", "goal": 10, "progress": 12.5, "unlocked_at": "2026-03-02T10:15:00Z"},
+    {"track": "distance", "tier": "silver", "goal": 50, "progress": 12.5, "unlocked_at": null},
+    {"track": "distance", "tier": "gold", "goal": 100, "progress": 12.5, "unlocked_at": null},
+    {"track": "trails", "tier": "bronze", "goal": 1, "progress": 2.0, "unlocked_at": "2026-03-01T09:00:00Z"},
+    {"track": "trails", "tier": "silver", "goal": 5, "progress": 2.0, "unlocked_at": null},
+    {"track": "trails", "tier": "gold", "goal": 10, "progress": 2.0, "unlocked_at": null},
+    {"track": "reports", "tier": "bronze", "goal": 1, "progress": 0.0, "unlocked_at": null},
+    {"track": "reports", "tier": "silver", "goal": 5, "progress": 0.0, "unlocked_at": null},
+    {"track": "reports", "tier": "gold", "goal": 10, "progress": 0.0, "unlocked_at": null}
+  ],
+  "passport": [
+    {
+      "trail_id": 1,
+      "trail_name": "Rota Vicentina",
+      "translations": [
+        {"language": "en", "name": "Vicentine Route", "description": "Coastal path"},
+        {"language": "pt", "name": "Rota Vicentina", "description": "Caminho costeiro"}
+      ],
+      "completed_at": "2026-03-01T09:00:00Z"
+    },
+    {
+      "trail_id": 4,
+      "trail_name": "Ponta da Piedade",
+      "translations": [],
+      "completed_at": "2026-03-05T16:30:00Z"
+    }
+  ]
+}

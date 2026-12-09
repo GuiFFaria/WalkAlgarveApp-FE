@@ -107,6 +107,25 @@ void main() {
     expect(await waiting(), isEmpty);
   });
 
+  test(
+    'counts a walk the API confirmed, so points can be read again',
+    () async {
+      final before = WalkStore.saves.value;
+
+      await against(Api().handle, () => save(walk()));
+
+      expect(WalkStore.saves.value, before + 1);
+    },
+  );
+
+  test('does not count a walk that could not be sent', () async {
+    final before = WalkStore.saves.value;
+
+    await against(offline, () => save(walk()));
+
+    expect(WalkStore.saves.value, before);
+  });
+
   test('each walk gets its own ID', () async {
     final api = Api();
 
