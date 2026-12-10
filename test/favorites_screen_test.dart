@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
 import 'package:walk_algarve_app/views/components/trail_card/trail_card_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
@@ -212,7 +213,7 @@ void main() {
     expect(find.text('Ria Formosa'), findsNothing);
   });
 
-  testWidgets('shows a spinner while the first reading is out', (tester) async {
+  testWidgets('shows placeholders while the first reading is out', (tester) async {
     api.holdList = Completer<void>();
     await withApi(api, () async {
       await tester.pumpWidget(
@@ -220,7 +221,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(ListSkeletonWidget), findsOneWidget);
       api.holdList!.complete();
       await settle(tester);
     });

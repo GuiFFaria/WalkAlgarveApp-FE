@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
@@ -731,5 +733,116 @@ void main() {
         expect(find.byType(InputChip), findsNothing);
       }, () => MockClient((_) async => http.Response('[]', 200)));
     });
+  });
+
+  http.Response listOf(List<Map<String, dynamic>> trails) =>
+      http.Response(jsonEncode(trails), 200);
+
+  void saveTrails(List<Map<String, dynamic>> trails) =>
+      SharedPreferences.setMockInitialValues({
+        'auth_token': valid,
+        'cached_trails_zone_3': jsonEncode(trails),
+      });
+
+  testWidgets('placeholders show while a first load is awaited',
+      (tester) async {
+    final reply = Completer<http.Response>();
+
+    await openList(tester, [], api: (_) => reply.future, then: () async {
+      expect(find.byType(ListSkeletonWidget), findsOneWidget);
+
+      reply.complete(listOf([trail()]));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ListSkeletonWidget), findsNothing);
+      expect(find.text('Seven Valleys'), findsOneWidget);
+    });
+  });
+
+  testWidgets('saved trails show while the reply is awaited, then update',
+      (tester) async {
+    saveTrails([trail()]);
+    final reply = Completer<http.Response>();
+
+    await openList(tester, [], api: (_) => reply.future, then: () async {
+      expect(find.text('Seven Valleys'), findsOneWidget);
+      expect(find.byType(ListSkeletonWidget), findsNothing);
+      expect(find.text(en.offline_saved_data), findsNothing);
+
+      reply.complete(listOf([trail(name: 'Renamed')]));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Renamed'), findsOneWidget);
+    });
+  });
+
+  testWidgets('saved trails stay, with the banner, when the refresh fails',
+      (tester) async {
+    saveTrails([trail()]);
+
+    await openList(
+      tester,
+      [],
+      api: (_) async => http.Response('boom', 500),
+      then: () async {
+        expect(find.text('Seven Valleys'), findsOneWidget);
+        expect(find.text(en.offline_saved_data), findsOneWidget);
+      },
+    );
+  });
+
+  for (final (name, status, icon) in [
+    ('saved', 201, Icons.favorite),
+    ('refused', 400, Icons.favorite_border),
+  ]) {
+    testWidgets('a heart $name during a refresh outlives its older reply',
+        (tester) async {
+      saveTrails([trail()]);
+      final reply = Completer<http.Response>();
+
+      await openList(
+        tester,
+        [],
+        api: (request) async => request.method == 'POST'
+            ? http.Response('{"is_favorite": true}', status)
+            : await reply.future,
+        then: () async {
+          await tester.tap(find.byTooltip(en.favorite_add));
+          await tester.pumpAndSettle();
+
+          reply.complete(listOf([trail()]));
+          await tester.pumpAndSettle();
+
+          expect(find.byIcon(icon), findsOneWidget);
+        },
+      );
+    });
+  }
+
+  testWidgets('an older reply arriving last is ignored', (tester) async {
+    saveTrails([trail()]);
+    final older = Completer<http.Response>();
+    var requests = 0;
+
+    await openList(
+      tester,
+      [],
+      api: (_) async => ++requests == 1
+          ? await older.future
+          : listOf([trail(name: 'Newer')]),
+      then: () async {
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, 600),
+          1000,
+        );
+        await tester.pumpAndSettle();
+        older.complete(listOf([trail(name: 'Older')]));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Newer'), findsOneWidget);
+        expect(find.text('Older'), findsNothing);
+      },
+    );
   });
 }

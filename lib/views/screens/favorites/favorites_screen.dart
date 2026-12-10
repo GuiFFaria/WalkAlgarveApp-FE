@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
-import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
+import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
 import 'package:walk_algarve_app/views/components/custom_appbar/custom_appbar_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/load_failure/load_failure_widget.dart';
@@ -126,9 +126,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Widget _body(AppLocalizations translations) {
     final result = _result;
     if (result == null) {
-      // A spinner under a tab nobody has opened would never stop animating.
+      // Nothing is being read under a tab nobody has opened.
       return widget.visible
-          ? const CenteredSpinner()
+          ? const ListSkeletonWidget.cards(
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
+            )
           : const SizedBox.shrink();
     }
 
