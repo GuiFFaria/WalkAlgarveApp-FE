@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/data/stores/poi_messages_store.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// An error line that screen readers announce when it appears.
 class PoiErrorText extends StatelessWidget {
@@ -81,9 +82,9 @@ class PoiMessageBubble extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
+        shape: AppTheme.corners(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

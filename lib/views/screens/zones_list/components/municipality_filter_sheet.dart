@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// Asks which municipality to show. [onSelected] receives null for all of them;
 /// it is not called when the sheet is closed without a choice.
@@ -51,8 +52,8 @@ Future<void> showMunicipalityFilterSheet(
                 child: Material(
                   color: colors.surface,
                   clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
+                  shape: AppTheme.corners(
+                    18,
                     side: BorderSide(color: colors.outlineVariant),
                   ),
                   child: ListView(

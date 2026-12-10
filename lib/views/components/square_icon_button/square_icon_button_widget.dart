@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// The bordered square button used in screen headers and over photos.
 class SquareIconButtonWidget extends StatelessWidget {
@@ -25,8 +26,8 @@ class SquareIconButtonWidget extends StatelessWidget {
         backgroundColor: colors.surface,
         foregroundColor: colors.onSurface,
         fixedSize: const Size(44, 44),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+        shape: AppTheme.corners(
+          14,
           side: BorderSide(color: colors.outlineVariant),
         ),
       ),

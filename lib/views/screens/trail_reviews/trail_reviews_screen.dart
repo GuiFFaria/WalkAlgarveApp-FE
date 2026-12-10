@@ -12,6 +12,7 @@ import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/data/stores/review_store.dart';
 import 'package:walk_algarve_app/utils/trail_helper.dart';
 import 'package:walk_algarve_app/utils/translations_helper.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// The reviews of one trail, the user's own first.
 class TrailReviewsScreen extends StatefulWidget {
@@ -174,8 +175,8 @@ class _ReviewCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: review.isOwn
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+          ? AppTheme.corners(
+              20,
               side: BorderSide(color: colors.primary, width: 2),
             )
           : null,

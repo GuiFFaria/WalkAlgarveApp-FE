@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
+import 'package:walk_algarve_app/views/components/cached_photo/cached_photo_widget.dart';
 import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeholder_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
 import 'package:walk_algarve_app/views/components/zone_tags/zone_tags_widget.dart';
@@ -157,16 +157,7 @@ class _ZoneDetailsScreenState extends State<ZoneDetailsScreen> {
           : Icons.lock_outline,
       caption: AppLocalizations.of(context)!.zone_photo,
     );
-    if (photo.isEmpty) return placeholder;
-
-    return Image.network(
-      photo,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : const CenteredSpinner(),
-      errorBuilder: (_, __, ___) => placeholder,
-    );
+    return CachedPhotoWidget(photo, placeholder: placeholder);
   }
 
   Widget _buildAction(BuildContext context) {

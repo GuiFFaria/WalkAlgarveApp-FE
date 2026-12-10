@@ -63,6 +63,28 @@ class AppTheme {
     ),
   );
 
+  static const cardRadius = 20.0;
+
+  /// A box with continuous (superellipse) corners.
+  static RoundedSuperellipseBorder corners(
+    double radius, {
+    BorderSide side = BorderSide.none,
+  }) =>
+      RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: side,
+      );
+
+  /// [corners] for a panel that rises from the bottom.
+  static RoundedSuperellipseBorder topCorners(
+    double radius, {
+    BorderSide side = BorderSide.none,
+  }) =>
+      RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+        side: side,
+      );
+
   static ThemeData _build({
     required Color background,
     required ColorScheme colors,
@@ -87,9 +109,7 @@ class AppTheme {
     );
 
     const buttonSize = Size(64, 52);
-    final buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-    );
+    final buttonShape = corners(14);
     final filledButton = FilledButton.styleFrom(
       backgroundColor: scheme.primary,
       foregroundColor: scheme.onPrimary,
@@ -99,10 +119,15 @@ class AppTheme {
       elevation: 0,
     );
 
-    OutlineInputBorder fieldBorder(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: color, width: width),
+    ShapedInputBorder fieldBorder(Color color, [double width = 1]) =>
+        ShapedInputBorder(
+          shape: corners(12),
+          borderSide: BorderSide(
+            color: color,
+            width: width,
+            // The shape insets an inner stroke a second time.
+            strokeAlign: BorderSide.strokeAlignCenter,
+          ),
         );
 
     Color tabColor(Set<WidgetState> states) =>
@@ -150,13 +175,14 @@ class AppTheme {
         focusedBorder: fieldBorder(scheme.primary, 2),
         errorBorder: fieldBorder(scheme.error, 2),
         focusedErrorBorder: fieldBorder(scheme.error, 2),
+        disabledBorder: fieldBorder(scheme.outlineVariant),
       ),
       cardTheme: CardThemeData(
         color: scheme.surface,
         elevation: 0,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+        shape: corners(
+          cardRadius,
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
@@ -169,15 +195,11 @@ class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
         dragHandleColor: scheme.outline,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
+        shape: topCorners(28),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: corners(20),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant),
       navigationBarTheme: NavigationBarThemeData(

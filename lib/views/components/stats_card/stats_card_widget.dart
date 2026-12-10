@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// A card showing a row of (label, value) figures.
 class StatsCard extends StatelessWidget {
@@ -11,7 +12,7 @@ class StatsCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: AppTheme.corners(12),
         elevation: 2,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 20),

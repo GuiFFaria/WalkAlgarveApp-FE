@@ -3,11 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:file/file.dart' as fs;
-import 'package:file/memory.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -17,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/screens/profile/profile_screen.dart';
+
+import 'image_store.dart';
 
 const oldUrl = 'http://photos.test/old.jpg';
 const newUrl = 'http://photos.test/new.jpg';
@@ -64,72 +63,6 @@ class Api {
     pictures[user] = newUrl;
     return http.Response(jsonEncode({'url': newUrl}), 200);
   }
-}
-
-/// The image cache of the phone, with the network behind it.
-class ImageStore implements BaseCacheManager {
-  final files = <String, List<int>>{};
-  final _disk = MemoryFileSystem();
-  bool offline = false;
-  bool full = false;
-  Completer<void>? downloadGate;
-
-  /// Addresses the image widget asked for.
-  final shown = <String>[];
-
-  Future<void> _download(String url) async {
-    if (files.containsKey(url)) return;
-    await downloadGate?.future;
-    if (offline) throw const SocketException('offline');
-    files[url] = File(
-      'assets/images/profile_placeholder.jpg',
-    ).readAsBytesSync();
-  }
-
-  @override
-  Future<fs.File> getSingleFile(
-    String url, {
-    String? key,
-    Map<String, String>? headers,
-  }) async {
-    await _download(url);
-    return _file(url);
-  }
-
-  @override
-  Stream<FileResponse> getFileStream(
-    String url, {
-    String? key,
-    Map<String, String>? headers,
-    bool? withProgress,
-  }) async* {
-    shown.add(url);
-    await _download(url);
-    yield FileInfo(_file(url), FileSource.Cache, DateTime(2100), url);
-  }
-
-  @override
-  Future<fs.File> putFile(
-    String url,
-    Uint8List fileBytes, {
-    String? key,
-    String? eTag,
-    Duration maxAge = const Duration(days: 30),
-    String fileExtension = 'file',
-  }) async {
-    if (full) throw const FileSystemException('No space left');
-    files[url] = fileBytes;
-    return _file(url);
-  }
-
-  @override
-  Future<void> removeFile(String key) async => files.remove(key);
-
-  fs.File _file(String url) =>
-      _disk.file('/${url.hashCode}')..writeAsBytesSync(files[url]!);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 late ImageStore images;

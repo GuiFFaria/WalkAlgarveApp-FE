@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +9,8 @@ import 'package:walk_algarve_app/views/components/zone_card/zone_card_widget.dar
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
 import 'package:walk_algarve_app/views/screens/trail_details/trail_details_screen.dart';
 import 'package:walk_algarve_app/views/screens/zone_details/zone_details_screen.dart';
+
+import 'image_store.dart';
 
 const missingPhoto = 'http://photos.test/missing.jpg';
 
@@ -41,6 +44,10 @@ Future<void> show(WidgetTester tester, Widget screen) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // The missing photo is the one the phone never downloaded.
+  setUp(() => CachedNetworkImageProvider.defaultCacheManager =
+      ImageStore()..offline = true);
 
   final screens = <String, Widget>{
     'zone details without a photo': ZoneDetailsScreen(zone: zone('')),
