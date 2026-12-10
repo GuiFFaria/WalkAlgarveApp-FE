@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
@@ -84,6 +84,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       _say(t.change_password_failed);
     } else if (response.statusCode == 200) {
       _say(t.change_password_success);
+      TextInput.finishAutofillContext();
       Navigator.pop(context);
     } else if (response.statusCode == 401) {
       // Deliberately no sign-out (approved deviation): the renewal can fail on
@@ -104,41 +105,48 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AuthTextFieldWidget(
-                controller: _current,
-                label: t.current_password_label,
-                obscure: true,
-              ),
-              const SizedBox(height: 18),
-              AuthTextFieldWidget(
-                controller: _new,
-                label: t.new_password_label,
-                obscure: true,
-              ),
-              const SizedBox(height: 18),
-              AuthTextFieldWidget(
-                controller: _confirm,
-                label: t.confirm_password,
-                obscure: true,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _isLoading ? null : _submit,
-                child: _isLoading
-                    ? SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          color: theme.colorScheme.onPrimary,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(t.change_password),
-              ),
-            ],
+          child: AutofillGroup(
+            // Leaving a form unsent must not offer to save it.
+            onDisposeAction: AutofillContextAction.cancel,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AuthTextFieldWidget(
+                  controller: _current,
+                  autofillHints: const [AutofillHints.password],
+                  label: t.current_password_label,
+                  obscure: true,
+                ),
+                const SizedBox(height: 18),
+                AuthTextFieldWidget(
+                  controller: _new,
+                  autofillHints: const [AutofillHints.newPassword],
+                  label: t.new_password_label,
+                  obscure: true,
+                ),
+                const SizedBox(height: 18),
+                AuthTextFieldWidget(
+                  controller: _confirm,
+                  autofillHints: const [AutofillHints.newPassword],
+                  label: t.confirm_password,
+                  obscure: true,
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: _isLoading ? null : _submit,
+                  child: _isLoading
+                      ? SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: theme.colorScheme.onPrimary,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(t.change_password),
+                ),
+              ],
+            ),
           ),
         ),
       ),

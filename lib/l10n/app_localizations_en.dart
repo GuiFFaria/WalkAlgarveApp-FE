@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
+  String get language_switch_label => 'Switch to Portuguese';
+
+  @override
   String get back => 'Back';
 
   @override

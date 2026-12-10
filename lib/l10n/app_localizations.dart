@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
+  /// No description provided for @language_switch_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Portuguese'**
+  String get language_switch_label;
+
   /// No description provided for @back.
   ///
   /// In en, this message translates to:
