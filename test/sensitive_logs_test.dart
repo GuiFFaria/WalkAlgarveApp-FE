@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/views/screens/login/login_screen.dart';
 import 'package:walk_algarve_app/views/screens/register/register_screen.dart';
+import 'package:walk_algarve_app/views/screens/trails_list/trails_list_screen.dart';
 
 import 'auth_screens_test.dart' show connect, fillRegister, open, submit;
 
@@ -49,10 +50,17 @@ Future<void> answering(
   String reply,
   int status,
   Future<void> Function() body,
-) => http.runWithClient(
-  body,
-  () => MockClient((_) async => http.Response(reply, status)),
-);
+) async {
+  var requests = 0;
+  await http.runWithClient(
+    body,
+    () => MockClient((_) async {
+      requests++;
+      return http.Response(reply, status);
+    }),
+  );
+  expect(requests, isPositive, reason: 'nothing was sent');
+}
 
 String expiredToken() {
   final payload = base64Url.encode(utf8.encode('{"exp": 1}'));
@@ -110,6 +118,50 @@ void main() {
       }),
     );
 
+    expectNoSecrets(log);
+  });
+
+  testWidgets('a failed registration is logged by its type only', (
+    tester,
+  ) async {
+    connect(tester, online: true);
+
+    final log = await logged(
+      () => http.runWithClient(
+        () async {
+          await open(tester, const RegisterScreen());
+          await fillRegister(
+            tester,
+            password: 'secret123',
+            confirmation: 'secret123',
+          );
+          await submit(tester);
+        },
+        () =>
+            MockClient((_) async => throw http.ClientException('ACCESS-MARK')),
+      ),
+    );
+
+    expect(log, contains('Registration failed: ClientException'));
+    expectNoSecrets(log);
+  });
+
+  testWidgets('an unreadable trail list is not quoted in the log', (
+    tester,
+  ) async {
+    connect(tester, online: true);
+
+    final log = await logged(
+      () => answering('<html>ACCESS-MARK</html>', 200, () async {
+        await open(
+          tester,
+          const TrailsListScreen(zone: {'id': 3, 'name': 'Faro'}),
+        );
+        await tester.pumpAndSettle();
+      }),
+    );
+
+    expect(log, contains('Trails not read: FormatException'));
     expectNoSecrets(log);
   });
 
