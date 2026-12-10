@@ -47,7 +47,7 @@ Used in the zones list. Shows photo, name, municipality and locked/unlocked labe
 | `square_icon_button_widget.dart` | Back and filter buttons |
 | `walk_save_notice.dart` | Message about a walk that is not saved |
 | `empty_state_widget.dart` | Empty list |
-| `language_switch_widget.dart` | PT/EN flags in headers |
+| `language_switch_widget.dart` | PT/EN flags in headers and on the welcome screen |
 | `screen_header_widget.dart` | Large screen title with controls |
 | `centered_spinner_widget.dart` | Loading indicator in the middle of a screen |
 | `app_snack_bar.dart` | `showAppSnackBar`, a message at the bottom of the screen |
