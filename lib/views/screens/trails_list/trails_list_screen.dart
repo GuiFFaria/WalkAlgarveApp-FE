@@ -4,7 +4,7 @@ import 'package:walk_algarve_app/data/api/trails_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
-import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
+import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/data/stores/favorites_store.dart';
@@ -44,6 +44,13 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
 
   late final AuthProvider _auth;
   late final FavoritesStore _favorites;
+
+  /// Only the latest reading counts, whatever order the replies come in.
+  int _reading = 0;
+
+  /// Hearts tapped since the latest reading began, which its reply may not
+  /// know of.
+  final _tapped = <Object?, bool>{};
 
   int get zoneId => widget.zone["id"];
   String get cacheKey => TrailCache.key(zoneId);
@@ -87,7 +94,10 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
 
   /// 🌐 Carrega trilhos (API se online, cache se offline)
   Future<void> loadTrails() async {
-    setState(() => isLoading = true);
+    final reading = ++_reading;
+    _tapped.clear();
+    // The saved list stays on screen while the reply is awaited.
+    if (isLoading) await _showSavedTrails(reading);
     final hasInternet = await ConnectivityHelper.hasConnection();
 
     if (hasInternet) {
@@ -95,16 +105,19 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
       final signedIn = await _auth.ensureFreshToken();
       // First, so the list already includes the changes made offline.
       if (signedIn) await _favorites.sync();
-      await fetchTrailsFromApi(keepSavedFavorites: !signedIn);
+      await fetchTrailsFromApi(reading, keepSavedFavorites: !signedIn);
     } else {
-      await loadTrailsFromCache();
+      await loadTrailsFromCache(reading);
     }
 
-    if (mounted) setState(() => isLoading = false);
+    if (mounted && reading == _reading) setState(() => isLoading = false);
   }
 
   /// 🛰️ Busca trilhos da API
-  Future<void> fetchTrailsFromApi({bool keepSavedFavorites = false}) async {
+  Future<void> fetchTrailsFromApi(
+    int reading, {
+    bool keepSavedFavorites = false,
+  }) async {
     try {
       final response = await fetchTrailsOfZone(zoneId);
 
@@ -121,28 +134,44 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
           throw Exception("Formato inesperado: ${decoded.runtimeType}");
         }
         await _showTrails(
+          reading,
           loaded,
           offline: false,
           favorites: keepSavedFavorites ? await _savedFavorites() : const {},
         );
       } else {
         debugPrint("⚠️ Falha no carregamento da API: ${response.statusCode}");
-        await loadTrailsFromCache();
+        await loadTrailsFromCache(reading);
       }
     } catch (e) {
       // The error's own text can quote the reply.
       DebugLogger.error('TrailsList', 'Trails not read: ${e.runtimeType}');
-      await loadTrailsFromCache();
+      await loadTrailsFromCache(reading);
+    }
+  }
+
+  Future<void> _showSavedTrails(int reading) async {
+    // An unreadable copy must not keep the trails from being asked for.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getString(cacheKey);
+      if (cached == null) return;
+      final saved = jsonDecode(cached) as List;
+      if (saved.isEmpty) return;
+      await _showTrails(reading, saved, offline: false);
+    } catch (e) {
+      // The error's own text can quote what was saved.
+      DebugLogger.error('TrailsList', 'Saved trails not read: ${e.runtimeType}');
     }
   }
 
   /// 💾 Carrega do cache
-  Future<void> loadTrailsFromCache() async {
+  Future<void> loadTrailsFromCache(int reading) async {
     final prefs = await SharedPreferences.getInstance();
     final cached = prefs.getString(cacheKey);
     if (cached != null) {
-      await _showTrails(jsonDecode(cached) as List, offline: true);
-    } else {
+      await _showTrails(reading, jsonDecode(cached) as List, offline: true);
+    } else if (reading == _reading) {
       trails = [];
       isOffline = true;
     }
@@ -160,23 +189,26 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
   }
 
   /// Shows the trails with [favorites] in place of the ones they came with, and
-  /// the changes still waiting to be sent over both.
+  /// the changes still waiting to be sent, then the hearts just tapped, over
+  /// both.
   Future<void> _showTrails(
+    int reading,
     List<dynamic> loaded, {
     required bool offline,
     Map<Object?, bool> favorites = const {},
   }) async {
-    final wanted = {...favorites, ...await _favorites.pending()};
+    final wanted = {...favorites, ...await _favorites.pending(), ..._tapped};
     final list = List<Map<String, dynamic>>.from(loaded);
     for (final trail in list) {
       final favorite = wanted[trail["id"]];
       if (favorite != null) TrailHelper.setFavorite(trail, favorite);
     }
 
-    if (!mounted) return;
+    if (!mounted || reading != _reading) return;
     setState(() {
       trails = list;
       isOffline = offline;
+      isLoading = false;
     });
     await _saveTrails();
   }
@@ -187,6 +219,7 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
   }
 
   Future<void> _markFavorite(Object? trailId, bool favorite) async {
+    _tapped[trailId] = favorite;
     for (final trail in trails) {
       if (trail["id"] == trailId) TrailHelper.setFavorite(trail, favorite);
     }
@@ -273,7 +306,7 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
     final translations = AppLocalizations.of(context)!;
 
     if (isLoading) {
-      return const CenteredSpinner();
+      return const ListSkeletonWidget.cards();
     }
 
     final banner = Padding(

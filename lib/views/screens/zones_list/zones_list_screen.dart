@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/data/api/zones_repository.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
+import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/data/stores/profile_changes.dart';
 import 'package:walk_algarve_app/data/stores/profile_stats.dart';
@@ -39,6 +40,9 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
 
   late final AuthProvider _auth;
 
+  /// Only the latest reading counts, whatever order the replies come in.
+  int _reading = 0;
+
   List<Map<String, dynamic>> get visibleZones => selectedMunicipio == null
       ? allZones
       : allZones
@@ -55,21 +59,53 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
 
   /// 🌐 Fluxo geral de carregamento
   Future<void> loadZones() async {
-    setState(() => isLoading = true);
+    final reading = ++_reading;
+    if (isLoading) await _showSavedZones(reading);
 
     final hasInternet = await ConnectivityHelper.hasConnection();
 
     if (hasInternet) {
-      await fetchZonesFromApi();
+      await fetchZonesFromApi(reading);
     } else {
-      await loadZonesFromCache();
+      await loadZonesFromCache(reading);
     }
 
-    if (mounted) setState(() => isLoading = false);
+    if (mounted && reading == _reading) setState(() => isLoading = false);
   }
 
+  /// Shows what was saved while the reply is awaited. Without the saved owned
+  /// zones every zone would look locked, so nothing is shown then.
+  Future<void> _showSavedZones(int reading) async {
+    // An unreadable copy must not keep the zones from being asked for.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = _savedZones(prefs);
+      if (saved == null || saved.isEmpty) return;
+      if (ProfileStats.cachedZones(prefs) == null) return;
+      if (!mounted || reading != _reading) return;
+      setState(() {
+        allZones = saved;
+        restoreUserZones(prefs);
+        mergeZonesWithOwnership();
+        isLoading = false;
+      });
+    } catch (e) {
+      // The error's own text can quote what was saved.
+      DebugLogger.error('ZonesList', 'Saved zones not read: ${e.runtimeType}');
+    }
+  }
+
+  List<Map<String, dynamic>>? _savedZones(SharedPreferences prefs) {
+    final cached = prefs.getString('cached_zones');
+    return cached == null ? null : _zonesFrom(jsonDecode(cached) as List);
+  }
+
+  List<Map<String, dynamic>> _zonesFrom(List<dynamic> zones) => zones
+      .map<Map<String, dynamic>>((z) => Map<String, dynamic>.from(z))
+      .toList();
+
   /// 🌍 API: Obtém todas as zonas + zonas do utilizador
-  Future<void> fetchZonesFromApi() async {
+  Future<void> fetchZonesFromApi(int reading) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = signedInUserId(prefs);
@@ -82,63 +118,58 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
       // If it can't be renewed, the request fails and the saved zones are kept.
       await _auth.ensureFreshToken();
       final userZonesResponse = await fetchUserZones();
+      if (reading != _reading) return;
+
+      // Held back until both are in: the list on screen never sees one
+      // without the other.
+      List<Map<String, dynamic>>? fetched;
 
       /// ---------------- ZONES ----------------
       if (zonesResponse.statusCode == 200) {
         final decoded = jsonDecode(zonesResponse.body);
-
-        final decodedZones =
-            decoded is List ? decoded : decoded["zones"] ?? [];
-
-        allZones = decodedZones
-            .map<Map<String, dynamic>>(
-                (zone) => Map<String, dynamic>.from(zone))
-            .toList();
-
-        await prefs.setString('cached_zones', jsonEncode(allZones));
+        fetched = _zonesFrom(
+            decoded is List ? decoded : decoded["zones"] ?? const []);
+        await prefs.setString('cached_zones', jsonEncode(fetched));
       }
 
       /// ---------------- USER ZONES ----------------
+      List<Object?>? owned;
       if (userZonesResponse.statusCode == 200) {
-        final decodedUserZones = jsonDecode(userZonesResponse.body);
-
-        userZones = List<int>.from(ProfileStats.withUnlocksSince(
-          unlockMark,
+        owned = jsonDecode(userZonesResponse.body)["zones_owned"] ?? const [];
+        await ProfileStats.saveZones(
+          ProfileStats.withUnlocksSince(unlockMark, userId, owned!),
           userId,
-          decodedUserZones["zones_owned"] ?? const [],
-        ));
-
-        await ProfileStats.saveZones(userZones, userId);
+        );
         profileChanges.value++;
-      } else {
-        restoreUserZones(prefs);
       }
 
-      if (zonesResponse.statusCode != 200) {
-        await loadZonesFromCache();
+      if (fetched == null) {
+        await loadZonesFromCache(reading);
         return;
       }
+      if (reading != _reading) return;
 
+      allZones = fetched;
+      // Read last, so that a zone unlocked meanwhile is among them.
+      if (owned == null) {
+        restoreUserZones(prefs);
+      } else {
+        userZones = List<int>.from(
+            ProfileStats.withUnlocksSince(unlockMark, userId, owned));
+      }
       mergeZonesWithOwnership();
       isOffline = false;
     } catch (e) {
-      await loadZonesFromCache();
+      await loadZonesFromCache(reading);
     }
   }
 
   /// 💾 Carrega valores armazenados localmente
-  Future<void> loadZonesFromCache() async {
+  Future<void> loadZonesFromCache(int reading) async {
     final prefs = await SharedPreferences.getInstance();
+    if (reading != _reading) return;
 
-    final cachedZones = prefs.getString('cached_zones');
-
-    if (cachedZones != null) {
-      final decoded = jsonDecode(cachedZones);
-      allZones = decoded
-          .map<Map<String, dynamic>>((z) => Map<String, dynamic>.from(z))
-          .toList();
-    }
-
+    allZones = _savedZones(prefs) ?? allZones;
     restoreUserZones(prefs);
 
     mergeZonesWithOwnership();
@@ -225,7 +256,7 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
     final translations = AppLocalizations.of(context)!;
 
     if (isLoading) {
-      return const CenteredSpinner();
+      return const ListSkeletonWidget.cards();
     }
 
     final zones = visibleZones;

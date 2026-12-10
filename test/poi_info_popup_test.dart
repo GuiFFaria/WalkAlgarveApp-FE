@@ -414,4 +414,30 @@ void main() {
       );
     });
   }
+
+  testWidgets('dragging a header too tall to fit scrolls it', (tester) async {
+    var closed = false;
+    await pumpSheet(
+      tester,
+      size: const Size(320, 568),
+      textScale: 2,
+      onClose: () => closed = true,
+    );
+    await openTab(tester, en.messages);
+    await tester.showKeyboard(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+
+    final tab = find.text(en.messages).first;
+    final header = Scrollable.of(tester.element(tab)).position;
+    expect(header.maxScrollExtent, greaterThan(0));
+    header.jumpTo(header.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    await tester.drag(tab, const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    expect(header.pixels, lessThan(header.maxScrollExtent));
+    expect(closed, isFalse);
+  });
 }

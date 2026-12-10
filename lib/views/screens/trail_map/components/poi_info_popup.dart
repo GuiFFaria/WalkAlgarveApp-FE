@@ -35,7 +35,8 @@ class PoiInfoPopup extends StatefulWidget {
   State<PoiInfoPopup> createState() => _PoiInfoPopupState();
 }
 
-class _PoiInfoPopupState extends State<PoiInfoPopup> {
+class _PoiInfoPopupState extends State<PoiInfoPopup>
+    with SingleTickerProviderStateMixin {
   static const _corners = BorderRadius.vertical(top: Radius.circular(24));
   static final _messageLimit = codePointLimit(
     PoiMessagesStore.maxTextLength,
@@ -58,6 +59,16 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
   bool _sending = false;
   PoiMessagesStatus? _sendError;
 
+  /// A downward speed, in pixels a second, that counts as a flick.
+  static const _flick = 700.0;
+  static const _settle = Duration(milliseconds: 200);
+
+  /// How far the sheet is dragged down, as a fraction of its height.
+  late final AnimationController _drag = AnimationController(vsync: this);
+  late final Animation<Offset> _dragOffset = _drag.drive(
+    Tween(begin: Offset.zero, end: const Offset(0, 1)),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -66,9 +77,28 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
 
   @override
   void dispose() {
+    _drag.dispose();
     _messageController.dispose();
     _messageFocus.dispose();
     super.dispose();
+  }
+
+  void _dragBy(DragUpdateDetails details) {
+    _drag.value += details.primaryDelta! / context.size!.height;
+  }
+
+  Future<void> _endDrag(DragEndDetails details) async {
+    final speed = details.primaryVelocity ?? 0;
+    final close = speed > _flick || (_drag.value > 0.25 && speed > -_flick);
+    if (!close) return _snapBack();
+    // Closing removes the sheet at once, so it slides out first. A sheet
+    // replaced meanwhile is disposed, and this never completes.
+    await _drag.animateTo(1, duration: _settle, curve: Curves.easeOut);
+    if (mounted) widget.onClose();
+  }
+
+  void _snapBack() {
+    _drag.animateTo(0, duration: _settle, curve: Curves.easeOut);
   }
 
   void _selectTab(_PoiTab tab) {
@@ -161,19 +191,22 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
       math.max(360.0, screenHeight * 0.56),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) => Material(
-        color: Theme.of(context).colorScheme.surface,
-        elevation: 20,
-        shape: const RoundedRectangleBorder(borderRadius: _corners),
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          width: double.infinity,
-          // Shrinks to what the keyboard leaves free.
-          height: math.min(preferredHeight, constraints.maxHeight),
-          child: SafeArea(
-            top: false,
-            child: LayoutBuilder(builder: _buildLayout),
+    return SlideTransition(
+      position: _dragOffset,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Material(
+          color: Theme.of(context).colorScheme.surface,
+          elevation: 20,
+          shape: const RoundedRectangleBorder(borderRadius: _corners),
+          clipBehavior: Clip.antiAlias,
+          child: SizedBox(
+            width: double.infinity,
+            // Shrinks to what the keyboard leaves free.
+            height: math.min(preferredHeight, constraints.maxHeight),
+            child: SafeArea(
+              top: false,
+              child: LayoutBuilder(builder: _buildLayout),
+            ),
           ),
         ),
       ),
@@ -184,23 +217,34 @@ class _PoiInfoPopupState extends State<PoiInfoPopup> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Scrolls only when large text and the keyboard leave too little room.
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: math.max(
-              0,
-              constraints.maxHeight - _minBodyHeight(context),
+        // Around the scroll view, so that a header too tall to fit scrolls
+        // instead of dragging the sheet.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // Screen readers have the close button.
+          excludeFromSemantics: true,
+          onVerticalDragStart: (_) => _drag.stop(),
+          onVerticalDragUpdate: _dragBy,
+          onVerticalDragEnd: _endDrag,
+          onVerticalDragCancel: _snapBack,
+          // Scrolls only when large text and the keyboard leave too little room.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: math.max(
+                0,
+                constraints.maxHeight - _minBodyHeight(context),
+              ),
             ),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHandle(context),
-                _buildHeader(context),
-                _buildTabs(context),
-                const Divider(height: 1, thickness: 1),
-              ],
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildHandle(context),
+                  _buildHeader(context),
+                  _buildTabs(context),
+                  const Divider(height: 1, thickness: 1),
+                ],
+              ),
             ),
           ),
         ),

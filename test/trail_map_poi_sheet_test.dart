@@ -253,4 +253,82 @@ void main() {
       expect(inSheet('seen at the lagoon'), findsOneWidget);
     });
   });
+
+  Future<void> drag(
+    WidgetTester tester,
+    Future<void> Function() settle,
+    Finder from,
+    double distance,
+  ) async {
+    await tester.timedDrag(
+      from,
+      Offset(0, distance),
+      const Duration(milliseconds: 500),
+    );
+    await settle();
+    await settle();
+  }
+
+  for (final (area, from) in [
+    ('title', 'Lagoon'),
+    ('tabs', en.fauna),
+  ]) {
+    testWidgets('dragging the $area down closes the sheet', (tester) async {
+      await atTheFirstPoint(tester, (settle) async {
+        await drag(tester, settle, inSheet(from), 300);
+        expect(sheet, findsNothing);
+
+        // Closed as by its button, so it stays closed while near.
+        await fix(settle, atFirst);
+        expect(sheet, findsNothing);
+      });
+    });
+  }
+
+  testWidgets('a short drag snaps the sheet back', (tester) async {
+    await atTheFirstPoint(tester, (settle) async {
+      final before = tester.getTopLeft(inSheet('Lagoon'));
+
+      await drag(tester, settle, inSheet('Lagoon'), 50);
+
+      expect(tester.getTopLeft(inSheet('Lagoon')), before);
+    });
+  });
+
+  testWidgets('a quick flick closes the sheet', (tester) async {
+    await atTheFirstPoint(tester, (settle) async {
+      await tester.fling(inSheet('Lagoon'), const Offset(0, 60), 1500);
+      await settle();
+      await settle();
+
+      expect(sheet, findsNothing);
+    });
+  });
+
+  testWidgets('dragging the text does not move the sheet', (tester) async {
+    await atTheFirstPoint(tester, (settle) async {
+      final before = tester.getTopLeft(inSheet('Lagoon'));
+
+      await drag(tester, settle, inSheet(en.no_description), 300);
+
+      expect(tester.getTopLeft(inSheet('Lagoon')), before);
+    });
+  });
+
+  testWidgets('a point reached while closing is not dismissed', (tester) async {
+    await atTheFirstPoint(tester, (settle) async {
+      await tester.timedDrag(
+        inSheet('Lagoon'),
+        const Offset(0, 300),
+        const Duration(milliseconds: 500),
+      );
+      await tester.pump();
+      location.success({'latitude': 37.09, 'longitude': atSecond});
+      await tester.pump();
+      await settle();
+      await settle();
+
+      expect(inSheet('Cliffs'), findsOneWidget);
+    });
+  });
 }

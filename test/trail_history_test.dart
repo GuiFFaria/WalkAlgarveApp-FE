@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
 import 'package:walk_algarve_app/views/components/empty_state/empty_state_widget.dart';
 import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
@@ -278,11 +279,11 @@ void main() {
     expect(find.text(pt.trail_history_empty), findsOneWidget);
   });
 
-  testWidgets('shows a spinner until the history arrives', (tester) async {
+  testWidgets('shows placeholders until the history arrives', (tester) async {
     final reply = Completer<http.Response>();
     await show(tester, (_) => reply.future, settleAfter: false);
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(ListSkeletonWidget), findsOneWidget);
     reply.complete(http.Response('[]', 200));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   });

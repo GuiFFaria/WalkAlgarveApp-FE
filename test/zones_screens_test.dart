@@ -10,6 +10,8 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
+import 'package:walk_algarve_app/data/stores/profile_stats.dart';
 import 'package:walk_algarve_app/views/components/offline_banner/offline_banner_widget.dart';
 import 'package:walk_algarve_app/views/components/zone_card/zone_card_widget.dart';
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
@@ -141,6 +143,11 @@ Future<List<http.Request>> openSignedIn(
 
 Iterable<String> paths(List<http.Request> requests) =>
     requests.map((request) => request.url.path);
+
+void expectOwnedOnly(WidgetTester tester) {
+  expect(find.text(en.your_zones), findsOneWidget);
+  expect(find.text(en.other_zones), findsNothing);
+}
 
 void expectOwned(WidgetTester tester, String name) {
   expect(find.text(en.your_zones), findsOneWidget);
@@ -488,4 +495,169 @@ void main() {
       expect(find.text(en.offline_zones), findsOneWidget);
     });
   });
+
+  /// Opens the list with the owned zones held back until [reply] completes.
+  Future<void> openWhileAwaiting(
+    WidgetTester tester,
+    Completer<void> reply, {
+    required Future<void> Function() then,
+    int status = 200,
+  }) async {
+    tallScreen(tester);
+    await http.runWithClient(() async {
+      await show(tester, const ZonesListScreen());
+      await then();
+    },
+        () => MockClient((request) async {
+              if (!request.url.path.endsWith('/user/zones/')) {
+                return http.Response(jsonEncode([ludo, benagil]), 200);
+              }
+              await reply.future;
+              return http.Response('{"zones_owned": [1]}', status);
+            }));
+  }
+
+  void saveZones({List<int>? owned}) => SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        'auth_token': valid,
+        'cached_zones': jsonEncode([ludo]),
+        if (owned != null) 'cached_user_zones': cachedZones(owned),
+      });
+
+  testWidgets('saved zones show while the reply is awaited, then update',
+      (tester) async {
+    saveZones(owned: [1]);
+    final reply = Completer<void>();
+
+    await openWhileAwaiting(tester, reply, then: () async {
+      expectOwnedOnly(tester);
+      expect(find.byType(ListSkeletonWidget), findsNothing);
+      expect(find.byType(OfflineBannerWidget), findsNothing);
+      expect(find.text('Benagil'), findsNothing);
+
+      reply.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Benagil'), findsOneWidget);
+    });
+  });
+
+  testWidgets('saved zones stay, with the banner, when the refresh fails',
+      (tester) async {
+    saveZones(owned: [1]);
+    final reply = Completer<void>();
+
+    await openWhileAwaiting(tester, reply, then: () async {
+      reply.completeError(http.ClientException('down'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ludo'), findsOneWidget);
+      expect(find.byType(OfflineBannerWidget), findsOneWidget);
+    });
+  });
+
+  testWidgets('saved zones wait for the reply when ownership is unknown',
+      (tester) async {
+    saveZones();
+    final reply = Completer<void>();
+
+    await openWhileAwaiting(tester, reply, then: () async {
+      expect(find.byType(ListSkeletonWidget), findsOneWidget);
+      expect(find.byType(ZoneCardWidget), findsNothing);
+
+      reply.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ZoneCardWidget), findsNWidgets(2));
+    });
+  });
+
+  testWidgets('a zone unlocked during a refresh stays unlocked',
+      (tester) async {
+    saveZones(owned: [1]);
+    final first = Completer<void>()..complete();
+    var reply = first;
+    var ownedRequests = 0;
+
+    tallScreen(tester);
+    await http.runWithClient(() async {
+      await show(tester, const ZonesListScreen());
+
+      reply = Completer<void>();
+      await tester.fling(find.byType(ListView), const Offset(0, 600), 1000);
+      // The request starts once the indicator has settled.
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(ownedRequests, 2);
+      expect(find.byType(ZoneCardWidget), findsNWidgets(2));
+      expect(find.byType(ListSkeletonWidget), findsNothing);
+
+      // What the zone's details do once the unlock is confirmed.
+      ProfileStats.recordUnlock(7, 2);
+      tester
+          .widget<ZoneCardWidget>(find.widgetWithText(ZoneCardWidget, 'Benagil'))
+          .onUnlocked!();
+      reply.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.your_zones), findsOneWidget);
+      expect(find.text(en.other_zones), findsNothing);
+    },
+        () => MockClient((request) async {
+              if (!request.url.path.endsWith('/user/zones/')) {
+                return http.Response(jsonEncode([ludo, benagil]), 200);
+              }
+              ownedRequests++;
+              await reply.future;
+              return http.Response('{"zones_owned": [1]}', 200);
+            }));
+  });
+
+  testWidgets('an older reply arriving last is ignored', (tester) async {
+    saveZones(owned: [1]);
+    final older = Completer<http.Response>();
+    var requests = 0;
+
+    tallScreen(tester);
+    await http.runWithClient(() async {
+      await show(tester, const ZonesListScreen());
+      await tester.fling(find.byType(ListView), const Offset(0, 600), 1000);
+      await tester.pumpAndSettle();
+      older.complete(http.Response(jsonEncode([ludo]), 200));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Benagil'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('cached_zones'), jsonEncode([ludo, benagil]));
+    },
+        () => MockClient((request) async {
+              if (request.url.path.endsWith('/user/zones/')) {
+                return http.Response('{"zones_owned": [1]}', 200);
+              }
+              return ++requests == 1
+                  ? await older.future
+                  : http.Response(jsonEncode([ludo, benagil]), 200);
+            }));
+  });
+
+  for (final (name, saved) in [
+    ('are cut short', '[{'),
+    ('are not a list', '{}'),
+    ('hold something else', '[1]'),
+  ]) {
+    testWidgets('zones are still asked for when the saved ones $name',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        'auth_token': valid,
+        'cached_zones': saved,
+        'cached_user_zones': cachedZones([1]),
+      });
+
+      await openZones(tester, [ludo, benagil], then: () async {
+        expect(find.byType(ZoneCardWidget), findsNWidgets(2));
+      });
+    });
+  }
 }
