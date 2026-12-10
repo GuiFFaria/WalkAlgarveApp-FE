@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/data/api/auth_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
@@ -29,7 +30,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
   Future<void> _loginUser() async {
-    print("🔐 [Login] Login button pressed");
     final translations = AppLocalizations.of(context)!;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -46,19 +46,12 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final response = await loginRequest(email, password);
 
-      print("📡 Response status: ${response.statusCode}");
-      print("📦 Response body: ${response.body}");
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
         final accessToken = data['access'];
         final refreshToken = data['refresh'];
         final user = data['user'];
-
-        print("✅ Access token: ${accessToken != null ? 'OK' : 'null'}");
-        print("🔄 Refresh token: ${refreshToken != null ? 'OK' : 'null'}");
-        print("👤 User: $user");
 
         if (accessToken == null || accessToken.isEmpty) {
           throw Exception("Access token not found in response!");
@@ -84,9 +77,9 @@ class _LoginScreenState extends State<LoginScreen> {
         );
         showAppSnackBar(context, errorMessage);
       }
-    } catch (e, stack) {
-      print("❌ Exception during login: $e");
-      print(stack);
+    } catch (e) {
+      // The error's own text can quote the reply, which holds the tokens.
+      DebugLogger.error('LoginScreen', 'Sign in failed: ${e.runtimeType}');
       showAppSnackBar(context, translations.login_failed);
     } finally {
       setState(() {

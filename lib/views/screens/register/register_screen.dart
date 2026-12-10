@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/data/api/auth_api.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/views/components/app_snack_bar/app_snack_bar.dart';
@@ -29,12 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _passwordsDiffer = false;
   bool _offline = false;
 
-  Future<bool> _hasInternetConnection() async {
-    final hasInternet = await ConnectivityHelper.hasConnection();
-    print("🌐 Internet connectivity: $hasInternet");
-    return hasInternet;
-  }
-
   Future<void> _registerUser() async {
     final translations = AppLocalizations.of(context)!;
     final username = _usernameController.text.trim();
@@ -55,7 +50,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    final hasInternet = await _hasInternetConnection();
+    final hasInternet = await ConnectivityHelper.hasConnection();
     if (!hasInternet) {
       if (mounted) setState(() => _offline = true);
       return;
@@ -68,9 +63,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       final response = await registerRequest(username, email, password);
-
-      print("📦 Response status: ${response.statusCode}");
-      print("📦 Response body: ${response.body}");
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         showAppSnackBar(context, translations.register_success);
@@ -86,7 +78,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         showAppSnackBar(context, errorMessage);
       }
     } catch (e) {
-      print("❌ Exception during registration: $e");
+      DebugLogger.error(
+        'RegisterScreen',
+        'Registration failed: ${e.runtimeType}',
+      );
       showAppSnackBar(context, translations.register_failed);
     } finally {
       setState(() => _isLoading = false);
