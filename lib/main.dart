@@ -20,9 +20,7 @@ import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  print("🔄 Loading .env file...");
   await dotenv.load(fileName: ".env");
-  print("✅ .env loaded successfully!");
   await OfflineMaps.instance.init();
   final notifications = NotificationsService(
     gateway: LocalNotificationsGateway(),

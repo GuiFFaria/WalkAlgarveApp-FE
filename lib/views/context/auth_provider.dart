@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/services/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/data/stores/achievements_store.dart';
@@ -28,17 +29,8 @@ class AuthProvider extends ChangeNotifier {
     _token = prefs.getString('auth_token');
     _refreshToken = prefs.getString('refresh_token');
 
-    print("🔄 [AuthProvider] Loading saved tokens...");
-    if (_token != null) {
-      print("✅ Access token found: ${_token!.substring(0, 15)}...");
-      if (_isTokenExpired(_token!)) {
-        print("⚠️ Access token expired. Attempting refresh...");
-        await tryRefreshAccessToken();
-      } else {
-        print("🟢 Access token is still valid.");
-      }
-    } else {
-      print("❌ No access token found.");
+    if (_token != null && _isTokenExpired(_token!)) {
+      await tryRefreshAccessToken();
     }
 
     notifyListeners();
@@ -58,7 +50,6 @@ class AuthProvider extends ChangeNotifier {
     }
     await prefs.setString('auth_token', _token!);
 
-    print("💾 Tokens saved to SharedPreferences.");
     notifyListeners();
   }
 
@@ -80,41 +71,32 @@ class AuthProvider extends ChangeNotifier {
     await TrailCache.clear();
     await ConditionStore.clear();
     await AchievementsStore.clear();
-    print("🚪 Logged out, tokens cleared.");
     notifyListeners();
   }
 
   /// 🔹 Verifica se o token expirou
   bool _isTokenExpired(String token, {Duration within = Duration.zero}) {
-    print("⏱️ Checking if token is expired...");
     try {
       final parts = token.split('.');
       if (parts.length != 3) {
-        print("❌ Invalid token format.");
         return true;
       }
 
-      final payload =
-          jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
       final exp = payload['exp'];
-      print("🧾 Token payload exp: $exp");
 
       if (exp == null) {
-        print("⚠️ No expiration time found in token.");
         return true;
       }
 
       final expiryDate = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
       final now = DateTime.now();
 
-      print("🕒 Token expires at: $expiryDate");
-      print("🕒 Current time: $now");
-
-      final expired = now.add(within).isAfter(expiryDate);
-      print(expired ? "❌ Token expired." : "✅ Token still valid.");
-      return expired;
+      return now.add(within).isAfter(expiryDate);
     } catch (e) {
-      print("❌ Error decoding token: $e");
+      DebugLogger.error('AuthProvider', 'Unreadable token: ${e.runtimeType}');
       return true;
     }
   }
@@ -188,7 +170,10 @@ class AuthProvider extends ChangeNotifier {
       }
 
       if (response.statusCode != 200) {
-        print("❌ Failed to refresh token: ${response.statusCode}");
+        DebugLogger.warn(
+          'AuthProvider',
+          'Token renewal refused: ${response.statusCode}',
+        );
         return response.statusCode == 401
             ? _Renewal.rejected
             : _Renewal.unavailable;
@@ -203,7 +188,11 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return _Renewal.renewed;
     } catch (e) {
-      print("❌ Exception while refreshing token: $e");
+      // The error's own text can quote the reply, which holds the token.
+      DebugLogger.error(
+        'AuthProvider',
+        'Token renewal failed: ${e.runtimeType}',
+      );
       return _Renewal.unavailable;
     }
   }
