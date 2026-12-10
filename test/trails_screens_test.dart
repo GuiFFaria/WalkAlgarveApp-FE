@@ -845,4 +845,22 @@ void main() {
       },
     );
   });
+
+  for (final (name, saved) in [
+    ('are cut short', '[{'),
+    ('are not a list', '{}'),
+    ('hold something else', '[1]'),
+  ]) {
+    testWidgets('trails are still asked for when the saved ones $name',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'auth_token': valid,
+        'cached_trails_zone_3': saved,
+      });
+
+      await openList(tester, [trail()], then: () async {
+        expect(find.text('Seven Valleys'), findsOneWidget);
+      });
+    });
+  }
 }

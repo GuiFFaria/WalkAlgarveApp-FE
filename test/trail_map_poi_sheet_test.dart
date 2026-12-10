@@ -287,15 +287,11 @@ void main() {
 
   testWidgets('a short drag snaps the sheet back', (tester) async {
     await atTheFirstPoint(tester, (settle) async {
-      final before = tester.getTopLeft(sheet);
+      final before = tester.getTopLeft(inSheet('Lagoon'));
 
       await drag(tester, settle, inSheet('Lagoon'), 50);
 
-      expect(tester.getTopLeft(inSheet('Lagoon')).dy, greaterThan(before.dy));
-      expect(inSheet(en.about), findsOneWidget);
-      final title = tester.getTopLeft(inSheet('Lagoon')).dy;
-      await settle();
-      expect(tester.getTopLeft(inSheet('Lagoon')).dy, title);
+      expect(tester.getTopLeft(inSheet('Lagoon')), before);
     });
   });
 

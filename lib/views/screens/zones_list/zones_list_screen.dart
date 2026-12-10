@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk_algarve_app/views/components/list_skeleton/list_skeleton_widget.dart';
 import 'package:walk_algarve_app/services/connectivity_helper.dart';
+import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/services/authorized_request.dart';
 import 'package:walk_algarve_app/data/stores/profile_changes.dart';
 import 'package:walk_algarve_app/data/stores/profile_stats.dart';
@@ -75,17 +76,23 @@ class _ZonesListScreenState extends State<ZonesListScreen> {
   /// Shows what was saved while the reply is awaited. Without the saved owned
   /// zones every zone would look locked, so nothing is shown then.
   Future<void> _showSavedZones(int reading) async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = _savedZones(prefs);
-    if (saved == null || saved.isEmpty) return;
-    if (ProfileStats.cachedZones(prefs) == null) return;
-    if (!mounted || reading != _reading) return;
-    setState(() {
-      allZones = saved;
-      restoreUserZones(prefs);
-      mergeZonesWithOwnership();
-      isLoading = false;
-    });
+    // An unreadable copy must not keep the zones from being asked for.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = _savedZones(prefs);
+      if (saved == null || saved.isEmpty) return;
+      if (ProfileStats.cachedZones(prefs) == null) return;
+      if (!mounted || reading != _reading) return;
+      setState(() {
+        allZones = saved;
+        restoreUserZones(prefs);
+        mergeZonesWithOwnership();
+        isLoading = false;
+      });
+    } catch (e) {
+      // The error's own text can quote what was saved.
+      DebugLogger.error('ZonesList', 'Saved zones not read: ${e.runtimeType}');
+    }
   }
 
   List<Map<String, dynamic>>? _savedZones(SharedPreferences prefs) {

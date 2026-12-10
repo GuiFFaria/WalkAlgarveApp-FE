@@ -613,4 +613,51 @@ void main() {
               return http.Response('{"zones_owned": [1]}', 200);
             }));
   });
+
+  testWidgets('an older reply arriving last is ignored', (tester) async {
+    saveZones(owned: [1]);
+    final older = Completer<http.Response>();
+    var requests = 0;
+
+    tallScreen(tester);
+    await http.runWithClient(() async {
+      await show(tester, const ZonesListScreen());
+      await tester.fling(find.byType(ListView), const Offset(0, 600), 1000);
+      await tester.pumpAndSettle();
+      older.complete(http.Response(jsonEncode([ludo]), 200));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Benagil'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('cached_zones'), jsonEncode([ludo, benagil]));
+    },
+        () => MockClient((request) async {
+              if (request.url.path.endsWith('/user/zones/')) {
+                return http.Response('{"zones_owned": [1]}', 200);
+              }
+              return ++requests == 1
+                  ? await older.future
+                  : http.Response(jsonEncode([ludo, benagil]), 200);
+            }));
+  });
+
+  for (final (name, saved) in [
+    ('are cut short', '[{'),
+    ('are not a list', '{}'),
+    ('hold something else', '[1]'),
+  ]) {
+    testWidgets('zones are still asked for when the saved ones $name',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'user': '{"id": 7}',
+        'auth_token': valid,
+        'cached_zones': saved,
+        'cached_user_zones': cachedZones([1]),
+      });
+
+      await openZones(tester, [ludo, benagil], then: () async {
+        expect(find.byType(ZoneCardWidget), findsNWidgets(2));
+      });
+    });
+  }
 }

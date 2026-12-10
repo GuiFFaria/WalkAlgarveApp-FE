@@ -151,12 +151,18 @@ class _TrailsListScreenState extends State<TrailsListScreen> {
   }
 
   Future<void> _showSavedTrails(int reading) async {
-    final prefs = await SharedPreferences.getInstance();
-    final cached = prefs.getString(cacheKey);
-    if (cached == null) return;
-    final saved = jsonDecode(cached) as List;
-    if (saved.isEmpty) return;
-    await _showTrails(reading, saved, offline: false);
+    // An unreadable copy must not keep the trails from being asked for.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getString(cacheKey);
+      if (cached == null) return;
+      final saved = jsonDecode(cached) as List;
+      if (saved.isEmpty) return;
+      await _showTrails(reading, saved, offline: false);
+    } catch (e) {
+      // The error's own text can quote what was saved.
+      DebugLogger.error('TrailsList', 'Saved trails not read: ${e.runtimeType}');
+    }
   }
 
   /// 💾 Carrega do cache
