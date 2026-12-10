@@ -92,6 +92,24 @@ void main() {
     ]);
   });
 
+  for (final (name, screen) in [
+    ('login', const LoginScreen()),
+    ('registration', const RegisterScreen()),
+    ('change password', const ChangePasswordScreen()),
+  ]) {
+    testWidgets('$name fills its fields as one set', (tester) async {
+      await open(tester, screen);
+
+      final groups = {
+        for (final field in find.byType(TextField).evaluate())
+          field.findAncestorWidgetOfExactType<AutofillGroup>(),
+      };
+
+      expect(groups, hasLength(1));
+      expect(groups.single?.onDisposeAction, AutofillContextAction.cancel);
+    });
+  }
+
   for (final (name, form, accepted) in [
     ('login', signIn, 200),
     ('registration', register, 201),

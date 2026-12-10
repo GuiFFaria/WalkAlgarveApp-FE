@@ -174,6 +174,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       InkWell(
                         onTap: () {
+                          // Closing Register's form would drop the keyboard
+                          // from under a field still focused here.
+                          FocusManager.instance.primaryFocus?.unfocus();
                           pushScreen(context, const RegisterScreen());
                         },
                         child: MinTouchArea(
