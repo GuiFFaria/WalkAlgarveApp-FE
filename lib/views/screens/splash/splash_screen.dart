@@ -46,7 +46,6 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
 
     if (authProvider.isLoggedIn) {
-      print("User is logged in, navigating to HomeScreen");
       replaceWithScreen(context, const HomeScreen());
     } else {
       if (!isOnline) {
