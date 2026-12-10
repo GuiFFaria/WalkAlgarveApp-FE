@@ -18,6 +18,7 @@ import 'package:walk_algarve_app/views/screens/compass/compass_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_completion/trail_completion_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_conditions/trail_conditions_screen.dart';
 import 'package:walk_algarve_app/utils/map_imagery.dart';
+import 'package:walk_algarve_app/views/screens/trail_map/components/poi_info_popup.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/components/poi_popup_slot.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/components/start_trail_sheet.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/components/stop_walk_sheet.dart';
@@ -40,6 +41,9 @@ class TrailMapScreen extends StatefulWidget {
 class _TrailMapScreenState extends State<TrailMapScreen>
     with WidgetsBindingObserver {
   final MapController _mapController = MapController();
+  late final StreamSubscription<MapEvent> _mapEvents;
+  final GlobalKey _headerKey = GlobalKey();
+  bool _followScheduled = false;
   late final OfflineMap? _offline = _findOfflineMap();
   late final OfflineTileProvider? _offlineTiles = _offline == null
       ? null
@@ -89,7 +93,12 @@ class _TrailMapScreenState extends State<TrailMapScreen>
       DebugLogger.error("TrailMap", "Sort POIs", e);
     }
 
-    _session = _createSession();
+    _session = _createSession()..addListener(_followAfterLayout);
+    // Zooming with a point open would carry the walker away, as it sits off
+    // the centre that the zoom holds still.
+    _mapEvents = _mapController.mapEventStream.listen((event) {
+      if (event.source != MapEventSource.mapController) _followWalker();
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _askToStart());
   }
@@ -97,6 +106,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _mapEvents.cancel();
     _session.dispose();
     super.dispose();
   }
@@ -119,10 +129,35 @@ class _TrailMapScreenState extends State<TrailMapScreen>
     }
   }
 
-  Future<void> _startTrail() async {
-    await _session.start();
+  Future<void> _startTrail() => _session.start();
+
+  /// Waits for the frame that shows the change, as the header's height does.
+  void _followAfterLayout() {
+    // Once per frame: none are drawn while the app is in the background.
+    if (_followScheduled) return;
+    _followScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _followScheduled = false;
+      _followWalker();
+    });
+  }
+
+  void _followWalker() {
     final user = _session.userLocation;
-    if (user != null) _mapController.move(user, 17);
+    if (!mounted || user == null) return;
+    final camera = _mapController.camera;
+    // Rotating is off from here on, so a turned map could not be put back.
+    if (camera.rotation != 0) _mapController.rotate(0);
+    _mapController.move(user, camera.zoom, offset: Offset(0, _walkerOffset()));
+  }
+
+  /// How far below the screen's centre the walker is drawn. With a point open,
+  /// that is midway between the header and the point's sheet.
+  double _walkerOffset() {
+    final header = _headerKey.currentContext?.findRenderObject() as RenderBox?;
+    if (!_session.poiPopupVisible || header == null) return 0;
+    final sheet = PoiInfoPopup.heightFor(context);
+    return (header.size.height - sheet) / 2;
   }
 
   bool get _isCurrent => ModalRoute.of(context)?.isCurrent ?? false;
@@ -233,6 +268,7 @@ class _TrailMapScreenState extends State<TrailMapScreen>
                     onPoiTap: _session.openPoi,
                   ),
                   TrailMapHeader(
+                    key: _headerKey,
                     trail: widget.trail,
                     started: _session.started,
                     coveredKm: _session.distanceKm,

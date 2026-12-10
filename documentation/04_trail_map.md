@@ -25,6 +25,10 @@ The most complex screen in the app. Provides an interactive map for navigating a
 
 - Uses `geolocator` to track real-time GPS position
 - User represented as a **blue dot** with a halo on the map
+- From the first position of a walk the map stays centred on the user and turns north up.
+  While a point is open, the user is drawn midway between the header and the point's sheet.
+  Pinching and double-tap-and-drag still zoom; panning and rotating are off, as they would move the user off centre. Double-tap
+  zoom is off on this map altogether
 - Location updates trigger proximity checks against POIs
 
 ---
