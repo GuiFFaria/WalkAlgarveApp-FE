@@ -73,7 +73,7 @@ class TrailMapHeader extends StatelessWidget {
               ),
               // Walking moves it to the bottom, unless a point covers that.
               if (!started || popupVisible) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
                 ImageryAttribution(imagery: imagery),
               ],
             ],
@@ -132,12 +132,11 @@ class TrailMapBottomControls extends StatelessWidget {
               ),
             ),
             if (started) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 2),
               Align(
                 alignment: Alignment.centerRight,
                 child: ImageryAttribution(imagery: imagery),
               ),
-              const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: onFinish,
                 icon: const Icon(Icons.outlined_flag),

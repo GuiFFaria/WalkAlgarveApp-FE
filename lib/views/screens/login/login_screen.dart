@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:walk_algarve_app/services/debug_helper.dart';
 import 'package:walk_algarve_app/data/api/auth_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 
 import 'package:walk_algarve_app/views/components/auth_text_field/auth_text_field_widget.dart';
+import 'package:walk_algarve_app/views/components/min_touch_area/min_touch_area_widget.dart';
 import 'package:walk_algarve_app/views/screens/register/register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -65,6 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         showAppSnackBar(context, translations.login_success);
 
+        TextInput.finishAutofillContext();
         pushScreenAndClear(context, const HomeScreen());
       } else {
         final errorMessage = apiErrorMessage(
@@ -103,70 +106,87 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Image.asset(
-                  onDark
-                      ? 'assets/images/logo_dark.png'
-                      : 'assets/images/logo_light.png',
-                  width: 180,
-                  semanticLabel: 'Walk Algarve',
-                ),
-                const SizedBox(height: 40),
-                Text(translations.login, style: theme.textTheme.headlineMedium),
-                const SizedBox(height: 20),
-                AuthTextFieldWidget(
-                  controller: _emailController,
-                  label: translations.email_label,
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                const SizedBox(height: 18),
-                AuthTextFieldWidget(
-                  controller: _passwordController,
-                  label: translations.password_label,
-                  obscure: true,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _isLoading ? null : _loginUser,
-                  child: _isLoading
-                      ? SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            color: theme.colorScheme.onPrimary,
-                            strokeWidth: 2,
+            child: AutofillGroup(
+              // Leaving a form unsent must not offer to save it.
+              onDisposeAction: AutofillContextAction.cancel,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Image.asset(
+                    onDark
+                        ? 'assets/images/logo_dark.png'
+                        : 'assets/images/logo_light.png',
+                    width: 180,
+                    semanticLabel: 'Walk Algarve',
+                  ),
+                  const SizedBox(height: 40),
+                  Text(
+                    translations.login,
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 20),
+                  AuthTextFieldWidget(
+                    controller: _emailController,
+                    autofillHints: const [
+                      AutofillHints.username,
+                      AutofillHints.email,
+                    ],
+                    label: translations.email_label,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 18),
+                  AuthTextFieldWidget(
+                    controller: _passwordController,
+                    autofillHints: const [AutofillHints.password],
+                    label: translations.password_label,
+                    obscure: true,
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: _isLoading ? null : _loginUser,
+                    child: _isLoading
+                        ? SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              color: theme.colorScheme.onPrimary,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(translations.login),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        translations.account,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      InkWell(
+                        onTap: () {
+                          // Closing Register's form would drop the keyboard
+                          // from under a field still focused here.
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          pushScreen(context, const RegisterScreen());
+                        },
+                        child: MinTouchArea(
+                          child: Text(
+                            translations.register,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
-                        )
-                      : Text(translations.login),
-                ),
-                const SizedBox(height: 28),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      translations.account,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    InkWell(
-                      onTap: () {
-                        pushScreen(context, const RegisterScreen());
-                      },
-                      child: Text(
-                        translations.register,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                          decoration: TextDecoration.underline,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

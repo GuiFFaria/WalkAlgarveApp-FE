@@ -5,6 +5,7 @@ class AuthTextFieldWidget extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final bool obscure;
+  final List<String> autofillHints;
   final String? errorText;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
@@ -13,6 +14,7 @@ class AuthTextFieldWidget extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
+    required this.autofillHints,
     this.obscure = false,
     this.errorText,
     this.keyboardType,
@@ -38,6 +40,7 @@ class AuthTextFieldWidget extends StatelessWidget {
         TextField(
           controller: controller,
           obscureText: obscure,
+          autofillHints: autofillHints,
           keyboardType: keyboardType,
           onChanged: onChanged,
           decoration: InputDecoration(
