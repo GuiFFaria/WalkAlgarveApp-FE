@@ -68,6 +68,40 @@ void main() {
     });
   }
 
+  for (final (name, theme) in [
+    ('light', AppTheme.light),
+    ('dark', AppTheme.dark),
+  ]) {
+    test('$name theme gives boxes continuous corners', () {
+      final fields = theme.inputDecorationTheme;
+      final shapes = <String, ShapeBorder?>{
+        'card': theme.cardTheme.shape,
+        'sheet': theme.bottomSheetTheme.shape,
+        'dialog': theme.dialogTheme.shape,
+        'filled button': theme.filledButtonTheme.style!.shape!.resolve({}),
+        'elevated button': theme.elevatedButtonTheme.style!.shape!.resolve({}),
+        'outlined button': theme.outlinedButtonTheme.style!.shape!.resolve({}),
+        for (final (state, border) in [
+          ('enabled', fields.enabledBorder),
+          ('focused', fields.focusedBorder),
+          ('error', fields.errorBorder),
+          ('focused error', fields.focusedErrorBorder),
+          ('disabled', fields.disabledBorder),
+        ])
+          '$state field': (border! as ShapedInputBorder).shape,
+      };
+      // Centred, or the shape insets the outline into the field twice.
+      expect(
+        (fields.enabledBorder! as ShapedInputBorder).borderSide.strokeAlign,
+        BorderSide.strokeAlignCenter,
+      );
+
+      shapes.forEach((use, shape) {
+        expect(shape, isA<RoundedSuperellipseBorder>(), reason: use);
+      });
+    });
+  }
+
   test('every font weight is bundled', () async {
     for (final weight in [
       'Regular',

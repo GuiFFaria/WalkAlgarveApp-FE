@@ -11,6 +11,7 @@ import 'package:walk_algarve_app/views/components/star_rating/star_rating_widget
 import 'package:walk_algarve_app/views/context/auth_provider.dart';
 import 'package:walk_algarve_app/data/stores/trail_history_store.dart';
 import 'package:walk_algarve_app/utils/walk_format.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// Every walk the user has made, newest first, finished or not.
 class TrailHistoryScreen extends StatefulWidget {
@@ -223,9 +224,9 @@ class _StatusBadge extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(12),
+        shape: AppTheme.corners(12),
       ),
       child: Text(
         label,

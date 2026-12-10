@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
+import 'package:walk_algarve_app/views/components/cached_photo/cached_photo_widget.dart';
 import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dart';
 import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeholder_widget.dart';
 import 'package:walk_algarve_app/views/context/locale_provider.dart';
@@ -60,15 +59,11 @@ class TrailCardWidget extends StatelessWidget {
               children: [
                 SizedBox(
                   height: 220,
-                  child: photo.isEmpty
-                      ? placeholder
-                      : CachedNetworkImage(
-                          imageUrl: photo,
-                          fit: BoxFit.cover,
-                          placeholder: (_, __) =>
-                              const CenteredSpinner(),
-                          errorWidget: (_, __, ___) => placeholder,
-                        ),
+                  child: CachedPhotoWidget(
+                    photo,
+                    placeholder: placeholder,
+                    heroTag: CachedPhotoWidget.trailTag(trail),
+                  ),
                 ),
                 Padding(
                   padding:

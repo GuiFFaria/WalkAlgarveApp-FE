@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// Tells the user a list comes from saved data.
 class OfflineBannerWidget extends StatelessWidget {
@@ -13,9 +14,9 @@ class OfflineBannerWidget extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(14),
+        shape: AppTheme.corners(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

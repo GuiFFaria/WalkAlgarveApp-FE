@@ -8,6 +8,7 @@ import 'package:walk_algarve_app/data/stores/poi_messages_store.dart';
 import 'package:walk_algarve_app/utils/translations_helper.dart';
 
 import 'package:walk_algarve_app/views/screens/trail_map/components/poi_popup_parts.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 enum _PoiTab { about, fauna, flora, geology, messages }
 
@@ -37,7 +38,6 @@ class PoiInfoPopup extends StatefulWidget {
 
 class _PoiInfoPopupState extends State<PoiInfoPopup>
     with SingleTickerProviderStateMixin {
-  static const _corners = BorderRadius.vertical(top: Radius.circular(24));
   static final _messageLimit = codePointLimit(
     PoiMessagesStore.maxTextLength,
   );
@@ -197,7 +197,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup>
         builder: (context, constraints) => Material(
           color: Theme.of(context).colorScheme.surface,
           elevation: 20,
-          shape: const RoundedRectangleBorder(borderRadius: _corners),
+          shape: AppTheme.topCorners(24),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
             width: double.infinity,
@@ -285,9 +285,9 @@ class _PoiInfoPopupState extends State<PoiInfoPopup>
         children: [
           Container(
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: theme.colorScheme.primary,
-              borderRadius: BorderRadius.circular(12),
+              shape: AppTheme.corners(12),
             ),
             child: Center(
               widthFactor: 1,
@@ -461,9 +461,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup>
             onPressed: _sending ? null : _sendMessage,
             style: IconButton.styleFrom(
               fixedSize: const Size(52, 52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+              shape: AppTheme.corners(14),
             ),
           ),
         ],

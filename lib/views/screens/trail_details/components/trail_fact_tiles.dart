@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// The row of equally wide tiles that summarises a trail.
 class TrailFactTiles extends StatelessWidget {
@@ -21,10 +22,12 @@ class TrailFactTiles extends StatelessWidget {
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
+                  shape: AppTheme.corners(
+                    14,
+                    side: BorderSide(color: theme.colorScheme.outlineVariant),
+                  ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

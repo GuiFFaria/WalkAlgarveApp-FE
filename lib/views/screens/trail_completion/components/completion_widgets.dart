@@ -3,6 +3,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/utils/translations_helper.dart';
 import 'package:walk_algarve_app/utils/walk_format.dart';
 import 'package:walk_algarve_app/data/stores/walk_store.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// The check mark, the heading and the name of the trail that was walked.
 class CompletionTitle extends StatelessWidget {
@@ -148,10 +149,12 @@ class _StatTile extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        shape: AppTheme.corners(
+          14,
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
       ),
       child: Column(
         children: [

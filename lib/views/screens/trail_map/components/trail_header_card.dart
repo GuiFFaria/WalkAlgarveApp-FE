@@ -3,6 +3,7 @@ import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/utils/trail_helper.dart';
 import 'package:walk_algarve_app/utils/translations_helper.dart';
 import 'package:walk_algarve_app/utils/walk_format.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// The trail's name and facts, shown before the walk starts.
 class TrailInfoCard extends StatelessWidget {
@@ -149,11 +150,13 @@ class _HeaderCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.outlineVariant),
-        boxShadow: const [
+        shape: AppTheme.corners(
+          18,
+          side: BorderSide(color: colors.outlineVariant),
+        ),
+        shadows: const [
           BoxShadow(
             color: Colors.black26,
             blurRadius: 12,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
 import 'package:walk_algarve_app/utils/walk_format.dart';
 import 'package:walk_algarve_app/data/stores/walk_store.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 /// A walk the API turned down, with what the user can do about it.
 class UnsavedWalkCard extends StatelessWidget {
@@ -32,9 +33,9 @@ class UnsavedWalkCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(14),
+        shape: AppTheme.corners(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

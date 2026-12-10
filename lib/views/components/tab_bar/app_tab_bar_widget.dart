@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 class AppTabBarWidget extends StatelessWidget {
   final int selectedIndex;
@@ -15,12 +16,11 @@ class AppTabBarWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final translations = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    const corners = BorderRadius.vertical(top: Radius.circular(24));
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        borderRadius: corners,
-        boxShadow: [
+      decoration: ShapeDecoration(
+        shape: AppTheme.topCorners(24),
+        shadows: const [
           BoxShadow(
             color: Color(0x0F000000),
             blurRadius: 20,
@@ -30,8 +30,8 @@ class AppTabBarWidget extends StatelessWidget {
       ),
       child: Material(
         color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: corners,
+        shape: AppTheme.topCorners(
+          24,
           side: BorderSide(color: colors.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,

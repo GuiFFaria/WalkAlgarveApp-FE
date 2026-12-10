@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:walk_algarve_app/l10n/app_localizations.dart';
-import 'package:walk_algarve_app/views/components/centered_spinner/centered_spinner_widget.dart';
+import 'package:walk_algarve_app/views/components/cached_photo/cached_photo_widget.dart';
+import 'package:walk_algarve_app/views/components/cached_photo/trail_photo_flight.dart';
 import 'package:walk_algarve_app/views/components/info_chip/info_chip_widget.dart';
 import 'package:walk_algarve_app/views/components/photo_placeholder/photo_placeholder_widget.dart';
 import 'package:walk_algarve_app/views/components/square_icon_button/square_icon_button_widget.dart';
@@ -15,6 +16,7 @@ import 'package:walk_algarve_app/views/screens/trail_details/components/offline_
 import 'package:walk_algarve_app/views/screens/trail_details/components/trail_fact_tiles.dart';
 import 'package:walk_algarve_app/views/screens/trail_map/trail_map_screen.dart';
 import 'package:walk_algarve_app/views/screens/trail_reviews/trail_reviews_screen.dart';
+import 'package:walk_algarve_app/views/theme/app_theme.dart';
 
 class TrailDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> trail;
@@ -29,9 +31,6 @@ class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
   Map<String, dynamic> get trail => widget.trail;
 
   static const _photoHeight = 300.0;
-
-  /// How far the details panel covers the bottom of the photo.
-  static const _overlap = 28.0;
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +50,12 @@ class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
           ),
           // Only the panel scrolls, so text never runs under the status bar.
           Positioned.fill(
-            top: _photoHeight - _overlap,
+            top: _photoHeight - trailPanelOverlap,
             child: Container(
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: Theme.of(context).scaffoldBackgroundColor,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(_overlap),
-                ),
+                shape: AppTheme.topCorners(trailPanelOverlap),
               ),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
@@ -100,15 +97,11 @@ class _TrailDetailsScreenState extends State<TrailDetailsScreen> {
     final placeholder = PhotoPlaceholderWidget(
       caption: AppLocalizations.of(context)!.trail_photo,
     );
-    if (photo.isEmpty) return placeholder;
-
-    return Image.network(
+    return CachedPhotoWidget(
       photo,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : const CenteredSpinner(),
-      errorBuilder: (_, __, ___) => placeholder,
+      placeholder: placeholder,
+      heroTag: CachedPhotoWidget.trailTag(trail),
+      fadeIn: false,
     );
   }
 
