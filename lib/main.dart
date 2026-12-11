@@ -26,12 +26,13 @@ Future<void> main() async {
     gateway: LocalNotificationsGateway(),
   );
   await notifications.init();
+  final locale = await LocaleProvider.load();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => LocaleProvider()), // ✅ novo
+        ChangeNotifierProvider(create: (_) => locale),
         ChangeNotifierProvider(
           // Eager, so the weekly summary is scheduled at launch.
           lazy: false,

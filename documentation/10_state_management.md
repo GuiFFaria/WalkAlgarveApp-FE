@@ -18,6 +18,7 @@ Manages the current app language:
 - `locale` getter returns the active `Locale`
 - `toggleLocale()` switches between PT and EN
 - `setLocale(Locale)` sets a specific locale
+- `LocaleProvider.load()` restores the saved language at startup; both changes above save it
 
 ---
 
