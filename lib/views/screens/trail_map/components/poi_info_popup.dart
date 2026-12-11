@@ -32,6 +32,10 @@ class PoiInfoPopup extends StatefulWidget {
     required this.refreshToken,
   });
 
+  /// The sheet's height when nothing else takes room from it.
+  static double heightFor(BuildContext context) =>
+      math.min(470.0, math.max(360.0, MediaQuery.sizeOf(context).height * 0.56));
+
   @override
   State<PoiInfoPopup> createState() => _PoiInfoPopupState();
 }
@@ -185,11 +189,7 @@ class _PoiInfoPopupState extends State<PoiInfoPopup>
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final preferredHeight = math.min(
-      470.0,
-      math.max(360.0, screenHeight * 0.56),
-    );
+    final preferredHeight = PoiInfoPopup.heightFor(context);
 
     return SlideTransition(
       position: _dragOffset,

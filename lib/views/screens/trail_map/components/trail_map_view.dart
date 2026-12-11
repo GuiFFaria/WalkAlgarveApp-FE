@@ -9,6 +9,9 @@ import 'package:walk_algarve_app/views/screens/trail_map/helpers/map_style.dart'
 import 'package:walk_algarve_app/utils/trail_path.dart';
 
 /// The map: imagery, the route, the points shown so far and the user.
+///
+/// Once there is a position the screen keeps it centred, so only the gestures
+/// that zoom around the centre are left.
 class TrailMapView extends StatelessWidget {
   const TrailMapView({
     super.key,
@@ -35,6 +38,13 @@ class TrailMapView extends StatelessWidget {
   final void Function(Object error) onTileError;
   final void Function(dynamic poi) onPoiTap;
 
+  // Double-tap zoom stays off throughout: it zooms around the tap, and
+  // flutter_map leaves a timer behind when it is switched off mid-screen.
+  static const _freeGestures =
+      InteractiveFlag.all & ~InteractiveFlag.doubleTapZoom;
+  static const _followingGestures =
+      InteractiveFlag.pinchZoom | InteractiveFlag.doubleTapDragZoom;
+
   @override
   Widget build(BuildContext context) {
     final offline = offlineTiles != null;
@@ -43,8 +53,8 @@ class TrailMapView extends StatelessWidget {
       options: MapOptions(
         initialCenter: path.isNotEmpty ? path.first : const LatLng(0, 0),
         initialZoom: 17,
-        interactionOptions: const InteractionOptions(
-          flags: InteractiveFlag.all,
+        interactionOptions: InteractionOptions(
+          flags: userLocation == null ? _freeGestures : _followingGestures,
         ),
       ),
       children: [
